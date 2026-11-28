@@ -1,6 +1,197 @@
 {
  "products": [
   {
+   "id": "couette-patous",
+   "cat": "chambre",
+   "price": 30,
+   "stock": null,
+   "active": true,
+   "star": true,
+   "brand": "La Couette des Pyrénées",
+   "group": "couette-pyrenees",
+   "size": "220×240 · 450 g",
+   "fr": {
+    "name": "Couette des Pyrénées « Les Patous » 220×240",
+    "short": "Double face · 450 g/m² · grande taille",
+    "desc": "Couette chaude et légère, double face, garnissage fibre polyester 450 g/m² et enveloppe microfibre toute douce. Grande taille 220×240 pour lit 2 places. Neuve, livrée dans sa housse de rangement à poignées."
+   },
+   "en": {
+    "name": "Pyrénées duvet “Les Patous” 220×240",
+    "short": "Reversible · 450 g/m² · king size",
+    "desc": "A warm, light reversible duvet with 450 g/m² polyester fill and a soft microfibre cover. Large 220×240 size for a double bed. Brand new, delivered in its zipped storage bag."
+   },
+   "ar": {
+    "name": "لحاف البيرينيه «Les Patous» 220×240",
+    "short": "وجهين · 450 غ/م² · حجم كبير",
+    "desc": "لحاف دافي وخفيف بوجهين، حشوة ألياف بوليستر 450 غ/م² وغطا مايكروفايبر ناعم. حجم كبير 220×240 لتخت مزدوج. جديد، بيجي بشنطته مع سحّاب ومسكات."
+   },
+   "specs": [
+    {
+     "label": "Dimensions",
+     "value": "220×240 cm"
+    },
+    {
+     "label": "Grammage",
+     "value": "450 g/m²"
+    },
+    {
+     "label": "Garnissage",
+     "value": "Fibre polyester"
+    },
+    {
+     "label": "Enveloppe",
+     "value": "Microfibre"
+    },
+    {
+     "label": "Entretien",
+     "value": "Nettoyage à sec"
+    },
+    {
+     "label": "Fabrication",
+     "value": "Française (indiquée sur l'étiquette)"
+    }
+   ],
+   "variants": [
+    {
+     "fr": "Bleu nuit",
+     "en": "Midnight blue",
+     "ar": "كحلي",
+     "hex": "#1f2638",
+     "img": "img/couette-patous.jpg"
+    }
+   ],
+   "extraImgs": [
+    "img/couette-motifs.jpg"
+   ]
+  },
+  {
+   "id": "couette-isard",
+   "cat": "chambre",
+   "price": 30,
+   "stock": null,
+   "active": true,
+   "star": true,
+   "brand": "La Couette des Pyrénées",
+   "group": "couette-pyrenees",
+   "size": "220×240 · 550 g",
+   "fr": {
+    "name": "Super couette des Pyrénées « L'Isard » 220×240",
+    "short": "Extra chaude · 550 g/m² · grande taille",
+    "desc": "Notre couette la plus chaude : garnissage fibre polyester 550 g/m² et enveloppe microfibre, idéale pour les nuits d'hiver. Grande taille 220×240 pour lit 2 places. Neuve, livrée dans sa housse de rangement."
+   },
+   "en": {
+    "name": "Pyrénées super duvet “L'Isard” 220×240",
+    "short": "Extra warm · 550 g/m² · king size",
+    "desc": "Our warmest duvet: 550 g/m² polyester fill and microfibre cover, perfect for winter nights. Large 220×240 size for a double bed. Brand new, delivered in its storage bag."
+   },
+   "ar": {
+    "name": "لحاف البيرينيه السوبر «L'Isard» 220×240",
+    "short": "دافي كتير · 550 غ/م² · حجم كبير",
+    "desc": "أدفى لحاف عنا: حشوة ألياف بوليستر 550 غ/م² وغطا مايكروفايبر، ممتاز لليالي الشتي. حجم كبير 220×240 لتخت مزدوج. جديد، بيجي بشنطته."
+   },
+   "specs": [
+    {
+     "label": "Dimensions",
+     "value": "220×240 cm"
+    },
+    {
+     "label": "Grammage",
+     "value": "550 g/m²"
+    },
+    {
+     "label": "Garnissage",
+     "value": "Fibre polyester"
+    },
+    {
+     "label": "Enveloppe",
+     "value": "Microfibre"
+    },
+    {
+     "label": "Entretien",
+     "value": "Nettoyage à sec"
+    },
+    {
+     "label": "Fabrication",
+     "value": "Française (indiquée sur l'étiquette)"
+    }
+   ],
+   "variants": [
+    {
+     "fr": "Rayures bleues",
+     "en": "Blue stripes",
+     "ar": "مقلّم أزرق",
+     "hex": "#3d5fa8",
+     "img": "img/couette-isard.jpg"
+    }
+   ],
+   "extraImgs": [
+    "img/couette-motifs.jpg"
+   ]
+  },
+  {
+   "id": "couette-chat",
+   "cat": "chambre",
+   "price": 30,
+   "stock": null,
+   "active": true,
+   "brand": "La Couette des Pyrénées",
+   "group": "couette-pyrenees",
+   "size": "140×200 · 450 g",
+   "fr": {
+    "name": "Couette des Pyrénées « Le Chat » 140×200",
+    "short": "Double face · 450 g/m² · 1 personne",
+    "desc": "Couette double face au motif fleuri, garnissage fibre polyester 450 g/m² et enveloppe microfibre. Taille 140×200 pour lit 1 personne ou 1 place et demie. Neuve, livrée dans sa housse de rangement."
+   },
+   "en": {
+    "name": "Pyrénées duvet “Le Chat” 140×200",
+    "short": "Reversible · 450 g/m² · single",
+    "desc": "Reversible floral duvet with 450 g/m² polyester fill and microfibre cover. 140×200 size for a single bed. Brand new, delivered in its storage bag."
+   },
+   "ar": {
+    "name": "لحاف البيرينيه «Le Chat» 140×200",
+    "short": "وجهين · 450 غ/م² · لشخص واحد",
+    "desc": "لحاف بوجهين برسمة ورد، حشوة ألياف بوليستر 450 غ/م² وغطا مايكروفايبر. حجم 140×200 لتخت مفرد. جديد، بيجي بشنطته."
+   },
+   "specs": [
+    {
+     "label": "Dimensions",
+     "value": "140×200 cm"
+    },
+    {
+     "label": "Grammage",
+     "value": "450 g/m²"
+    },
+    {
+     "label": "Garnissage",
+     "value": "Fibre polyester"
+    },
+    {
+     "label": "Enveloppe",
+     "value": "Microfibre"
+    },
+    {
+     "label": "Entretien",
+     "value": "Nettoyage à sec"
+    },
+    {
+     "label": "Fabrication",
+     "value": "Française (indiquée sur l'étiquette)"
+    }
+   ],
+   "variants": [
+    {
+     "fr": "Fleuri bleu",
+     "en": "Blue floral",
+     "ar": "ورد على كحلي",
+     "hex": "#27365c",
+     "img": "img/couette-chat.jpg"
+    }
+   ],
+   "extraImgs": [
+    "img/couette-motifs.jpg"
+   ]
+  },
+  {
    "id": "couverture-graciosa",
    "cat": "chambre",
    "price": 35,

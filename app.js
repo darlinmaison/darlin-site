@@ -572,7 +572,7 @@ function card(p){
     <div class="pc-img"><img src="${img(v0.img)}" alt="${esc(L(p).name)}" loading="lazy">${tag}${low}</div>
     <h3>${esc(L(p).name)}</h3>
     <div class="sub">${esc(L(p).short)}</div>
-    <div class="row"><span class="price">${p.group&&GROUP(p.group).length>1?t("from",{p:eur(pc(GROUP(p.group)[0]))}):eur(pc(p))}</span>${p.group&&GROUP(p.group).length>1?`<small class="nsz">${t("sizes_n",{n:GROUP(p.group).length})}</small>`:""}${p.variants.length>1?`<span class="dots">${p.variants.slice(0,6).map(v=>`<span class="dot" style="background:${v.hex}" title="${esc(L(v))}"></span>`).join("")}${p.variants.length>6?`<small class="more">+${p.variants.length-6}</small>`:""}</span>`:""}</div>
+    <div class="row"><span class="price">${p.group&&new Set(GROUP(p.group).map(x=>x.price)).size>1?t("from",{p:eur(pc(GROUP(p.group)[0]))}):eur(pc(p))}</span>${p.group&&GROUP(p.group).length>1?`<small class="nsz">${t("sizes_n",{n:GROUP(p.group).length})}</small>`:""}${p.variants.length>1?`<span class="dots">${p.variants.slice(0,6).map(v=>`<span class="dot" style="background:${v.hex}" title="${esc(L(v))}"></span>`).join("")}${p.variants.length>6?`<small class="more">+${p.variants.length-6}</small>`:""}</span>`:""}</div>
   </a>`;
 }
 const grid = list => `<div class="grid">${uniq(list).map(card).join("")}</div>`;
