@@ -57,21 +57,21 @@ function loginView() {
 }
 
 /* ---------- mise en page ---------- */
-const NAV = [["", "Tableau de bord", "▦"], ["commandes", "Commandes", "🧾"], ["clients", "Clients", "👥"], ["produits", "Produits", "🛏"], ["boutique", "Boutique", "🏠"], ["photos", "Photos", "🖼"], ["journal", "Journal", "🕘"], ["parametres", "Paramètres", "⚙"]];
+const NAV = [["", "Tableau de bord", "▦"], ["commandes", "Commandes", "🧾"], ["clients", "Clients", "👥"], ["produits", "Produits", "🛏"], ["boutique", "Boutique", "🏠"], ["promos", "Promotions", "🏷"], ["photos", "Photos", "🖼"], ["journal", "Journal", "🕘"], ["parametres", "Paramètres", "⚙"]];
 function shell(active, inner) {
   return `<div class="layout"><aside class="side"><div class="brand">DAR LIN MAISON<small>Administration</small></div>
     ${NAV.map(([h, l, i]) => `<a href="#/${h}" class="${active === h ? "on" : ""}"><span>${i}</span>${l}</a>`).join("")}
     <div class="grow"></div><a href="/" target="_blank" rel="noopener">↗ Voir la boutique</a><a href="#" id="logout">⏻ Déconnexion</a></aside>
     <main class="main">${inner}</main></div>
-    <nav class="mnav">${NAV.filter(n => !["journal", "photos"].includes(n[0])).map(([h, l, i]) => `<a href="#/${h}" class="${active === h ? "on" : ""}">${i}<br>${l}</a>`).join("")}</nav>`;
+    <nav class="mnav">${NAV.filter(n => !["journal", "photos", "clients", "promos"].includes(n[0])).map(([h, l, i]) => `<a href="#/${h}" class="${active === h ? "on" : ""}">${i}<br>${l}</a>`).join("")}</nav>`;
 }
 function bindShell() { const l = $("#logout"); if (l) l.onclick = async e => { e.preventDefault(); await api("logout", { method: "POST" }).catch(() => {}); ME = null; render(); }; }
 async function render() {
   window.onbeforeunload = null;
   if (!ME) { try { const s = await api("state"); ME = s.admin; if (!ME) return s.needsSetup ? setupView(s) : loginView(); } catch (e) { return loginView(); } }
   const h = location.hash.replace(/^#\/?/, ""), [page, id] = h.split("/");
-  const views = { "": dashboard, commandes: orders, commande: order, clients: customers, client: customer, produits: products, produit: product, versions: versions, photos: medias, boutique: boutique, "boutique-historique": boutiqueHistory, journal: journal, parametres: settings };
-  const ACTIVE = { commande: "commandes", client: "clients", produit: "produits", versions: "produits", "boutique-historique": "boutique" };
+  const views = { "": dashboard, commandes: orders, commande: order, clients: customers, client: customer, produits: products, produit: product, versions: versions, photos: medias, boutique: boutique, "boutique-historique": boutiqueHistory, promos: promos, promo: promo, "promos-historique": promosHistory, journal: journal, parametres: settings };
+  const ACTIVE = { commande: "commandes", client: "clients", produit: "produits", versions: "produits", "boutique-historique": "boutique", promo: "promos", "promos-historique": "promos" };
   const fn = views[page] || dashboard;
   app.innerHTML = shell(page in views ? (ACTIVE[page] || page) : "", `<p class="muted">Chargement…</p>`); bindShell();
   try { await fn(id ? decodeURIComponent(id) : ""); } catch (e) { if (e.message !== "auth") $(".main").innerHTML = `<p class="err">${errMsg(e)}</p>`; }
@@ -537,11 +537,116 @@ async function boutiqueHistory() {
     try { await api("site/restore", { method: "POST", body: { key: b.dataset.k } }); toast("Mise en page restaurée"); location.hash = "#/boutique"; } catch (e) { toast(sErr(e)); } });
 }
 
+/* ---------- promotions et réglages (phase 5) ---------- */
+const PTYPES = { code: "Code promo (le client le tape)", pack: "Lot : X articles pour Y €", bogo: "X achetés = Y offerts", percent_qty: "-X % dès N articles", percent: "-X % automatique", amount_qty: "-X € dès N articles" };
+const PRERR = { type: "Choisissez un type.", id: "Nom interne invalide.", label: "Le texte affiché (FR) est obligatoire.", dates: "La date de fin est avant la date de début.", code: "Le code doit faire 3 à 30 lettres/chiffres, sans espace.",
+  code_exists: "Ce code existe déjà.", exists: "Une promotion avec ce nom existe déjà.", gift: "Donnez le nom du cadeau (FR).", whatsapp: "Numéro WhatsApp invalide (ex. 33781055149).", email: "E-mail invalide.", season: "Saison invalide." };
+const FIELD = { percent: "le pourcentage (1 à 90)", amount: "le montant", qty: "le nombre d'articles du lot (2 à 50)", price: "le prix du lot", buy: "le nombre d'articles achetés", get: "le nombre d'articles offerts", minQty: "le nombre minimum d'articles",
+  deliveryFee: "les frais de livraison Amiens", freeDeliveryFrom: "le seuil de livraison offerte Amiens", relayFee: "les frais point relais", relayFreeFrom: "le seuil de livraison offerte point relais", instagram: "le lien Instagram", facebook: "le lien Facebook" };
+const prErr = e => { const [c, f] = String(e.code || "").split(":"); return c === "value" ? `Vérifiez ${FIELD[f] || f}.` : (PRERR[c] || SERR[c] || pErr(e)); };
+const promoLive = p => { const d = new Date().toISOString().slice(0, 10); if (p.active === false) return ["annulee", "Désactivée"]; if (p.start && p.start > d) return ["attente", "Programmée"]; if (p.end && p.end < d) return ["annulee", "Terminée"]; return ["payee", "Active"]; };
+const promoSum = p => ({ code: `${p.code} : ${p.percent ? "-" + p.percent + " %" : "-" + eur(Math.round(p.amount * 100))}${p.minOrder ? " dès " + eur(Math.round(p.minOrder * 100)) : ""}`,
+  pack: `${p.qty} pour ${eur(Math.round(p.price * 100))}`, bogo: `${p.buy} achetés = ${p.get} offert${p.get > 1 ? "s" : ""}`, percent_qty: `-${p.percent} % dès ${p.minQty} articles`, percent: `-${p.percent} %`, amount_qty: `-${eur(Math.round(p.amount * 100))} dès ${p.minQty} articles` }[p.type] || p.type);
+async function promos() {
+  const [r, c] = await Promise.all([api("promos"), loadCatalog()]);
+  setMain(`<div class="row"><h1>Promotions</h1><span class="right row"><a class="btn ghost" href="#/promos-historique">Historique</a><a class="btn" href="#/promo/nouvelle">+ Nouvelle promotion</a></span></div>
+    <p class="small muted">Les prix et remises sont toujours recalculés par le serveur au moment du paiement : un client ne peut pas tricher.</p>
+    <div class="card">${r.promos.length ? `<table><thead><tr><th>Promotion</th><th class="hide-m">Règle</th><th class="hide-m">Dates</th><th>État</th><th>Active</th></tr></thead><tbody>
+    ${r.promos.map(p => { const [k, l] = promoLive(p); return `<tr data-id="${esc(p.id)}"><td><a href="#/promo/${esc(p.id)}"><b>${esc(p.label_fr)}</b></a><div class="small muted">${esc(PTYPES[p.type] || p.type)}</div></td>
+      <td class="hide-m small">${esc(promoSum(p))}</td><td class="hide-m small">${p.start ? d(p.start) : "—"} → ${p.end ? d(p.end) : "—"}</td><td>${pill(k, l)}</td>
+      <td><label class="switch"><input type="checkbox" class="qa" ${p.active !== false ? "checked" : ""}><span></span></label></td></tr>`; }).join("")}</tbody></table>` : `<p class="empty">Aucune promotion.</p>`}</div>`);
+  document.querySelectorAll("tr[data-id] .qa").forEach(el => el.onchange = async () => { try { await api("promos/" + el.closest("tr").dataset.id, { method: "POST", body: { quick: true, active: el.checked } }); toast("Enregistré"); render(); } catch (e) { toast(prErr(e)); el.checked = !el.checked; } });
+}
+async function promo(id) {
+  const [r, c] = await Promise.all([api("promos"), loadCatalog()]);
+  const isNew = id === "nouvelle";
+  const P = isNew ? { id: "", type: "code", active: true, label_fr: "", label_en: "", label_ar: "", products: [], categories: [], percent: 10, minOrder: 0 } : JSON.parse(JSON.stringify(r.promos.find(x => x.id === id) || null));
+  if (!P) return setMain(`<a href="#/promos" class="small">← Promotions</a><p class="err">Promotion introuvable.</p>`);
+  P.products = P.products || []; P.categories = P.categories || [];
+  const n = (k, label, step) => `<div><label>${label}</label><input type="number" data-k="${k}" step="${step || 1}" min="0" value="${P[k] == null ? "" : esc(P[k])}"></div>`;
+  const draw = () => {
+    const t = P.type;
+    setMain(`<a href="#/promos" class="small">← Promotions</a><h1 style="margin:8px 0">${isNew ? "Nouvelle promotion" : esc(P.label_fr)}</h1>
+    <div class="grid two"><div class="card"><h2>Règle</h2>
+      <label>Type</label><select id="ptype">${Object.entries(PTYPES).map(([k, v]) => `<option value="${k}" ${k === t ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <div class="grid g2">
+      ${t === "code" ? `<div><label>Code</label><input data-k="code" value="${esc(P.code || "")}" placeholder="ex. NOEL10" style="text-transform:uppercase"></div>
+        <div><label>Remise</label><div class="row" style="flex-wrap:nowrap"><input type="number" data-k="${P.amount && !P.percent ? "amount" : "percent"}" value="${esc(P.amount && !P.percent ? P.amount : (P.percent || ""))}" step="0.01" min="0"><select id="unit" style="width:auto"><option value="percent">%</option><option value="amount" ${P.amount && !P.percent ? "selected" : ""}>€</option></select></div></div>
+        ${n("minOrder", "Commande minimum (€)", 0.01)}` : ""}
+      ${t === "pack" ? n("qty", "Nombre d'articles") + n("price", "Prix du lot (€)", 0.01) : ""}
+      ${t === "bogo" ? n("buy", "Achetés") + n("get", "Offerts") : ""}
+      ${t === "percent_qty" ? n("minQty", "Dès (articles)") + n("percent", "Remise (%)") : ""}
+      ${t === "percent" ? n("percent", "Remise (%)") : ""}
+      ${t === "amount_qty" ? n("minQty", "Dès (articles)") + n("amount", "Remise (€)", 0.01) : ""}
+      <div><label>Début (facultatif)</label><input type="date" data-k="start" value="${esc(P.start || "")}"></div><div><label>Fin incluse (facultatif)</label><input type="date" data-k="end" value="${esc(P.end || "")}"></div></div>
+      <label class="chk"><input type="checkbox" id="pact" ${P.active !== false ? "checked" : ""}> Promotion active</label>
+      ${isNew ? `<label>Nom interne</label><input id="pid" value="${esc(P.id)}" placeholder="rempli automatiquement">` : ""}</div>
+    <div class="card"><h2>Texte affiché au client</h2>${tri3(P, "label", "Texte", 0)}
+      ${t !== "code" ? `<h2 style="margin-top:18px">S'applique à</h2><p class="small muted">Rien de coché = toute la boutique.</p>
+        <div class="row">${c.categories.map(x => `<label class="chk" style="margin:4px 10px 0 0"><input type="checkbox" data-cat="${esc(x.id)}" ${P.categories.includes(x.id) ? "checked" : ""}> ${esc(x.fr)}</label>`).join("")}</div>
+        <label>Produits précis</label><div class="chips">${P.products.map((pid, i) => { const p = c.products.find(x => x.id === pid); return `<span class="chip">${esc(p ? p.fr.name : pid)} <button class="linkbtn warn" data-rmp="${i}">×</button></span>`; }).join("") || `<span class="small muted">Aucun.</span>`}</div>
+        <select id="addp"><option value="">+ Ajouter un produit…</option>${c.products.filter(p => !P.products.includes(p.id)).map(p => `<option value="${esc(p.id)}">${esc(p.fr.name)}</option>`).join("")}</select>` : `<p class="small muted" style="margin-top:14px">Le code s'applique à tout le panier (hors livraison).</p>`}
+    </div></div>
+    <div class="savebar"><span id="perr" class="err"></span><button class="btn" id="psave">${isNew ? "Créer la promotion" : "Enregistrer"}</button></div>`);
+    $("#ptype").onchange = e => { collect(); P.type = e.target.value; draw(); };
+    if ($("#unit")) $("#unit").onchange = e => { collect(); const v = P.percent || P.amount; if (e.target.value === "amount") { P.amount = v; delete P.percent; } else { P.percent = v; delete P.amount; } draw(); };
+    document.querySelectorAll("[data-rmp]").forEach(b => b.onclick = () => { collect(); P.products.splice(+b.dataset.rmp, 1); draw(); });
+    if ($("#addp")) $("#addp").onchange = e => { collect(); if (e.target.value) P.products.push(e.target.value); draw(); };
+    $("#psave").onclick = async () => { collect(); $("#perr").textContent = "";
+      const pid = isNew ? slug($("#pid").value || P.code || P.label_fr) : P.id;
+      if (!pid) { $("#perr").textContent = "Donnez un texte à la promotion."; return; }
+      try { await api("promos/" + pid, { method: "POST", body: { promo: P, create: isNew } }); toast(isNew ? "Promotion créée" : "Promotion enregistrée"); location.hash = "#/promos"; }
+      catch (e) { $("#perr").textContent = prErr(e); } };
+  };
+  const collect = () => {
+    document.querySelectorAll("[data-k]").forEach(el => { const k = el.dataset.k; P[k] = el.type === "number" ? (el.value === "" ? null : Number(el.value)) : el.value.trim(); });
+    readTri(document, P); if ($("#pact")) P.active = $("#pact").checked;
+    if (document.querySelector("[data-cat]")) P.categories = [...document.querySelectorAll("[data-cat]:checked")].map(x => x.dataset.cat);
+    if (P.code) P.code = P.code.toUpperCase();
+  };
+  draw();
+}
+async function promosHistory() {
+  const r = await api("promos/history");
+  setMain(`<a href="#/promos" class="small">← Promotions</a><h1 style="margin-top:8px">Historique des promotions</h1>
+    <div class="card">${r.versions.length ? `<table><tbody>${r.versions.map(v => `<tr><td class="small">${dt(v.at)}</td><td>${esc(v.note)}</td><td class="small muted hide-m">${esc(v.by)}</td><td><button class="btn ghost" data-k="${esc(v.key)}">Revenir</button></td></tr>`).join("")}</tbody></table>` : `<p class="empty">Pas encore d'historique.</p>`}</div>`);
+  document.querySelectorAll("[data-k]").forEach(b => b.onclick = async () => { if (!confirm("Remettre les promotions comme avant cette modification ?")) return;
+    try { await api("promos/restore", { method: "POST", body: { key: b.dataset.k } }); toast("Promotions restaurées"); location.hash = "#/promos"; } catch (e) { toast(prErr(e)); } });
+}
+const SEASON_OPTS = [["auto", "Automatique selon la date"], ["off", "Aucune"], ["blackfriday", "Black Friday"], ["noel", "Noël"], ["blanc", "Mois du blanc (janvier)"], ["ramadan", "Ramadan & Aïd"], ["valentin", "Saint-Valentin"],
+  ["printemps", "Printemps"], ["meres", "Fête des mères"], ["ete", "Été"], ["rentree", "Rentrée"], ["automne", "Automne"]];
+async function shopSettingsCard() {
+  const r = await api("settings"); const s = r.shop || {};
+  const m = (k, label) => `<div><label>${label}</label><input type="number" step="0.01" min="0" data-s="${k}" value="${esc(s[k] ?? "")}"></div>`;
+  return `<div class="card" id="shopcard" style="margin-top:14px"><h2>Livraison, cadeau, contact</h2>
+    <div class="grid g2">${m("deliveryFee", "Livraison à Amiens (€)")}${m("freeDeliveryFrom", "Offerte à Amiens dès (€)")}${m("relayFee", "Point relais (€)")}${m("relayFreeFrom", "Point relais offert dès (€)")}</div>
+    <p class="small muted">Mettez 0 dans les deux frais pour « livraison toujours offerte ».</p>
+    <label class="chk"><input type="checkbox" data-s="cardPayment" ${s.cardPayment !== false ? "checked" : ""}> Paiement par carte (SumUp) proposé</label>
+    <label class="chk"><input type="checkbox" data-s="giftOn" ${s.giftFrom > 0 ? "checked" : ""}> Cadeau offert</label>
+    <div class="grid g2"><div><label>Dès (€) – 0,01 = avec chaque commande</label><input type="number" step="0.01" min="0" data-s="giftFrom" value="${esc(s.giftFrom || 0.01)}"></div><div><label>Cadeau (FR)</label><input data-s="gift_fr" value="${esc(s.gift_fr || "")}"></div>
+      <div><label>Cadeau (EN)</label><input data-s="gift_en" value="${esc(s.gift_en || "")}"></div><div><label>Cadeau (AR)</label><input dir="rtl" data-s="gift_ar" value="${esc(s.gift_ar || "")}"></div></div>
+    <label>Saison / événement affiché</label><select id="season">${SEASON_OPTS.map(([k, l]) => `<option value="${k}" ${((r.season || {}).mode || "auto") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <div class="grid g2"><div><label>WhatsApp (format international, sans +)</label><input data-s="whatsapp" value="${esc(s.whatsapp || "")}"></div><div><label>Téléphone affiché</label><input data-s="phoneDisplay" value="${esc(s.phoneDisplay || "")}"></div>
+      <div><label>E-mail affiché</label><input data-s="email" value="${esc(s.email || "")}"></div><div><label>Instagram</label><input data-s="instagram" value="${esc(s.instagram || "")}"></div><div><label>Facebook</label><input data-s="facebook" value="${esc(s.facebook || "")}"></div></div>
+    <p class="err" id="serr"></p><p><button class="btn" id="ssave2">Enregistrer les réglages</button></p></div>
+    <div class="card" style="margin-top:14px"><h2>Google</h2><p class="small">Chaque produit a maintenant sa propre page lisible par Google (ex. <a href="/p/couette-patous" target="_blank" rel="noopener">darlinmaison.fr/p/couette-patous</a>).</p>
+      <p class="small">Plan du site : <a href="/sitemap.xml" target="_blank" rel="noopener">darlinmaison.fr/sitemap.xml</a> — à déclarer dans Google Search Console.</p>
+      <p class="small">Flux produits : <a href="/feed.xml" target="_blank" rel="noopener">darlinmaison.fr/feed.xml</a> — à déclarer dans Google Merchant Center pour apparaître gratuitement dans Google Shopping.</p></div>`;
+}
+function bindShopSettings() {
+  const b = $("#ssave2"); if (!b) return;
+  b.onclick = async () => { const shop = {}; document.querySelectorAll("#shopcard [data-s]").forEach(el => { shop[el.dataset.s] = el.type === "checkbox" ? el.checked : el.value.trim(); });
+    $("#serr").textContent = "";
+    try { await api("settings", { method: "POST", body: { shop, season: { mode: $("#season").value } } }); toast("Réglages enregistrés – visibles sur la boutique dans moins d'une minute"); }
+    catch (e) { $("#serr").textContent = prErr(e); } };
+}
+
 /* ---------- journal & paramètres ---------- */
 async function journal() {
   const r = await api("activity");
   const A = { login: "Connexion", setup: "Installation", password: "Mot de passe modifié", order_update: "Commande modifiée", customer_forget: "Client effacé (RGPD)", customers_export: "Export clients", backup: "Sauvegarde téléchargée",
-    product_save: "Produit modifié", product_create: "Produit créé", product_quick: "Produit (stock / en ligne)", catalog_restore: "Catalogue restauré", media_upload: "Photo ajoutée", site_save: "Mise en page modifiée", site_restore: "Mise en page restaurée" };
+    product_save: "Produit modifié", product_create: "Produit créé", product_quick: "Produit (stock / en ligne)", catalog_restore: "Catalogue restauré", media_upload: "Photo ajoutée", site_save: "Mise en page modifiée", site_restore: "Mise en page restaurée",
+    promo_save: "Promotion modifiée", promo_create: "Promotion créée", promos_restore: "Promotions restaurées", settings_save: "Réglages modifiés" };
   setMain(`<h1>Journal d'activité</h1><div class="card">${r.activity.length ? `<table><tbody>${r.activity.map(a => `<tr><td class="small">${dt(a.at)}</td><td>${esc(A[a.action] || a.action)}</td><td class="small muted">${esc(a.admin)}</td><td class="small muted hide-m">${esc((a.details || "").slice(0, 80))}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">Rien pour le moment.</p>`}</div>`);
 }
 async function settings() {
@@ -551,7 +656,10 @@ async function settings() {
       <p class="err" id="e" hidden></p><p style="margin-top:14px"><button class="btn">Changer le mot de passe</button></p></form></div>
     <div class="card"><h2>Sauvegarde</h2><p class="small muted">Télécharge toutes les commandes, clients et l'historique dans un fichier. Cloudflare garde aussi un historique automatique de la base (Time Travel) permettant de la restaurer à un instant passé.</p>
       <a class="btn ghost" href="/api/admin/backup">Télécharger une sauvegarde</a>
-      <h2 style="margin-top:20px">Compte</h2><p class="small">${esc(ME.name)} · ${esc(ME.email)} · ${esc(ME.role === "owner" ? "Propriétaire" : ME.role)}</p></div></div>`);
+      <h2 style="margin-top:20px">Compte</h2><p class="small">${esc(ME.name)} · ${esc(ME.email)} · ${esc(ME.role === "owner" ? "Propriétaire" : ME.role)}</p></div></div>
+    ${await shopSettingsCard()}
+    <p class="small muted" style="margin-top:14px">Sur téléphone : <a href="#/clients">Clients</a> · <a href="#/promos">Promotions</a> · <a href="#/photos">Photos</a> · <a href="#/journal">Journal</a></p>`);
+  bindShopSettings();
   $("#pw").onsubmit = async ev => { ev.preventDefault(); const f = new FormData(ev.target);
     try { await api("password", { method: "POST", body: Object.fromEntries(f) }); toast("Mot de passe modifié"); ev.target.reset(); $("#e").hidden = true; }
     catch (e) { $("#e").hidden = false; $("#e").innerHTML = errMsg(e); } };
