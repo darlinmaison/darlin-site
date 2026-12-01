@@ -1,6 +1,7 @@
 // API de l'administration Dar Lin Maison. Toutes les routes (sauf état / installation / connexion) exigent une session valide.
 import { ensureSchema, STATUSES, now, hashPassword, randomHex, sha256, safeEqual, orderStock } from "../../../cf/db.mjs";
 import { readCatalog, writeCatalog } from "../../../cf/catalog.mjs";
+import { readSite, writeSite, cleanSite } from "../../../cf/site.mjs";
 
 const SESSION_DAYS = 14;
 const H = { "Content-Type": "application/json", "Cache-Control": "no-store" };
@@ -309,6 +310,38 @@ export async function onRequest(ctx) {
     await env.DL.put("media:" + id, bin, { metadata: meta });
     await log(env, me.email, "media_upload", { id, name: meta.name });
     return json(200, { ok: true, id, url: "/media/" + id, ...meta });
+  }
+
+
+  /* ----- mise en page de la boutique : accueil, menu, pages, bandeau ----- */
+  if (path === "site" && method === "GET") {
+    const st = await env.ASSETS.fetch(new URL("/settings.json", request.url)).then(r => r.json()).catch(() => ({}));
+    const h = st.hero || {}, plain = x => String(x || "").replace(/<br\s*\/?>/g, "\n").replace(/<\/?em>/g, "*").replace(/<[^>]+>/g, "");
+    return json(200, { site: await readSite(env), defaults: {
+      hero: { title_fr: plain(h.title_fr), title_en: plain(h.title_en), title_ar: plain(h.title_ar), text_fr: h.text_fr || "", text_en: h.text_en || "", text_ar: h.text_ar || "",
+        caption_fr: h.caption_fr || "", caption_en: h.caption_en || "", caption_ar: h.caption_ar || "", image1: h.image1 || "" },
+      topbar: st.topbar || {} } });
+  }
+  if (path === "site" && method === "POST") {
+    const v = cleanSite(body.site);
+    if (v.error) return bad(400, v.error);
+    await writeSite(env, v.site, me.email, clip(body.note, 80) || "Mise en page");
+    await log(env, me.email, "site_save", { part: clip(body.note, 80) });
+    return json(200, { ok: true, site: v.site });
+  }
+  if (path === "site/history" && method === "GET") {
+    const l = await env.DL.list({ prefix: "sitehist:" });
+    return json(200, { versions: l.keys.map(k => ({ key: k.name, ...(k.metadata || {}) })).sort((a, b) => (b.at || "").localeCompare(a.at || "")).slice(0, 100) });
+  }
+  if (path === "site/restore" && method === "POST") {
+    const key = String(body.key || "");
+    if (!/^sitehist:[0-9TZ:.\-]+$/.test(key)) return bad(400, "key");
+    const v = await env.DL.get(key, "json");
+    if (!v) return bad(404, "version");
+    const c = cleanSite(v); if (c.error) return bad(400, c.error);
+    await writeSite(env, c.site, me.email, "Restauration de la version du " + key.slice(9, 25));
+    await log(env, me.email, "site_restore", { key });
+    return json(200, { ok: true });
   }
 
   if (path === "activity" && method === "GET") {
