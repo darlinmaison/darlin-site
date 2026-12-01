@@ -2,7 +2,7 @@
 import { ensureSchema, STATUSES, now, hashPassword, randomHex, sha256, safeEqual, orderStock } from "../../../cf/db.mjs";
 import { readCatalog, writeCatalog } from "../../../cf/catalog.mjs";
 import { readSite, writeSite, cleanSite } from "../../../cf/site.mjs";
-import { readPromos, writePromos, cleanPromo, readSettings, writeSettings, cleanShop } from "../../../cf/config.mjs";
+import { readPromos, writePromos, cleanPromo, readSettings, writeSettings, cleanShop, cleanCategories } from "../../../cf/config.mjs";
 
 const SESSION_DAYS = 14;
 const H = { "Content-Type": "application/json", "Cache-Control": "no-store" };
@@ -253,7 +253,7 @@ export async function onRequest(ctx) {
   /* ----- produits, stock, photos ----- */
   if (path === "products" && method === "GET") {
     const c = await readCatalog(env, request);
-    const st = await env.ASSETS.fetch(new URL("/settings.json", request.url)).then(r => r.json()).catch(() => ({}));
+    const st = await readSettings(env, request).catch(() => ({}));
     return json(200, { products: c.products, source: c.source, updated: c.updated || null, categories: (st.categories || []).map(x => ({ id: x.id, fr: x.fr })) });
   }
   if (path === "products/history" && method === "GET") {
@@ -348,6 +348,24 @@ export async function onRequest(ctx) {
     await log(env, me.email, body.create ? "promo_create" : "promo_save", { id: m[1] });
     return json(200, { ok: true });
   }
+
+  /* ----- catégories ----- */
+  if (path === "categories" && method === "GET") {
+    const [s, c] = await Promise.all([readSettings(env, request), readCatalog(env, request)]);
+    const count = {}; c.products.forEach(p => { count[p.cat] = (count[p.cat] || 0) + 1; });
+    return json(200, { categories: (s.categories || []).map(x => ({ ...x, n: count[x.id] || 0 })) });
+  }
+  if (path === "categories" && method === "POST") {
+    const v = cleanCategories(body.categories);
+    if (v.error) return bad(400, v.error);
+    const c = await readCatalog(env, request);
+    const missing = [...new Set(c.products.map(p => p.cat))].filter(id => !v.categories.some(x => x.id === id));
+    if (missing.length) return bad(409, "cat_used:" + missing.join(","));
+    await writeSettings(env, { categories: v.categories }, me.email);
+    await log(env, me.email, "categories_save", { n: v.categories.length });
+    return json(200, { ok: true });
+  }
+
   /* ----- réglages : livraison, contact, cadeau, saison ----- */
   if (path === "settings" && method === "GET") {
     const s = await readSettings(env, request);
