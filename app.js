@@ -51,7 +51,7 @@ const T = {
     co_h:"Ma commande", co_mode:"Mode de réception", co_market:"Retrait au marché d'Amiens Nord", co_market_s:"Gratuit · dimanche matin, au stand Dar Lin Maison",
     co_home:"Livraison à domicile (Amiens)", co_home_s:"{fee} · offerte dès {free} · sous 48 h ouvrées",
     co_relay:"Point relais Mondial Relay (toute la France)", co_relay_s:"{fee} · offert dès {free} · expédié sous 48 h, livré en 3 à 5 jours", co_relay_addr:"Votre adresse complète (code postal + ville) : nous choisissons le point relais le plus proche et vous le confirmons sur WhatsApp",
-    co_you:"Vos coordonnées", co_name:"Prénom et nom", co_phone:"Téléphone (WhatsApp de préférence)", co_addr:"Adresse de livraison", co_note:"Un message pour nous ? (facultatif)",
+    co_you:"Vos coordonnées", co_name:"Prénom et nom", co_phone:"Téléphone (WhatsApp de préférence)", co_email:"E-mail (pour la confirmation, facultatif)", co_addr:"Adresse de livraison", co_note:"Un message pour nous ? (facultatif)",
     co_pay:"Paiement", co_pay_txt:"Vous payez à la remise de la commande : espèces ou carte bancaire.", co_card_soon:"Paiement en ligne par carte : bientôt disponible.", co_card:"Payer par carte en ligne",
     co_delivery:"Livraison", co_free:"Offerte", co_total:"Total", co_send:"Envoyer ma commande sur WhatsApp",
     co_after:"WhatsApp s'ouvre avec votre commande déjà écrite : il ne reste qu'à appuyer sur Envoyer. Nous confirmons la disponibilité dans la journée.",
@@ -101,7 +101,7 @@ const T = {
     co_h:"My order", co_mode:"How would you like to receive it?", co_market:"Pickup at the Amiens Nord market", co_market_s:"Free · Sunday morning, at the Dar Lin Maison stall",
     co_home:"Home delivery (Amiens)", co_home_s:"{fee} · free from {free} · within 48 working hours",
     co_relay:"Mondial Relay pickup point (all of France)", co_relay_s:"{fee} · free from {free} · shipped within 48 h, delivered in 3–5 days", co_relay_addr:"Your full address (postcode + town): we pick the nearest pickup point and confirm it on WhatsApp",
-    co_you:"Your details", co_name:"First and last name", co_phone:"Phone (WhatsApp preferred)", co_addr:"Delivery address", co_note:"A message for us? (optional)",
+    co_you:"Your details", co_name:"First and last name", co_phone:"Phone (WhatsApp preferred)", co_email:"Email (for the confirmation, optional)", co_addr:"Delivery address", co_note:"A message for us? (optional)",
     co_pay:"Payment", co_pay_txt:"You pay when you receive your order: cash or card.", co_card_soon:"Online card payment: coming soon.", co_card:"Pay by card online",
     co_delivery:"Delivery", co_free:"Free", co_total:"Total", co_send:"Send my order on WhatsApp",
     co_after:"WhatsApp opens with your order already written: just press Send. We confirm availability the same day.",
@@ -151,7 +151,7 @@ const T = {
     co_h:"طلبي", co_mode:"طريقة الاستلام", co_market:"استلام من سوق أميان الشمالية", co_market_s:"مجاني · الأحد الصبح عند بسطة دار لين ميزون",
     co_home:"توصيل للبيت (أميان)", co_home_s:"{fee} · مجاني من {free} · خلال ٤٨ ساعة عمل",
     co_relay:"نقطة استلام Mondial Relay (كل فرنسا)", co_relay_s:"{fee} · مجاني من {free} · منبعته خلال ٤٨ ساعة وبيوصل بـ ٣ لـ ٥ أيام", co_relay_addr:"عنوانك الكامل (الرمز البريدي + المدينة): منختار أقرب نقطة استلام ومنأكدلك ياها عالواتساب",
-    co_you:"معلوماتك", co_name:"الاسم والكنية", co_phone:"رقم التلفون (يفضّل واتساب)", co_addr:"عنوان التوصيل", co_note:"بدك تقلنا شي؟ (اختياري)",
+    co_you:"معلوماتك", co_name:"الاسم والكنية", co_phone:"رقم التلفون (يفضّل واتساب)", co_email:"الإيميل (للتأكيد، اختياري)", co_addr:"عنوان التوصيل", co_note:"بدك تقلنا شي؟ (اختياري)",
     co_pay:"الدفع", co_pay_txt:"بتدفع وقت تستلم: كاش أو بطاقة بنكية.", co_card_soon:"الدفع بالبطاقة أونلاين: قريباً.", co_card:"ادفع بالبطاقة أونلاين",
     co_delivery:"التوصيل", co_free:"مجاني", co_total:"المجموع الكلي", co_send:"ابعت طلبي على واتساب",
     co_after:"رح ينفتح واتساب وطلبك مكتوب جاهز: بس اضغط إرسال. منأكدلك التوفر بنفس اليوم.",
@@ -890,7 +890,7 @@ function drawDrawer(){
 }
 
 /* ---------- commande ---------- */
-let co = store.get("dl_co", {mode:"market", pay:"card", name:"", phone:"", addr:"", note:""});
+let co = Object.assign({mode:"market", pay:"card", name:"", phone:"", email:"", addr:"", note:""}, store.get("dl_co", {}));
 function checkout(){
   if(!cart.length) return `<div class="wrap"><div class="page-head"><h1>${t("co_h")}</h1></div><div class="empty"><p>${t("cart_empty")}</p><a class="btn" href="#tout">${t("continue")}</a></div></div>`;
   return `<div class="wrap"><div class="page-head"><h1>${t("co_h")}</h1></div>
@@ -904,6 +904,7 @@ function checkout(){
       <div class="panel" style="margin-top:16px"><h2 style="font-size:1.6rem; margin-bottom:14px">${t("co_you")}</h2>
         <div class="field"><label for="f-name">${t("co_name")}</label><input id="f-name" name="name" required autocomplete="name" placeholder=" " value="${esc(co.name)}"></div>
         <div class="field"><label for="f-phone">${t("co_phone")}</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +().-]{9,}" placeholder=" " value="${esc(co.phone)}" dir="ltr"></div>
+        <div class="field"><label for="f-email">${t("co_email")}</label><input id="f-email" name="email" type="email" autocomplete="email" placeholder=" " value="${esc(co.email||"")}" dir="ltr"></div>
         <div class="field" id="addrField" ${co.mode!=="market"?"":"hidden"}><label for="f-addr" id="addrLabel">${co.mode==="relay"?t("co_relay_addr"):t("co_addr")}</label><textarea id="f-addr" name="addr" rows="2" autocomplete="street-address" placeholder=" ">${esc(co.addr)}</textarea></div>
         <div class="field"><label for="f-note">${t("co_note")}</label><textarea id="f-note" name="note" rows="2">${esc(co.note)}</textarea></div>
       </div>
@@ -933,16 +934,20 @@ function checkout(){
 function orderMessage(){
   const r = calc(co.mode);
   const lines = r.lines.map(l=>`• ${l.product.fr.name} – ${l.variant.fr||""} × ${l.q} = ${eur(l.total)}`).join("\n");
-  return [T.fr.order_hello, "", lines, "",
+  return [T.fr.order_hello, (orderRef || paidRef) ? `Commande n° ${orderRef || paidRef}` : null, "", lines, "",
     ...r.discounts.map(d=>`${d.label_fr} : −${eur(d.amount)}`),
     `Réception : ${co.mode==="home" ? "Livraison à domicile – " + (r.delivery ? eur(r.delivery) : "offerte") : co.mode==="relay" ? "POINT RELAIS Mondial Relay – " + (r.delivery ? eur(r.delivery) : "offert") : "Retrait au marché (dimanche)"}`,
     giftOK(r) ? `🎁 CADEAU OFFERT : ${SHOP.gift_fr || ""}` : null,
     `TOTAL : ${eur(r.total)}`, paidRef ? `PAYÉ PAR CARTE ✅ (réf. ${paidRef})` : "Paiement à la remise", "",
-    `Nom : ${co.name}`, `Tél : ${co.phone}`, co.mode!=="market" ? `Adresse : ${co.addr}` : null, co.note ? `Message : ${co.note}` : null,
+    `Nom : ${co.name}`, `Tél : ${co.phone}`, co.email ? `E-mail : ${co.email}` : null, co.mode!=="market" ? `Adresse : ${co.addr}` : null, co.note ? `Message : ${co.note}` : null,
     "", "J'accepte les CGV de Dar Lin Maison."].filter(x=>x!==null).join("\n");
 }
 let paidRef = "";
+let orderRef = "";
 function sendWhatsApp(){
+  orderRef = "DL-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase();
+  try { fetch("/api/order", {method:"POST", keepalive:true, headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ref: orderRef, cart, mode: co.mode, code: promoCode, customer: {name: co.name, phone: co.phone, email: co.email, addr: co.addr, note: co.note}, lang})}).catch(() => {}); } catch(_) {}
   const msg = orderMessage();
   $("#coMsg").value = msg; $("#coFallback").hidden = false;
   const a = document.createElement("a"); a.href = waURL(msg); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
@@ -952,7 +957,7 @@ async function startCardPayment(){
   const btn = $("#payBtn"); btn.disabled = true; btn.textContent = t("pay_loading");
   try{
     const res = await fetch("/api/checkout", {method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({cart, mode: co.mode, code: promoCode, customer: {name: co.name, phone: co.phone, addr: co.addr, note: co.note}})});
+      body: JSON.stringify({cart, mode: co.mode, code: promoCode, customer: {name: co.name, phone: co.phone, email: co.email, addr: co.addr, note: co.note}, lang})});
     const data = await res.json();
     if(!res.ok || !data.checkoutId) throw new Error(data.error || "checkout");
     await loadSumUp();
