@@ -497,7 +497,7 @@ function shell(){
   const own = Array.isArray(SITE.nav) && SITE.nav.length ? SITE.nav.filter(n => n.on !== false && okHref(n.href||"")) : null;
   const nav = [...(SEASON ? [{href:"#saison", label:SEASON.emoji+" "+SL(SEASON.eyebrow), cls:"nav-season"}] : []),
     ...(own ? own.map(n => ({href:n.href, label:esc(LBL(n,"label")), ext:ext(n.href)}))
-      : [["chambre","nav_chambre"],["bain","nav_bain"],["table","nav_table"],["rideaux","nav_rideaux"],["affaires","nav_affaires"],["marche","nav_marche"]].map(([h,k]) => ({href:"#"+h, label:t(k)})))];
+      : [...CATS.map(c => ({href:"#"+c.id, label:esc(T[lang]["nav_"+c.id] || L(c))})), {href:"#affaires", label:t("nav_affaires")}, {href:"#marche", label:t("nav_marche")}])];
   const TOP = (SITE.topbar && (SITE.topbar[lang]||[]).length ? SITE.topbar : S.topbar) || {};
   app.innerHTML = `
   <div class="topbar"><div class="wrap">${(TOP[lang]||TOP.fr||[]).map((x,i)=>`<span class="tb${i===0?" on":""}">${esc(x)}</span>`).join("<span class=\"tbsep\">·</span>")}</div></div>
@@ -1119,7 +1119,8 @@ function route(){
   const v = $("#view"); let html = null;
   const rvOpen = h==="avis" || h.startsWith("avis-");
   if(h==="accueil" || rvOpen) html = home();
-  else if(["chambre","bain","table","rideaux","affaires","tout","cadeaux","saison"].includes(h)) html = listing(h);
+  else if(CPAGES.find(x=>x.slug===h)){ const cp = CPAGES.find(x=>x.slug===h); html = `<div class="wrap prose"><div class="page-head" style="padding-inline:0"><h1>${esc(LBL(cp,"title"))}</h1></div>${md(LBL(cp,"body"))}</div>`; }
+  else if(["affaires","tout","cadeaux","saison"].includes(h) || CATS.some(c=>c.id===h)) html = listing(h);
   else if(h.startsWith("p-")) html = product(h.slice(2));
   else if(h==="commande") html = checkout();
   else if(PAGES[h]) html = PAGES[h]();
