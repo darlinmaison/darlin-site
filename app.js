@@ -58,7 +58,7 @@ const T = {
     co_agree:"J'ai lu et j'accepte les conditions générales de vente.", co_fill:"Complétez les champs en orange pour continuer.",
     co_wa_hidden:"Si WhatsApp ne s'ouvre pas, écrivez-nous au {tel} en copiant ce message :", copy:"Copier", copied:"Copié",
     order_hello:"Bonjour Dar Lin Maison, je souhaite commander :",
-    low:"Plus que {n} en stock", co_pickup:"Retrait au marché", soldout:"Épuisé", code:"Code promo", apply:"Appliquer", code_ok:"Code appliqué ✓", code_bad:"Ce code n'existe pas ou n'est plus valable.", code_min:"Ce code est valable dès {m} d'achat.",
+    low:"Plus que {n} en stock", co_pickup:"Retrait au marché", soldout:"Épuisé", stock_err:"Un article de votre panier n'est plus disponible en quantité suffisante. Réduisez la quantité puis réessayez.", code:"Code promo", apply:"Appliquer", code_ok:"Code appliqué ✓", code_bad:"Ce code n'existe pas ou n'est plus valable.", code_min:"Ce code est valable dès {m} d'achat.",
     pay_card:"Payer maintenant par carte", pay_card_s:"Carte bancaire, Apple Pay ou Google Pay · paiement sécurisé SumUp", pay_cash:"Payer à la remise", pay_now:"Payer par carte",
     pay_after:"Paiement sécurisé par SumUp : Dar Lin Maison ne voit jamais vos données bancaires.", pay_loading:"Préparation du paiement…", pay_error:"Le paiement n'a pas pu démarrer. Réessayez ou commandez sur WhatsApp.",
     thanks_h:"Merci pour votre commande !", thanks_p:"Votre paiement est bien reçu (réf. {ref}). Envoyez-nous la commande sur WhatsApp pour convenir du retrait ou de la livraison.", thanks_wa:"Envoyer ma commande sur WhatsApp",
@@ -108,7 +108,7 @@ const T = {
     co_agree:"I have read and accept the terms of sale.", co_fill:"Fill in the fields in orange to continue.",
     co_wa_hidden:"If WhatsApp doesn't open, message us at {tel} and copy this text:", copy:"Copy", copied:"Copied",
     order_hello:"Bonjour Dar Lin Maison, je souhaite commander :",
-    low:"Only {n} left", co_pickup:"Market pickup", soldout:"Sold out", code:"Promo code", apply:"Apply", code_ok:"Code applied ✓", code_bad:"This code doesn't exist or has expired.", code_min:"This code is valid from {m}.",
+    low:"Only {n} left", co_pickup:"Market pickup", soldout:"Sold out", stock_err:"An item in your basket is no longer available in that quantity. Please reduce the quantity and try again.", code:"Promo code", apply:"Apply", code_ok:"Code applied ✓", code_bad:"This code doesn't exist or has expired.", code_min:"This code is valid from {m}.",
     pay_card:"Pay now by card", pay_card_s:"Bank card, Apple Pay or Google Pay · secure payment by SumUp", pay_cash:"Pay on delivery", pay_now:"Pay by card",
     pay_after:"Secure payment by SumUp: Dar Lin Maison never sees your card details.", pay_loading:"Preparing payment…", pay_error:"Payment could not start. Try again or order on WhatsApp.",
     thanks_h:"Thank you for your order!", thanks_p:"We've received your payment (ref. {ref}). Send us the order on WhatsApp to arrange pickup or delivery.", thanks_wa:"Send my order on WhatsApp",
@@ -158,7 +158,7 @@ const T = {
     co_agree:"قريت ووافقت على شروط البيع.", co_fill:"عبّي الخانات الملوّنة لتكمّل.",
     co_wa_hidden:"إذا ما انفتح واتساب، ابعتلنا على {tel} وانسخ هالرسالة:", copy:"انسخ", copied:"انتسخ",
     order_hello:"مرحبا دار لين ميزون، بدي اطلب:",
-    low:"باقي {n} بس", co_pickup:"استلام من السوق", soldout:"خلصت", code:"كود الخصم", apply:"طبّق", code_ok:"انطبق الكود ✓", code_bad:"هالكود مش موجود أو انتهى.", code_min:"هالكود بيمشي من {m} وطالع.",
+    low:"باقي {n} بس", co_pickup:"استلام من السوق", soldout:"خلصت", stock_err:"في قطعة بالسلة ما بقى منها هالكمية. نقّص الكمية وجرّب مرة تانية.", code:"كود الخصم", apply:"طبّق", code_ok:"انطبق الكود ✓", code_bad:"هالكود مش موجود أو انتهى.", code_min:"هالكود بيمشي من {m} وطالع.",
     pay_card:"ادفع هلق بالبطاقة", pay_card_s:"بطاقة بنكية، Apple Pay أو Google Pay · دفع آمن عبر SumUp", pay_cash:"ادفع وقت الاستلام", pay_now:"ادفع بالبطاقة",
     pay_after:"الدفع آمن عبر SumUp: دار لين ميزون ما بتشوف معلومات بطاقتك أبداً.", pay_loading:"عم نجهّز الدفع…", pay_error:"ما زبط الدفع. جرّب مرة تانية أو اطلب على واتساب.",
     thanks_h:"شكراً على طلبك!", thanks_p:"وصلنا الدفع (رقم {ref}). ابعتلنا الطلب على واتساب لنتفق على الاستلام أو التوصيل.", thanks_wa:"ابعت طلبي على واتساب",
@@ -170,6 +170,7 @@ const t = (k, vars) => { let s = (T[lang][k] ?? T.fr[k] ?? k); if(vars) for(cons
 const L = o => o[lang] || o.fr;
 const eur = c => (c/100).toLocaleString(lang==="ar" ? "fr-FR" : "fr-FR", {style:"currency", currency:"EUR", minimumFractionDigits: c%100 ? 2 : 0});
 const img = n => /[\/.]/.test(String(n)) ? String(n) : "img/" + n + ".jpg";
+const absImg = n => { const s = img(n); return s.startsWith("/") ? "https://darlinmaison.fr" + s : "https://darlinmaison.fr/" + s.replace(/^img\//,""); };
 const waURL = text => "https://wa.me/" + C.whatsapp + "?text=" + encodeURIComponent(text);
 
 /* textes ajoutés : confiance, entretien, tailles, assistant */
@@ -381,7 +382,7 @@ function setMeta(desc, imgUrl){
 function productLD(p){
   let el = document.getElementById("ld-product"); if(!el){ el = document.createElement("script"); el.type = "application/ld+json"; el.id = "ld-product"; document.head.appendChild(el); }
   el.textContent = p ? JSON.stringify({"@context":"https://schema.org","@type":"Product","name":p.fr.name,"description":p.fr.desc,"brand":p.brand?{"@type":"Brand","name":p.brand}:undefined,
-    "image":[...new Set(p.variants.map(v=>"https://darlinmaison.fr/"+img(v.img).replace(/^img\//,"")))],"sku":p.id,"aggregateRating":revFor(p.id).length?{"@type":"AggregateRating","ratingValue":avg(revFor(p.id)).toFixed(1),"reviewCount":revFor(p.id).length}:undefined,"review":revFor(p.id).slice(0,5).map(r=>({"@type":"Review","author":{"@type":"Person","name":r.name},"reviewRating":{"@type":"Rating","ratingValue":r.rating,"bestRating":5},"reviewBody":r.text,"datePublished":r.date})),
+    "image":[...new Set(p.variants.map(v=>absImg(v.img)))],"sku":p.id,"aggregateRating":revFor(p.id).length?{"@type":"AggregateRating","ratingValue":avg(revFor(p.id)).toFixed(1),"reviewCount":revFor(p.id).length}:undefined,"review":revFor(p.id).slice(0,5).map(r=>({"@type":"Review","author":{"@type":"Person","name":r.name},"reviewRating":{"@type":"Rating","ratingValue":r.rating,"bestRating":5},"reviewBody":r.text,"datePublished":r.date})),
     "offers":{"@type":"Offer","price":Number(p.price).toFixed(2),"priceCurrency":"EUR","availability":p.stock===0?"https://schema.org/OutOfStock":"https://schema.org/InStock","url":"https://darlinmaison.fr/#p-"+p.id,"seller":{"@type":"Organization","name":"Dar Lin Maison"}}}) : "";
 }
 const starsHTML = (n, cls) => `<span class="rstars ${cls||""}" aria-label="${n}/5">${[1,2,3,4,5].map(i=>`<i class="${i<=Math.round(n)?"on":""}">★</i>`).join("")}</span>`;
@@ -455,6 +456,12 @@ let cart = store.get("dl_cart", []);
 const byId = id => P.find(p => p.id === id);
 function saveCart(){ store.set("dl_cart", cart); renderBadge(); }
 function addToCart(id, vi, q){
+  const p = byId(id);
+  if(p && p.stock!=null){
+    const inCart = cart.filter(l => l.id===id).reduce((a,l)=>a+l.q,0);
+    if(p.stock<=0){ toast(t("soldout")); return; }
+    if(inCart + q > p.stock){ q = p.stock - inCart; if(q<=0){ toast(t("low",{n:p.stock})); return; } }
+  }
   const ex = cart.find(l => l.id===id && l.v===vi);
   if(ex) ex.q += q; else cart.push({id, v:vi, q});
   saveCart(); toast(t("added")); openDrawer();
@@ -833,7 +840,8 @@ function bindProduct(){
   root.querySelectorAll(".sw").forEach(b => b.onclick = () => { vi = +b.dataset.v; root.querySelectorAll(".sw").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); setImg(p.variants[vi].img); upd(); });
   root.querySelectorAll(".thumbs button").forEach(b => b.onclick = () => setImg(b.dataset.img));
   $("#qm").onclick = () => { if(q>1){ q--; upd(); } };
-  $("#qp").onclick = () => { if(q<20){ q++; upd(); } };
+  if(p.stock===0){ ["#addBtn","#stickyAdd"].forEach(s=>{ const b=$(s); if(b){ b.disabled=true; b.textContent=t("soldout"); } }); }
+  $("#qp").onclick = () => { if(q<20 && (p.stock==null || q<p.stock)){ q++; upd(); } };
   $("#addBtn").onclick = () => addToCart(p.id, vi, q);
   $("#stickyAdd").onclick = () => addToCart(p.id, vi, q);
   const sb = $("#stickyBuy"), ab = $("#addBtn");
@@ -844,7 +852,7 @@ function bindProduct(){
     const close = () => { r.innerHTML = ""; }; $("#lb").onclick = close; document.addEventListener("keydown", function k(e){ if(e.key==="Escape"){ close(); document.removeEventListener("keydown", k); } });
   };
   pushRecent(p.id); productLD(p);
-  setMeta(`${p.fr.name} – ${p.fr.short}. ${p.fr.desc} ${eur(pc(p))} chez Dar Lin Maison, Amiens.`, "https://darlinmaison.fr/" + img(v0img(p)).replace(/^img\//,""));
+  setMeta(`${p.fr.name} – ${p.fr.short}. ${p.fr.desc} ${eur(pc(p))} chez Dar Lin Maison, Amiens.`, absImg(v0img(p)));
   upd();
 }
 
@@ -969,7 +977,7 @@ async function startCardPayment(){
         if(st.status === "PAID"){ paidRef = data.reference; orderDone(); }
       }});
   }catch(err){
-    btn.disabled = false; btn.textContent = t("pay_now"); toast(t("pay_error"));
+    btn.disabled = false; btn.textContent = t("pay_now"); toast(err && err.message==="stock" ? t("stock_err") : t("pay_error"));
   }
 }
 function loadSumUp(){
