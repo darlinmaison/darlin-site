@@ -1,6 +1,6 @@
 window.DL_BOOT = function(DATA){
 "use strict";
-const S = DATA.settings, SHOP = S.shop, E = window.DLEngine;
+const S = DATA.settings, SHOP = S.shop, E = window.DLEngine, SITE = DATA.site || {};
 const P = DATA.products.filter(p => p.active !== false), CATS = S.categories, PROMOS = DATA.promos || [], REV = (DATA.reviews || []).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 const C = { relayFee: E.cents(SHOP.relayFee != null ? SHOP.relayFee : 5.9), relayFreeFrom: E.cents(SHOP.relayFreeFrom || 60), whatsapp: SHOP.whatsapp, phoneDisplay: SHOP.phoneDisplay, email: SHOP.email, instagram: SHOP.instagram, facebook: SHOP.facebook,
   deliveryFee: E.cents(SHOP.deliveryFee), freeDeliveryFrom: E.cents(SHOP.freeDeliveryFrom), cardPayment: !!SHOP.cardPayment };
@@ -494,12 +494,16 @@ section.sec{padding-block:${+th.spacing||64}px}
 function shell(){
   applyTheme();
   document.documentElement.lang = lang; document.documentElement.dir = lang==="ar" ? "rtl" : "ltr";
-  const nav = [...(SEASON ? [["saison", null]] : []), ["chambre","nav_chambre"],["bain","nav_bain"],["table","nav_table"],["rideaux","nav_rideaux"],["affaires","nav_affaires"],["marche","nav_marche"]];
+  const own = Array.isArray(SITE.nav) && SITE.nav.length ? SITE.nav.filter(n => n.on !== false && okHref(n.href||"")) : null;
+  const nav = [...(SEASON ? [{href:"#saison", label:SEASON.emoji+" "+SL(SEASON.eyebrow), cls:"nav-season"}] : []),
+    ...(own ? own.map(n => ({href:n.href, label:esc(LBL(n,"label")), ext:ext(n.href)}))
+      : [["chambre","nav_chambre"],["bain","nav_bain"],["table","nav_table"],["rideaux","nav_rideaux"],["affaires","nav_affaires"],["marche","nav_marche"]].map(([h,k]) => ({href:"#"+h, label:t(k)})))];
+  const TOP = (SITE.topbar && (SITE.topbar[lang]||[]).length ? SITE.topbar : S.topbar) || {};
   app.innerHTML = `
-  <div class="topbar"><div class="wrap">${((S.topbar||{})[lang]||(S.topbar||{}).fr||[]).map((x,i)=>`<span class="tb${i===0?" on":""}">${esc(x)}</span>`).join("<span class=\"tbsep\">·</span>")}</div></div>
+  <div class="topbar"><div class="wrap">${(TOP[lang]||TOP.fr||[]).map((x,i)=>`<span class="tb${i===0?" on":""}">${esc(x)}</span>`).join("<span class=\"tbsep\">·</span>")}</div></div>
   <header class="hdr"><div class="wrap">
     <a class="logo" href="#accueil" aria-label="Dar Lin Maison">${LOGO}<span><b>Dar Lin Maison</b><small>LINGE DE MAISON</small></span></a>
-    <nav class="nav" aria-label="Principal">${nav.map(([h,k])=>`<a href="#${h}" data-nav="${h}" ${k?"":'class="nav-season"'}>${k?t(k):SEASON.emoji+" "+SL(SEASON.eyebrow)}</a>`).join("")}</nav>
+    <nav class="nav" aria-label="Principal">${nav.map(n=>`<a href="${esc(n.href)}" data-nav="${esc(n.href.slice(1))}"${n.cls?` class="${n.cls}"`:""}${n.ext||""}>${n.label}</a>`).join("")}</nav>
     <div class="hdr-actions">
       <div class="langs" role="group" aria-label="Langue / Language / اللغة">${LANGS.map(([k,l])=>`<button type="button" data-lang="${k}" aria-pressed="${k===lang}" lang="${k}" title="${T[k].lang_name}">${l}</button>`).join("")}</div>
       <button class="icon-btn" id="acctBtn" type="button" aria-label="${t("acct")}" title="${t("acct")}">${I.user}</button>
@@ -508,7 +512,7 @@ function shell(){
       <button class="icon-btn burger" id="burger" type="button" aria-label="${t("menu")}" aria-expanded="false">${I.menu}</button>
     </div></div>
     <div class="search" id="searchBar" hidden><div class="wrap"><label class="sr" for="q">${t("search")}</label><input id="q" type="search" placeholder="${t("search")}" autocomplete="off"></div></div>
-    <div class="mnav" id="mnav" hidden><div class="wrap">${nav.map(([h,k])=>`<a href="#${h}" ${k?"":'class="nav-season"'}>${k?t(k):SEASON.emoji+" "+SL(SEASON.eyebrow)}</a>`).join("")}<a href="#" data-nlopen>🎁 ${t("nl_bar")}</a><a href="#tout">${t("all_products")}</a><div class="langs mlangs" role="group" aria-label="Langue">${LANGS.map(([k,l])=>`<button type="button" data-lang="${k}" aria-pressed="${k===lang}" lang="${k}">${l}</button>`).join("")}</div></div></div>
+    <div class="mnav" id="mnav" hidden><div class="wrap">${nav.map(n=>`<a href="${esc(n.href)}"${n.cls?` class="${n.cls}"`:""}${n.ext||""}>${n.label}</a>`).join("")}<a href="#" data-nlopen>🎁 ${t("nl_bar")}</a><a href="#tout">${t("all_products")}</a><div class="langs mlangs" role="group" aria-label="Langue">${LANGS.map(([k,l])=>`<button type="button" data-lang="${k}" aria-pressed="${k===lang}" lang="${k}">${l}</button>`).join("")}</div></div></div>
   </header>
   <main id="view"></main>
   ${footer()}
@@ -554,7 +558,7 @@ function footer(){
     <div class="fgrid">
       <div><a class="logo" href="#accueil" style="margin-bottom:14px">${LOGO.replace(/var\(--accent\)/g,"#F4ECE1")}<span><b style="color:#F4ECE1">Dar Lin Maison</b><small>LINGE DE MAISON</small></span></a><p style="margin:14px 0 0; font-size:.92rem; max-width:34ch">${t("f_about")}</p></div>
       <div><h4>${t("f_shop")}</h4><ul>${CATS.map(c=>`<li><a href="#${c.id}">${L(c)}</a></li>`).join("")}<li><a href="#affaires">${t("nav_affaires")}</a></li></ul></div>
-      <div><h4>${t("f_help")}</h4><ul><li><a href="#livraison">${t("livraison")}</a></li><li><a href="#retours">${t("retours")}</a></li><li><a href="#faq">${t("faq")}</a></li><li><a href="#accueil" onclick="setTimeout(()=>{const e=document.getElementById('avis'); if(e) e.scrollIntoView({behavior:'smooth'})},120)">${t("rv_h")}</a></li><li><a href="#a-propos">${t("about")}</a></li></ul></div>
+      <div><h4>${t("f_help")}</h4><ul><li><a href="#livraison">${t("livraison")}</a></li><li><a href="#retours">${t("retours")}</a></li><li><a href="#faq">${t("faq")}</a></li><li><a href="#accueil" onclick="setTimeout(()=>{const e=document.getElementById('avis'); if(e) e.scrollIntoView({behavior:'smooth'})},120)">${t("rv_h")}</a></li><li><a href="#a-propos">${t("about")}</a></li>${CPAGES.filter(x=>x.footer).map(x=>`<li><a href="#page-${esc(x.slug)}">${esc(LBL(x,"title"))}</a></li>`).join("")}</ul></div>
       <div><h4>${t("f_contact")}</h4><ul>
         <li><a href="${waURL(t("order_hello").replace(":", "."))}" target="_blank" rel="noopener">WhatsApp · <span dir="ltr">${C.phoneDisplay}</span></a></li>
         <li><span style="user-select:all">${C.email}</span></li>
@@ -585,38 +589,56 @@ function card(p){
 const grid = list => `<div class="grid">${uniq(list).map(card).join("")}</div>`;
 
 /* ---------- vues ---------- */
+const CPAGES = (Array.isArray(SITE.pages) ? SITE.pages : []).filter(x => x.on !== false && x.slug);
+const HOME_DEFAULT = ["hero","trust","season","cats","best","why","small","story","recent","market","reviews","seo","join"];
+const HERO = Object.assign({}, S.hero, Object.fromEntries(Object.entries(SITE.hero || {}).filter(([k,v]) => v)));
+const heroTitle = () => { const own = SITE.hero && (SITE.hero["title_"+lang] || SITE.hero.title_fr); return own ? mdInline(own).replace(/\n/g,"<br>") : LBL(S.hero,"title"); };
+const okHref = h => /^#[a-z0-9-]{1,80}$/.test(h) || /^https:\/\/[^\s"'<>]{3,300}$/.test(h);
+const ext = h => /^https:/.test(h) ? ' target="_blank" rel="noopener"' : "";
+function mdInline(x){ return esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,h)=>okHref(h)?`<a href="${h}"${ext(h)}>${a}</a>`:a); }
+function md(x){ return String(x||"").split(/\n{2,}/).map(par => { const L = par.split("\n");
+  if(L.every(l=>/^- /.test(l))) return `<ul>${L.map(l=>`<li>${mdInline(l.slice(2))}</li>`).join("")}</ul>`;
+  if(/^## /.test(par)) return `<h2>${mdInline(par.slice(3))}</h2>`;
+  return `<p>${L.map(mdInline).join("<br>")}</p>`; }).join(""); }
+function customBlock(b){
+  if(b.type==="banner") return `<section class="sec story"><div class="wrap">${b.image?`<div class="story-img"><img src="${esc(img(b.image))}" alt="" loading="lazy"></div>`:""}
+    <div class="story-txt">${LBL(b,"eyebrow")?`<div class="eyebrow">${esc(LBL(b,"eyebrow"))}</div>`:""}<h2 class="h-sec" style="margin:10px 0 16px">${esc(LBL(b,"title"))}</h2>${LBL(b,"text")?`<div class="lede">${md(LBL(b,"text"))}</div>`:""}
+    ${LBL(b,"btn")&&okHref(b.link||"")?`<div class="hero-ctas" style="margin-top:22px"><a class="btn" href="${esc(b.link)}"${ext(b.link)}>${esc(LBL(b,"btn"))}</a></div>`:""}</div></div></section>`;
+  if(b.type==="products"){ const list = (b.ids||[]).map(byId).filter(Boolean); if(!list.length) return "";
+    return `<section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-head"><div>${LBL(b,"eyebrow")?`<div class="eyebrow">${esc(LBL(b,"eyebrow"))}</div>`:""}<h2 class="h-sec">${esc(LBL(b,"title"))}</h2></div></div>${grid(list)}</div></section>`; }
+  if(b.type==="text") return `<section class="sec" style="padding-top:0"><div class="wrap prose">${LBL(b,"title")?`<h2 class="h-sec">${esc(LBL(b,"title"))}</h2>`:""}${md(LBL(b,"text"))}</div></section>`;
+  return "";
+}
 function home(){
   const stars = P.filter(p=>p.star).slice(0,8);
   const small = P.filter(p=>p.price<=5).sort((a,b)=>a.price-b.price);
-  return `
-  <section class="hero2" style="--hero:url('${img(S.hero.image1)}')"><div class="wrap">
+  const SEASON_HTML = seasonBlock();
+  const B = {
+    hero: () => `<section class="hero2" style="--hero:url('${img(HERO.image1)}')"><div class="wrap">
     <div class="hero2-txt reveal">
       <div class="eyebrow">${t("hero_eyebrow")}</div>
-      <h1>${LBL(S.hero,"title")}</h1>
-      <p>${esc(LBL(S.hero,"text"))}</p>
+      <h1>${heroTitle()}</h1>
+      <p>${esc(LBL(HERO,"text"))}</p>
       <div class="hero-ctas"><a class="btn light" href="#tout">${t("hero_cta")}</a><a class="btn ghost-light" href="${waURL(t("order_hello").replace(":", "."))}" target="_blank" rel="noopener">${I.wa} ${t("hero_cta2")}</a></div>
-      ${LBL(S.hero,"caption")?`<span class="hero2-cap">${esc(LBL(S.hero,"caption"))}</span>`:""}
+      ${LBL(HERO,"caption")?`<span class="hero2-cap">${esc(LBL(HERO,"caption"))}</span>`:""}
     </div>
-  </div></section>
-  <section class="trust" aria-label="${t("why_eyebrow")}"><div class="wrap">
+  </div></section>`,
+    trust: () => `<section class="trust" aria-label="${t("why_eyebrow")}"><div class="wrap">
     <div>${I.truck}<span><b>${t("tr1_h")}</b><small>${t("tr1_p",{free:eur(C.relayFreeFrom)})}</small></span></div>
     <div>${I.card}<span><b>${t("tr2_h")}</b><small>${t("tr2_p")}</small></span></div>
     <div>${I.pin}<span><b>${t("tr3_h")}</b><small>${t("tr3_p")}</small></span></div>
     <div>${I.back}<span><b>${t("tr4_h")}</b><small>${t("tr4_p")}</small></span></div>
-  </div></section>
-
-  ${seasonBlock()}
-  <section class="sec"><div class="wrap">
+  </div></section>`,
+    season: () => `${SEASON_HTML}`,
+    cats: () => `<section class="sec"><div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">${t("cats_eyebrow")}</div><h2 class="h-sec">${t("cats_h")}</h2></div></div>
     <div class="cats">${CATS.map(c=>`<a class="cat" href="#${c.id}"><img src="${img(c.img)}" alt="" loading="lazy"><span>${L(c)}<small>${uniq(P.filter(p=>p.cat===c.id)).length} ${t("items")}</small></span></a>`).join("")}</div>
-  </div></section>
-
-  <section class="sec" style="padding-top:0"><div class="wrap">
+  </div></section>`,
+    best: () => `<section class="sec" style="padding-top:0"><div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">${t("best_eyebrow")}</div><h2 class="h-sec">${t("best_h")}</h2></div><a href="#tout">${t("see_all")}</a></div>
     ${grid(uniq(stars).filter(p=>!SEASON_SHOWN.includes(p.id)).concat(uniq(P).filter(p=>!p.star&&!SEASON_SHOWN.includes(p.id))).slice(0,8))}
-  </div></section>
-
-  <section class="sec band"><div class="wrap">
+  </div></section>`,
+    why: () => `<section class="sec band"><div class="wrap">
     <div class="eyebrow" style="margin-bottom:24px">${t("why_eyebrow")}</div>
     <div class="why">
       <div>${I.star}<h3>${t("why1_h")}</h3><p>${t("why1_p")}</p></div>
@@ -624,39 +646,36 @@ function home(){
       <div>${I.truck}<h3>${t("why3_h")}</h3><p>${t("why3_p")}</p></div>
       <div>${I.back}<h3>${t("why4_h")}</h3><p>${t("why4_p")}</p></div>
     </div>
-  </div></section>
-
-  <section class="sec"><div class="wrap">
+  </div></section>`,
+    small: () => `<section class="sec"><div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">${t("small_eyebrow")}</div><h2 class="h-sec">${t("small_h")}</h2></div><a href="#affaires">${t("see_all")}</a></div>
     ${grid(small.slice(0,4))}
-  </div></section>
-
-  <section class="sec story"><div class="wrap">
+  </div></section>`,
+    story: () => `<section class="sec story"><div class="wrap">
     <div class="story-img"><img src="${img((S.categories.find(c=>c.id==="bain")||{}).img||S.hero.image1)}" alt="" loading="lazy"></div>
     <div class="story-txt"><div class="eyebrow">${t("story_eyebrow")}</div><h2 class="h-sec" style="margin:10px 0 16px">${t("story_h")}</h2><p class="lede">${t("story_p")}</p>
       <div class="hero-ctas" style="margin-top:22px"><a class="btn" href="#marche">${t("story_cta")}</a><a class="btn ghost" href="#a-propos">${t("about")}</a></div></div>
-  </div></section>
-
-  ${recent.filter(id=>byId(id)).length?`<section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Dar Lin Maison</div><h2 class="h-sec">${t("recent")}</h2></div></div>${grid(recent.map(byId).filter(Boolean).slice(0,4))}</div></section>`:""}
-
-  <section class="sec" style="padding-top:0"><div class="wrap">${marketBlock()}</div></section>
-
-  <section class="sec" style="padding-top:0" id="avis"><div class="wrap">
+  </div></section>`,
+    recent: () => `${recent.filter(id=>byId(id)).length?`<section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Dar Lin Maison</div><h2 class="h-sec">${t("recent")}</h2></div></div>${grid(recent.map(byId).filter(Boolean).slice(0,4))}</div></section>`:""}`,
+    market: () => `<section class="sec" style="padding-top:0"><div class="wrap">${marketBlock()}</div></section>`,
+    reviews: () => `<section class="sec" style="padding-top:0" id="avis"><div class="wrap">
     ${REV.length ? `<div class="sec-head"><div><div class="eyebrow">${t("rv_h")}</div><h2 class="h-sec">${revSummary(REV)}</h2></div><button type="button" class="btn ghost" data-rvform="">${t("rv_write")}</button></div>
       <div class="rgrid">${REV.slice(0,6).map(revCard).join("")}</div>` : `<div class="rev">
       <div class="stars" aria-hidden="true">${I.star.repeat(5)}</div>
       <h2 class="h-sec" style="font-size:clamp(1.7rem,3.2vw,2.4rem)">${t("rev_h")}</h2><p class="lede">${t("rev_p")}</p>
       <button type="button" class="btn" data-rvform="">${t("rev_btn")}</button>
     </div>`}
-  </div></section>
-
-  ${seoBlock()}
-  <section class="sec" style="padding-top:0"><div class="wrap">
+  </div></section>`,
+    seo: () => `${seoBlock()}`,
+    join: () => `<section class="sec" style="padding-top:0"><div class="wrap">
     <div class="join">
       <div><h2 class="h-sec" style="font-size:clamp(1.8rem,3.4vw,2.6rem); color:var(--accent)">${t("join_h")}</h2><p class="lede">${t("join_p")}</p></div>
       <div><a class="btn wa block" href="${waURL(lang==="ar"?"جديد":lang==="en"?"New arrivals":"Nouveautés")}" target="_blank" rel="noopener">${I.wa} ${t("join_btn")}</a><p class="note" style="text-align:center; margin:10px 0 0">WhatsApp · <span dir="ltr" style="user-select:all">${C.phoneDisplay}</span></p></div>
     </div>
-  </div></section>`;
+  </div></section>`
+  };
+  const list = Array.isArray(SITE.home) && SITE.home.length ? SITE.home : HOME_DEFAULT.map(id => ({id}));
+  return list.filter(b => b.on !== false).map(b => b.type ? customBlock(b) : (B[b.id] ? B[b.id]() : "")).join("\n");
 }
 /* ---------- saisons & événements (changent tout seuls selon la date) ---------- */
 const SEASONS = [
@@ -1103,6 +1122,7 @@ function route(){
   else if(h.startsWith("p-")) html = product(h.slice(2));
   else if(h==="commande") html = checkout();
   else if(PAGES[h]) html = PAGES[h]();
+  else if(h.startsWith("page-") && CPAGES.find(x=>x.slug===h.slice(5))){ const cp = CPAGES.find(x=>x.slug===h.slice(5)); html = `<div class="wrap prose"><div class="page-head" style="padding-inline:0"><h1>${esc(LBL(cp,"title"))}</h1></div>${md(LBL(cp,"body"))}</div>`; TITLES[h] = cp.title_fr + " – Dar Lin Maison"; }
   if(html===null){ html = home(); }
   v.innerHTML = html; if($("#dbg")) closeDrawer();
   document.querySelectorAll("[data-nav]").forEach(a => a.setAttribute("aria-current", a.dataset.nav===h ? "page" : "false"));
