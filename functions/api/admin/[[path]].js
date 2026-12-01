@@ -2,6 +2,7 @@
 import { ensureSchema, STATUSES, now, hashPassword, randomHex, sha256, safeEqual, orderStock } from "../../../cf/db.mjs";
 import { readCatalog, writeCatalog } from "../../../cf/catalog.mjs";
 import { readSite, writeSite, cleanSite } from "../../../cf/site.mjs";
+import { readPromos, writePromos, cleanPromo, readSettings, writeSettings, cleanShop } from "../../../cf/config.mjs";
 
 const SESSION_DAYS = 14;
 const H = { "Content-Type": "application/json", "Cache-Control": "no-store" };
@@ -312,6 +313,53 @@ export async function onRequest(ctx) {
     return json(200, { ok: true, id, url: "/media/" + id, ...meta });
   }
 
+
+
+  /* ----- promotions ----- */
+  if (path === "promos" && method === "GET") {
+    const p = await readPromos(env, request);
+    return json(200, { promos: p.promos, source: p.source, updated: p.updated || null });
+  }
+  if (path === "promos/history" && method === "GET") {
+    const l = await env.DL.list({ prefix: "promohist:" });
+    return json(200, { versions: l.keys.map(k => ({ key: k.name, ...(k.metadata || {}) })).sort((a, b) => (b.at || "").localeCompare(a.at || "")).slice(0, 100) });
+  }
+  if (path === "promos/restore" && method === "POST") {
+    const key = String(body.key || "");
+    if (!/^promohist:[0-9TZ:.\-]+$/.test(key)) return bad(400, "key");
+    const v = await env.DL.get(key, "json"); if (!v || !Array.isArray(v.promos)) return bad(404, "version");
+    await writePromos(env, v.promos, me.email, "Restauration de la version du " + key.slice(10, 26));
+    await log(env, me.email, "promos_restore", { key });
+    return json(200, { ok: true });
+  }
+  if ((m = path.match(/^promos\/([a-z0-9]+(?:-[a-z0-9]+)*)$/)) && method === "POST" && m[1].length <= 50) {
+    const cur = await readPromos(env, request), list = cur.promos.map(x => ({ ...x }));
+    const i = list.findIndex(x => x.id === m[1]);
+    if (body.quick) { if (i < 0) return bad(404, "promo"); list[i].active = !!body.active; }
+    else {
+      if (body.create && i >= 0) return bad(409, "exists");
+      if (!body.create && i < 0) return bad(404, "promo");
+      const v = cleanPromo({ ...body.promo, id: m[1] });
+      if (v.error) return bad(400, v.error + (v.field ? ":" + v.field : ""));
+      if (v.promo.type === "code" && list.some((x, j) => j !== i && x.type === "code" && String(x.code).toUpperCase() === v.promo.code)) return bad(409, "code_exists");
+      if (i >= 0) list[i] = v.promo; else list.push(v.promo);
+    }
+    await writePromos(env, list, me.email, (body.create ? "Création " : "Modification ") + m[1], cur.source === "static" && cur.promos);
+    await log(env, me.email, body.create ? "promo_create" : "promo_save", { id: m[1] });
+    return json(200, { ok: true });
+  }
+  /* ----- réglages : livraison, contact, cadeau, saison ----- */
+  if (path === "settings" && method === "GET") {
+    const s = await readSettings(env, request);
+    return json(200, { shop: s.shop, season: s.season || { mode: "auto" } });
+  }
+  if (path === "settings" && method === "POST") {
+    const v = cleanShop(body);
+    if (v.error) return bad(400, v.error + (v.field ? ":" + v.field : ""));
+    await writeSettings(env, v.settings, me.email);
+    await log(env, me.email, "settings_save", null);
+    return json(200, { ok: true });
+  }
 
   /* ----- mise en page de la boutique : accueil, menu, pages, bandeau ----- */
   if (path === "site" && method === "GET") {
