@@ -1,4 +1,5 @@
 // Base de données Dar Lin Maison (Cloudflare D1, binding DB) : schéma, commandes, clients, authentification admin.
+import { adjustStock } from "./catalog.mjs";
 export const STATUSES = {
   nouvelle: "Nouvelle commande", attente: "En attente de paiement", payee: "Payée", preparation: "En préparation",
   expediee: "Expédiée", relais: "Disponible en point relais", livree: "Livrée", annulee: "Annulée", remboursee: "Remboursée"
@@ -64,6 +65,20 @@ export async function markPaidBySumup(env, sumupId) {
     env.DB.prepare(`UPDATE orders SET pay_status = 'payee', status = CASE WHEN status IN ('attente','nouvelle') THEN 'payee' ELSE status END, updated_at = ?2 WHERE id = ?1`).bind(o.id, t),
     env.DB.prepare(`INSERT INTO order_events (order_id, at, actor, type, data) VALUES (?1, ?2, 'sumup', 'paid', NULL)`).bind(o.id, t)
   ]);
+  await orderStock(env, o.id, "out", "sumup").catch(e => console.error("stock", e.message));
+}
+
+// Sortie / retour de stock d'une commande, une seule fois grâce à l'historique (stock_out / stock_back).
+export async function orderStock(env, id, want, actor) {
+  if (!env.DB) return;
+  const o = await env.DB.prepare(`SELECT items FROM orders WHERE id = ?1`).bind(id).first();
+  if (!o) return;
+  const last = await env.DB.prepare(`SELECT type FROM order_events WHERE order_id = ?1 AND type IN ('stock_out','stock_back') ORDER BY id DESC LIMIT 1`).bind(id).first();
+  const isOut = !!last && last.type === "stock_out";
+  if ((want === "out" && isOut) || (want === "back" && !isOut)) return;
+  const items = JSON.parse(o.items || "[]");
+  if (await adjustStock(env, items, want === "out" ? -1 : 1))
+    await env.DB.prepare(`INSERT INTO order_events (order_id, at, actor, type, data) VALUES (?1, ?2, ?3, ?4, NULL)`).bind(id, now(), actor, "stock_" + want).run();
 }
 
 /* ---------- authentification ---------- */
