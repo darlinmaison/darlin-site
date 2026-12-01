@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /admin-cms/
+Disallow: /api/
 
 Sitemap: https://darlinmaison.fr/sitemap.xml

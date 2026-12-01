@@ -302,7 +302,7 @@ if(FREE_SHIP){ C.relayFee = 0;
 const feeFr = (fee, free) => fee ? `Frais : ${eur(fee)}, offerts dès ${eur(free)} d'achat.` : "Livraison offerte.";
 const GIFT_FROM = E.cents(SHOP.giftFrom || 0);
 const GIFT_EVERY = GIFT_FROM > 0 && GIFT_FROM <= 100;
-const giftPerk = () => GIFT_EVERY ? t("gift_every",{n:esc(giftName())}) : giftPerk();
+const giftPerk = () => GIFT_EVERY ? t("gift_every",{n:esc(giftName())}) : t("gift_perk",{g:eur(GIFT_FROM), n:esc(giftName())});
 const giftName = () => SHOP["gift_"+lang] || SHOP.gift_fr || "";
 const giftOK = r => GIFT_FROM > 0 && r.net >= GIFT_FROM;
 const GROUP = g => P.filter(x => x.group === g).sort((a,b) => a.price - b.price);
@@ -1114,7 +1114,8 @@ function toast(msg){ const r = $("#toastRoot"); r.innerHTML = `<div class="toast
 /* ---------- routeur ---------- */
 const TITLES = {accueil:"Dar Lin Maison – Linge de maison à Amiens", cadeaux:"Idées cadeaux de Noël – Dar Lin Maison"};
 function route(){
-  const h = (location.hash || "#accueil").slice(1) || "accueil";
+  const pm = !location.hash && location.pathname.match(/^\/p\/([a-z0-9-]+)$/);
+  const h = pm ? "p-" + pm[1] : (location.hash || "#accueil").slice(1) || "accueil";
   const v = $("#view"); let html = null;
   const rvOpen = h==="avis" || h.startsWith("avis-");
   if(h==="accueil" || rvOpen) html = home();
