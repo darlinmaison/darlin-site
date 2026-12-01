@@ -57,7 +57,7 @@ function loginView() {
 }
 
 /* ---------- mise en page ---------- */
-const NAV = [["", "Tableau de bord", "▦"], ["commandes", "Commandes", "🧾"], ["clients", "Clients", "👥"], ["produits", "Produits", "🛏"], ["photos", "Photos", "🖼"], ["journal", "Journal", "🕘"], ["parametres", "Paramètres", "⚙"]];
+const NAV = [["", "Tableau de bord", "▦"], ["commandes", "Commandes", "🧾"], ["clients", "Clients", "👥"], ["produits", "Produits", "🛏"], ["boutique", "Boutique", "🏠"], ["photos", "Photos", "🖼"], ["journal", "Journal", "🕘"], ["parametres", "Paramètres", "⚙"]];
 function shell(active, inner) {
   return `<div class="layout"><aside class="side"><div class="brand">DAR LIN MAISON<small>Administration</small></div>
     ${NAV.map(([h, l, i]) => `<a href="#/${h}" class="${active === h ? "on" : ""}"><span>${i}</span>${l}</a>`).join("")}
@@ -67,10 +67,11 @@ function shell(active, inner) {
 }
 function bindShell() { const l = $("#logout"); if (l) l.onclick = async e => { e.preventDefault(); await api("logout", { method: "POST" }).catch(() => {}); ME = null; render(); }; }
 async function render() {
+  window.onbeforeunload = null;
   if (!ME) { try { const s = await api("state"); ME = s.admin; if (!ME) return s.needsSetup ? setupView(s) : loginView(); } catch (e) { return loginView(); } }
   const h = location.hash.replace(/^#\/?/, ""), [page, id] = h.split("/");
-  const views = { "": dashboard, commandes: orders, commande: order, clients: customers, client: customer, produits: products, produit: product, versions: versions, photos: medias, journal: journal, parametres: settings };
-  const ACTIVE = { commande: "commandes", client: "clients", produit: "produits", versions: "produits" };
+  const views = { "": dashboard, commandes: orders, commande: order, clients: customers, client: customer, produits: products, produit: product, versions: versions, photos: medias, boutique: boutique, "boutique-historique": boutiqueHistory, journal: journal, parametres: settings };
+  const ACTIVE = { commande: "commandes", client: "clients", produit: "produits", versions: "produits", "boutique-historique": "boutique" };
   const fn = views[page] || dashboard;
   app.innerHTML = shell(page in views ? (ACTIVE[page] || page) : "", `<p class="muted">Chargement…</p>`); bindShell();
   try { await fn(id ? decodeURIComponent(id) : ""); } catch (e) { if (e.message !== "auth") $(".main").innerHTML = `<p class="err">${errMsg(e)}</p>`; }
@@ -388,11 +389,159 @@ async function versions() {
     try { await api("products/restore", { method: "POST", body: { key: b.dataset.k } }); CAT = null; toast("Catalogue restauré"); location.hash = "#/produits"; } catch (e) { toast(pErr(e)); } });
 }
 
+/* ---------- boutique : accueil (glisser-déposer), menu, pages, bandeau (phase 4) ---------- */
+const HOME_LABELS = { hero: "Grande image d'accueil", trust: "Bandeau confiance (livraison, paiement…)", season: "Saison / événement (Noël, Black Friday…)", cats: "Catégories",
+  best: "Coups de cœur", why: "Pourquoi nous choisir", small: "Petits prix", story: "Notre histoire", recent: "Vus récemment", market: "Le marché d'Amiens",
+  reviews: "Avis clients", seo: "Texte de présentation (Google)", join: "Nouveautés sur WhatsApp" };
+const HOME_IDS = Object.keys(HOME_LABELS);
+const CUSTOM = { banner: "Bannière photo + texte + bouton", products: "Sélection de produits", text: "Bloc de texte" };
+const DEFAULT_NAV = [["#chambre", "Chambre", "Bedroom", "غرفة النوم"], ["#bain", "Salle de bain", "Bathroom", "الحمّام"], ["#table", "Table & cuisine", "Table & kitchen", "السفرة والمطبخ"],
+  ["#rideaux", "Rideaux", "Curtains", "الستائر"], ["#affaires", "Petits prix", "Small prices", "أسعار صغيرة"], ["#marche", "Nous trouver", "Find us", "وين تلاقينا"]]
+  .map(([href, fr, en, ar]) => ({ href, label_fr: fr, label_en: en, label_ar: ar, on: true }));
+const SERR = { link: "Lien invalide : utilisez #page, #p-produit ou une adresse https://", image: "Photo invalide.", nav_item: "Chaque lien du menu doit avoir un nom (FR) et un lien valide.",
+  slug: "Adresse de page invalide ou déjà utilisée.", page_title: "Chaque page doit avoir un titre (FR).", block: "Bloc inconnu." };
+const sErr = e => SERR[e.code] || pErr(e);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const LG = [["fr", "FR"], ["en", "EN"], ["ar", "AR"]];
+const tri3 = (o, key, label, area, ph) => `<div class="grid g3">${LG.map(([l, n]) => area
+  ? `<div><label>${label} (${n})</label><textarea data-t="${key}_${l}" rows="${area}" ${l === "ar" ? 'dir="rtl"' : ""} placeholder="${esc(ph || "")}">${esc(o[key + "_" + l] || "")}</textarea></div>`
+  : `<div><label>${label} (${n})</label><input data-t="${key}_${l}" value="${esc(o[key + "_" + l] || "")}" ${l === "ar" ? 'dir="rtl"' : ""}></div>`).join("")}</div>`;
+const readTri = (root, o) => root.querySelectorAll("[data-t]").forEach(el => { o[el.dataset.t] = el.value; });
+
+async function boutique(tab) {
+  tab = tab || "accueil";
+  const [r, cat] = await Promise.all([api("site"), loadCatalog()]);
+  const S0 = r.site || {}, D = r.defaults;
+  let home = Array.isArray(S0.home) && S0.home.length ? JSON.parse(JSON.stringify(S0.home)) : HOME_IDS.map(id => ({ id, on: true }));
+  HOME_IDS.forEach(id => { if (!home.some(b => b.id === id && !b.type)) home.push({ id, on: false }); });
+  let hero = Object.assign({}, D.hero, S0.hero || {});
+  let nav = Array.isArray(S0.nav) && S0.nav.length ? JSON.parse(JSON.stringify(S0.nav)) : JSON.parse(JSON.stringify(DEFAULT_NAV));
+  let pages = JSON.parse(JSON.stringify(S0.pages || []));
+  let topbar = Object.assign({ fr: [], en: [], ar: [] }, (S0.topbar && (S0.topbar.fr || []).length) ? S0.topbar : D.topbar);
+  let open = null, dirty = false;
+  const TABS = [["accueil", "Page d'accueil"], ["menu", "Menu"], ["pages", "Pages"], ["bandeau", "Bandeau du haut"]];
+  const save = async (note) => {
+    const site = { home, hero, nav, pages, topbar };
+    try { await api("site", { method: "POST", body: { site, note } }); dirty = false; toast("Enregistré – visible sur la boutique dans moins d'une minute"); draw(); }
+    catch (e) { toast(sErr(e)); }
+  };
+  const bar = note => `<div class="savebar"><span class="small muted">${dirty ? "Modifications non enregistrées" : ""}</span><a class="btn ghost" href="/" target="_blank" rel="noopener">Voir la boutique ↗</a><button class="btn" id="ssave" data-note="${esc(note)}">Enregistrer</button></div>`;
+  const blockName = b => b.type ? `${CUSTOM[b.type]}${b.title_fr ? " : " + b.title_fr : ""}` : HOME_LABELS[b.id];
+  function editPanel(b) {
+    if (!b.type && b.id === "hero") return `<div class="epanel" data-edit="hero">${tri3(hero, "title", "Titre", 2, "Une ligne par ligne ; *mot* = italique")}${tri3(hero, "text", "Texte", 3)}${tri3(hero, "caption", "Petite légende")}
+      <label>Photo de fond</label><div class="row"><button class="pick" data-pickhero>${hero.image1 ? `<img src="${esc(src(hero.image1))}" alt="">` : "+ Photo"}</button></div></div>`;
+    if (!b.type) return `<div class="epanel"><p class="small muted">Ce bloc se remplit tout seul (produits, saison, avis…). Vous pouvez l'afficher, le masquer ou le déplacer.</p></div>`;
+    let h = `<div class="epanel" data-edit="${esc(b.uid)}">${tri3(b, "eyebrow", "Petit titre")}${tri3(b, "title", "Titre")}`;
+    if (b.type !== "products") h += tri3(b, "text", "Texte", 4, "Paragraphes séparés par une ligne vide. **gras**, *italique*, - liste, [texte](#lien)");
+    if (b.type === "banner") h += `${tri3(b, "btn", "Texte du bouton")}<label>Lien du bouton</label><input data-f="link" value="${esc(b.link || "")}" placeholder="#chambre, #p-couette-patous, #page-ma-page ou https://…">
+      <label>Photo</label><div class="row"><button class="pick" data-pickb>${b.image ? `<img src="${esc(src(b.image))}" alt="">` : "+ Photo"}</button>${b.image ? `<button class="linkbtn warn" data-noimg>Retirer la photo</button>` : ""}</div>`;
+    if (b.type === "products") h += `<label>Produits (12 maximum, dans l'ordre)</label><div class="chips">${(b.ids || []).map((id, i) => { const p = cat.products.find(x => x.id === id);
+      return `<span class="chip">${esc(p ? p.fr.name : id)} <button class="linkbtn warn" data-rmid="${i}">×</button></span>`; }).join("") || `<span class="small muted">Aucun produit choisi.</span>`}</div>
+      <select data-addid><option value="">+ Ajouter un produit…</option>${cat.products.filter(p => p.active !== false && !(b.ids || []).includes(p.id)).map(p => `<option value="${esc(p.id)}">${esc(p.fr.name)}</option>`).join("")}</select>`;
+    return h + `</div>`;
+  }
+  function collectOpen() {
+    const el = document.querySelector(".epanel[data-edit]"); if (!el) return;
+    const key = el.dataset.edit, o = key === "hero" ? hero : home.find(b => b.uid === key); if (!o) return;
+    readTri(el, o); el.querySelectorAll("[data-f]").forEach(x => o[x.dataset.f] = x.value.trim());
+  }
+  function draw() {
+    let inner = "";
+    if (tab === "accueil") inner = `<p class="small muted">Glissez les blocs pour changer l'ordre (ou utilisez ↑ ↓), activez ou masquez-les, puis enregistrez.</p>
+      <div class="blist" id="blist">${home.map((b, i) => `<div class="brow ${b.on === false ? "off" : ""}" draggable="true" data-i="${i}">
+        <div class="bhead"><span class="grip" title="Glisser">⋮⋮</span><b class="bname">${esc(blockName(b))}</b>
+        <span class="right row"><button class="linkbtn" data-mv="${i}:-1" ${i === 0 ? "disabled" : ""}>↑</button><button class="linkbtn" data-mv="${i}:1" ${i === home.length - 1 ? "disabled" : ""}>↓</button>
+        <button class="linkbtn" data-open="${i}">${open === i ? "Fermer" : "Modifier"}</button>${b.type ? `<button class="linkbtn warn" data-del="${i}">Supprimer</button>` : ""}
+        <label class="switch"><input type="checkbox" data-on="${i}" ${b.on !== false ? "checked" : ""}><span></span></label></span></div>
+        ${open === i ? editPanel(b) : ""}</div>`).join("")}</div>
+      <div class="row" style="margin-top:12px">${Object.entries(CUSTOM).map(([k, v]) => `<button class="btn ghost" data-add="${k}">+ ${v}</button>`).join("")}</div>${bar("Page d'accueil")}`;
+    if (tab === "menu") inner = `<p class="small muted">Liens du menu en haut du site. Le lien de la saison (Noël, Black Friday…) s'ajoute tout seul au début.</p>
+      <div class="blist">${nav.map((n, i) => `<div class="brow ${n.on === false ? "off" : ""}" data-n="${i}"><div class="grid g4">
+        ${LG.map(([l, nm]) => `<div><label>Nom (${nm})</label><input data-nl="label_${l}" value="${esc(n["label_" + l] || "")}" ${l === "ar" ? 'dir="rtl"' : ""}></div>`).join("")}
+        <div><label>Lien</label><input data-nl="href" value="${esc(n.href)}" list="links"></div></div>
+        <div class="row small" style="margin-top:6px"><button class="linkbtn" data-nmv="${i}:-1" ${i === 0 ? "disabled" : ""}>↑ Monter</button><button class="linkbtn" data-nmv="${i}:1" ${i === nav.length - 1 ? "disabled" : ""}>↓ Descendre</button>
+        <button class="linkbtn warn" data-ndel="${i}">Retirer</button><label class="switch right"><input type="checkbox" data-non="${i}" ${n.on !== false ? "checked" : ""}><span></span></label></div></div>`).join("")}</div>
+      <datalist id="links">${[["#tout", "Tous les produits"], ["#chambre"], ["#bain"], ["#table"], ["#rideaux"], ["#affaires"], ["#marche"], ["#cadeaux"], ["#faq"], ["#livraison"], ["#a-propos"],
+        ...pages.map(p => ["#page-" + p.slug, p.title_fr]), ...cat.products.filter(p => p.active !== false).map(p => ["#p-" + p.id, p.fr.name])].map(([h, t]) => `<option value="${esc(h)}">${esc(t || "")}</option>`).join("")}</datalist>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="nadd" ${nav.length >= 12 ? "disabled" : ""}>+ Lien</button><button class="btn ghost" id="nreset">Revenir au menu d'origine</button></div>${bar("Menu")}`;
+    if (tab === "pages") inner = `<p class="small muted">Créez des pages (guide des tailles, entretien du linge, offre spéciale…). Adresse : darlinmaison.fr/#page-…</p>
+      <div class="blist">${pages.map((p, i) => `<div class="brow ${p.on === false ? "off" : ""}" data-p="${i}">
+        <div class="bhead"><b class="bname">${esc(p.title_fr || "Nouvelle page")}</b><span class="small muted">#page-${esc(p.slug)}</span>
+        <span class="right row"><a class="linkbtn" href="/#page-${esc(p.slug)}" target="_blank" rel="noopener">Voir ↗</a><button class="linkbtn" data-popen="${i}">${open === "p" + i ? "Fermer" : "Modifier"}</button><button class="linkbtn warn" data-pdel="${i}">Supprimer</button>
+        <label class="switch"><input type="checkbox" data-pon="${i}" ${p.on !== false ? "checked" : ""}><span></span></label></span></div>
+        ${open === "p" + i ? `<div class="epanel" data-pedit="${i}">${tri3(p, "title", "Titre")}<label>Adresse</label><input data-pf="slug" value="${esc(p.slug)}">
+          ${tri3(p, "body", "Contenu", 10, "## Titre\n\nParagraphe… **gras**, *italique*\n\n- élément de liste\n\n[lien](#chambre)")}
+          <label class="chk"><input type="checkbox" data-pf="footer" ${p.footer ? "checked" : ""}> Afficher le lien en bas du site (colonne Aide)</label></div>` : ""}</div>`).join("") || `<p class="empty">Aucune page pour le moment.</p>`}</div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="padd">+ Nouvelle page</button></div>${bar("Pages")}`;
+    if (tab === "bandeau") inner = `<p class="small muted">Messages qui défilent tout en haut du site. Un message par ligne (6 maximum).</p>
+      <div class="grid g3">${LG.map(([l, n]) => `<div><label>${n}</label><textarea id="tb_${l}" rows="7" ${l === "ar" ? 'dir="rtl"' : ""}>${esc((topbar[l] || []).join("\n"))}</textarea></div>`).join("")}</div>${bar("Bandeau")}`;
+    setMain(`<div class="row"><h1>Boutique</h1><a class="btn ghost right" href="#/boutique-historique">Historique</a></div>
+      <div class="tabs">${TABS.map(([k, l]) => `<a href="#/boutique/${k}" class="${k === tab ? "on" : ""}">${l}</a>`).join("")}</div><div class="card">${inner}</div>`);
+    bindAll();
+  }
+  const mark = () => { dirty = true; const s = document.querySelector(".savebar .small"); if (s) s.textContent = "Modifications non enregistrées"; };
+  function bindAll() {
+    document.querySelectorAll("input,textarea,select").forEach(el => el.addEventListener("input", mark));
+    const q = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
+    $("#ssave").onclick = () => { collectOpen(); collectTab(); save($("#ssave").dataset.note); };
+    // accueil
+    q("[data-on]", el => el.onchange = () => { home[+el.dataset.on].on = el.checked; el.closest(".brow").classList.toggle("off", !el.checked); mark(); });
+    q("[data-mv]", el => el.onclick = () => { collectOpen(); const [i, d] = el.dataset.mv.split(":").map(Number); [home[i], home[i + d]] = [home[i + d], home[i]]; if (open === i) open = i + d; dirty = true; draw(); });
+    q("[data-open]", el => el.onclick = () => { collectOpen(); const i = +el.dataset.open; open = open === i ? null : i; draw(); });
+    q("[data-del]", el => el.onclick = () => { if (!confirm("Supprimer ce bloc de la page d'accueil ?")) return; home.splice(+el.dataset.del, 1); open = null; dirty = true; draw(); });
+    q("[data-add]", el => el.onclick = () => { collectOpen(); home.splice(1, 0, { type: el.dataset.add, uid: uid(), on: true, ids: [] }); open = 1; dirty = true; draw(); });
+    q("[data-pickhero]", el => el.onclick = () => { collectOpen(); mediaPicker(cat, p => { hero.image1 = p; dirty = true; draw(); }); });
+    q("[data-pickb]", el => el.onclick = () => { collectOpen(); const b = home[open]; mediaPicker(cat, p => { b.image = p; dirty = true; draw(); }); });
+    q("[data-noimg]", el => el.onclick = () => { collectOpen(); home[open].image = ""; dirty = true; draw(); });
+    q("[data-rmid]", el => el.onclick = () => { collectOpen(); home[open].ids.splice(+el.dataset.rmid, 1); dirty = true; draw(); });
+    q("[data-addid]", el => el.onchange = () => { collectOpen(); const b = home[open]; b.ids = b.ids || []; if (el.value && b.ids.length < 12) b.ids.push(el.value); dirty = true; draw(); });
+    // glisser-déposer (ordinateur)
+    let from = null;
+    q(".brow[draggable]", el => {
+      el.ondragstart = e => { from = +el.dataset.i; el.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; };
+      el.ondragend = () => el.classList.remove("drag");
+      el.ondragover = e => { e.preventDefault(); el.classList.add("over"); };
+      el.ondragleave = () => el.classList.remove("over");
+      el.ondrop = e => { e.preventDefault(); const to = +el.dataset.i; if (from === null || from === to) return; collectOpen(); const [m] = home.splice(from, 1); home.splice(to, 0, m); open = null; from = null; dirty = true; draw(); };
+    });
+    // menu
+    q("[data-nmv]", el => el.onclick = () => { collectTab(); const [i, d] = el.dataset.nmv.split(":").map(Number); [nav[i], nav[i + d]] = [nav[i + d], nav[i]]; dirty = true; draw(); });
+    q("[data-ndel]", el => el.onclick = () => { collectTab(); nav.splice(+el.dataset.ndel, 1); dirty = true; draw(); });
+    q("[data-non]", el => el.onchange = () => { nav[+el.dataset.non].on = el.checked; el.closest(".brow").classList.toggle("off", !el.checked); mark(); });
+    if ($("#nadd")) $("#nadd").onclick = () => { collectTab(); nav.push({ label_fr: "", label_en: "", label_ar: "", href: "#", on: true }); dirty = true; draw(); };
+    if ($("#nreset")) $("#nreset").onclick = () => { if (!confirm("Remettre le menu d'origine ?")) return; nav = JSON.parse(JSON.stringify(DEFAULT_NAV)); dirty = true; draw(); };
+    // pages
+    q("[data-popen]", el => el.onclick = () => { collectTab(); const k = "p" + el.dataset.popen; open = open === k ? null : k; draw(); });
+    q("[data-pdel]", el => el.onclick = () => { if (!confirm("Supprimer cette page ? (vous pourrez la récupérer dans l'historique)")) return; pages.splice(+el.dataset.pdel, 1); open = null; dirty = true; draw(); });
+    q("[data-pon]", el => el.onchange = () => { pages[+el.dataset.pon].on = el.checked; mark(); });
+    if ($("#padd")) $("#padd").onclick = () => { collectTab(); let n = 1; while (pages.some(p => p.slug === "page-" + n)) n++; pages.push({ slug: "page-" + n, title_fr: "", on: true, footer: false }); open = "p" + (pages.length - 1); dirty = true; draw(); };
+    const pt = document.querySelector('[data-pedit] [data-t="title_fr"]'), ps = document.querySelector('[data-pf="slug"]');
+    if (pt && ps) pt.addEventListener("input", () => { if (!ps.dataset.touched && /^page-\d+$|^$/.test(ps.value) || ps.dataset.auto) { ps.value = slug(pt.value); ps.dataset.auto = 1; } });
+    if (ps) ps.addEventListener("input", () => { ps.dataset.touched = 1; delete ps.dataset.auto; });
+  }
+  function collectTab() {
+    document.querySelectorAll("[data-n]").forEach(row => { const n = nav[+row.dataset.n]; row.querySelectorAll("[data-nl]").forEach(el => n[el.dataset.nl] = el.value.trim()); });
+    const pe = document.querySelector("[data-pedit]");
+    if (pe) { const p = pages[+pe.dataset.pedit]; readTri(pe, p); p.slug = slug(pe.querySelector('[data-pf="slug"]').value) || p.slug; p.footer = pe.querySelector('[data-pf="footer"]').checked; }
+    if ($("#tb_fr")) LG.forEach(([l]) => topbar[l] = $("#tb_" + l).value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 6));
+  }
+  window.onbeforeunload = () => dirty ? true : undefined;
+  draw();
+}
+async function boutiqueHistory() {
+  const r = await api("site/history");
+  setMain(`<a href="#/boutique" class="small">← Boutique</a><h1 style="margin-top:8px">Historique de la mise en page</h1>
+    <p class="small muted">Chaque enregistrement garde la version précédente 90 jours.</p>
+    <div class="card">${r.versions.length ? `<table><tbody>${r.versions.map(v => `<tr><td class="small">${dt(v.at)}</td><td>${esc(v.note)}</td><td class="small muted hide-m">${esc(v.by)}</td><td><button class="btn ghost" data-k="${esc(v.key)}">Revenir</button></td></tr>`).join("")}</tbody></table>` : `<p class="empty">Pas encore d'historique.</p>`}</div>`);
+  document.querySelectorAll("[data-k]").forEach(b => b.onclick = async () => { if (!confirm("Remettre la mise en page comme avant cette modification ?")) return;
+    try { await api("site/restore", { method: "POST", body: { key: b.dataset.k } }); toast("Mise en page restaurée"); location.hash = "#/boutique"; } catch (e) { toast(sErr(e)); } });
+}
+
 /* ---------- journal & paramètres ---------- */
 async function journal() {
   const r = await api("activity");
   const A = { login: "Connexion", setup: "Installation", password: "Mot de passe modifié", order_update: "Commande modifiée", customer_forget: "Client effacé (RGPD)", customers_export: "Export clients", backup: "Sauvegarde téléchargée",
-    product_save: "Produit modifié", product_create: "Produit créé", product_quick: "Produit (stock / en ligne)", catalog_restore: "Catalogue restauré", media_upload: "Photo ajoutée" };
+    product_save: "Produit modifié", product_create: "Produit créé", product_quick: "Produit (stock / en ligne)", catalog_restore: "Catalogue restauré", media_upload: "Photo ajoutée", site_save: "Mise en page modifiée", site_restore: "Mise en page restaurée" };
   setMain(`<h1>Journal d'activité</h1><div class="card">${r.activity.length ? `<table><tbody>${r.activity.map(a => `<tr><td class="small">${dt(a.at)}</td><td>${esc(A[a.action] || a.action)}</td><td class="small muted">${esc(a.admin)}</td><td class="small muted hide-m">${esc((a.details || "").slice(0, 80))}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">Rien pour le moment.</p>`}</div>`);
 }
 async function settings() {
