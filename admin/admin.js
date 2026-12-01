@@ -70,8 +70,8 @@ async function render() {
   window.onbeforeunload = null;
   if (!ME) { try { const s = await api("state"); ME = s.admin; if (!ME) return s.needsSetup ? setupView(s) : loginView(); } catch (e) { return loginView(); } }
   const h = location.hash.replace(/^#\/?/, ""), [page, id] = h.split("/");
-  const views = { "": dashboard, commandes: orders, commande: order, clients: customers, client: customer, produits: products, produit: product, versions: versions, photos: medias, boutique: boutique, "boutique-historique": boutiqueHistory, promos: promos, promo: promo, "promos-historique": promosHistory, journal: journal, parametres: settings };
-  const ACTIVE = { commande: "commandes", client: "clients", produit: "produits", versions: "produits", "boutique-historique": "boutique", promo: "promos", "promos-historique": "promos" };
+  const views = { "": dashboard, commandes: orders, commande: order, clients: customers, client: customer, produits: products, produit: product, versions: versions, photos: medias, boutique: boutique, "boutique-historique": boutiqueHistory, promos: promos, promo: promo, "promos-historique": promosHistory, categories: categories, journal: journal, parametres: settings };
+  const ACTIVE = { commande: "commandes", client: "clients", produit: "produits", versions: "produits", "boutique-historique": "boutique", promo: "promos", "promos-historique": "promos", categories: "produits" };
   const fn = views[page] || dashboard;
   app.innerHTML = shell(page in views ? (ACTIVE[page] || page) : "", `<p class="muted">Chargement…</p>`); bindShell();
   try { await fn(id ? decodeURIComponent(id) : ""); } catch (e) { if (e.message !== "auth") $(".main").innerHTML = `<p class="err">${errMsg(e)}</p>`; }
@@ -228,7 +228,7 @@ async function products() {
   const q = (sessionStorage.getItem("dl_pq") || "").toLowerCase(), fc = sessionStorage.getItem("dl_pc") || "";
   const list = c.products.filter(p => (!fc || p.cat === fc) && (!q || (p.fr.name + " " + p.id + " " + (p.brand || "")).toLowerCase().includes(q)));
   const catName = id => (c.categories.find(x => x.id === id) || {}).fr || id;
-  setMain(`<div class="row"><h1>Produits</h1><span class="right row"><a class="btn ghost" href="#/versions">Historique</a><a class="btn" href="#/produit/nouveau">+ Nouveau produit</a></span></div>
+  setMain(`<div class="row"><h1>Produits</h1><span class="right row"><a class="btn ghost" href="#/categories">Catégories</a><a class="btn ghost" href="#/versions">Historique</a><a class="btn" href="#/produit/nouveau">+ Nouveau produit</a></span></div>
     ${c.source === "static" ? `<p class="small muted">Le catalogue vient encore du fichier du site. Dès votre première modification ici, il sera géré depuis cette page (une copie de chaque version est gardée 90 jours).</p>` : `<p class="small muted">Dernière modification : ${dt(c.updated)}. Les changements sont visibles sur la boutique en moins d'une minute.</p>`}
     <div class="filters"><input id="q" placeholder="Rechercher un produit" value="${esc(q)}">
       <select id="fc"><option value="">Toutes les catégories</option>${c.categories.map(x => `<option value="${esc(x.id)}" ${x.id === fc ? "selected" : ""}>${esc(x.fr)}</option>`).join("")}</select></div>
@@ -394,6 +394,7 @@ const HOME_LABELS = { hero: "Grande image d'accueil", trust: "Bandeau confiance 
   best: "Coups de cœur", why: "Pourquoi nous choisir", small: "Petits prix", story: "Notre histoire", recent: "Vus récemment", market: "Le marché d'Amiens",
   reviews: "Avis clients", seo: "Texte de présentation (Google)", join: "Nouveautés sur WhatsApp" };
 const HOME_IDS = Object.keys(HOME_LABELS);
+const BUILTIN_PAGES = ["livraison", "retours", "faq", "a-propos", "cgv", "mentions-legales", "confidentialite"];
 const CUSTOM = { banner: "Bannière photo + texte + bouton", products: "Sélection de produits", text: "Bloc de texte" };
 const DEFAULT_NAV = [["#chambre", "Chambre", "Bedroom", "غرفة النوم"], ["#bain", "Salle de bain", "Bathroom", "الحمّام"], ["#table", "Table & cuisine", "Table & kitchen", "السفرة والمطبخ"],
   ["#rideaux", "Rideaux", "Curtains", "الستائر"], ["#affaires", "Petits prix", "Small prices", "أسعار صغيرة"], ["#marche", "Nous trouver", "Find us", "وين تلاقينا"]]
@@ -464,10 +465,10 @@ async function boutique(tab) {
       <datalist id="links">${[["#tout", "Tous les produits"], ["#chambre"], ["#bain"], ["#table"], ["#rideaux"], ["#affaires"], ["#marche"], ["#cadeaux"], ["#faq"], ["#livraison"], ["#a-propos"],
         ...pages.map(p => ["#page-" + p.slug, p.title_fr]), ...cat.products.filter(p => p.active !== false).map(p => ["#p-" + p.id, p.fr.name])].map(([h, t]) => `<option value="${esc(h)}">${esc(t || "")}</option>`).join("")}</datalist>
       <div class="row" style="margin-top:12px"><button class="btn ghost" id="nadd" ${nav.length >= 12 ? "disabled" : ""}>+ Lien</button><button class="btn ghost" id="nreset">Revenir au menu d'origine</button></div>${bar("Menu")}`;
-    if (tab === "pages") inner = `<p class="small muted">Créez des pages (guide des tailles, entretien du linge, offre spéciale…). Adresse : darlinmaison.fr/#page-…</p>
+    if (tab === "pages") inner = `<p class="small muted">Créez des pages (guide des tailles, entretien du linge, offre spéciale…). Adresse : darlinmaison.fr/#page-…<br>Pour <b>remplacer le texte d'une page existante</b>, donnez-lui exactement l'adresse : livraison, retours, faq ou a-propos.</p>
       <div class="blist">${pages.map((p, i) => `<div class="brow ${p.on === false ? "off" : ""}" data-p="${i}">
-        <div class="bhead"><b class="bname">${esc(p.title_fr || "Nouvelle page")}</b><span class="small muted">#page-${esc(p.slug)}</span>
-        <span class="right row"><a class="linkbtn" href="/#page-${esc(p.slug)}" target="_blank" rel="noopener">Voir ↗</a><button class="linkbtn" data-popen="${i}">${open === "p" + i ? "Fermer" : "Modifier"}</button><button class="linkbtn warn" data-pdel="${i}">Supprimer</button>
+        <div class="bhead"><b class="bname">${esc(p.title_fr || "Nouvelle page")}</b><span class="small muted">#${BUILTIN_PAGES.includes(p.slug) ? "" : "page-"}${esc(p.slug)}</span>
+        <span class="right row"><a class="linkbtn" href="/#${BUILTIN_PAGES.includes(p.slug) ? "" : "page-"}${esc(p.slug)}" target="_blank" rel="noopener">Voir ↗</a><button class="linkbtn" data-popen="${i}">${open === "p" + i ? "Fermer" : "Modifier"}</button><button class="linkbtn warn" data-pdel="${i}">Supprimer</button>
         <label class="switch"><input type="checkbox" data-pon="${i}" ${p.on !== false ? "checked" : ""}><span></span></label></span></div>
         ${open === "p" + i ? `<div class="epanel" data-pedit="${i}">${tri3(p, "title", "Titre")}<label>Adresse</label><input data-pf="slug" value="${esc(p.slug)}">
           ${tri3(p, "body", "Contenu", 10, "## Titre\n\nParagraphe… **gras**, *italique*\n\n- élément de liste\n\n[lien](#chambre)")}
@@ -641,12 +642,41 @@ function bindShopSettings() {
     catch (e) { $("#serr").textContent = prErr(e); } };
 }
 
+/* ---------- catégories ---------- */
+async function categories() {
+  const [r, c] = await Promise.all([api("categories"), loadCatalog()]);
+  let list = r.categories.map(x => ({ ...x }));
+  const CERR = { cat_id: "Identifiant de catégorie invalide ou déjà utilisé.", cat_name: "Chaque catégorie doit avoir un nom (FR).", cat_img: "Chaque catégorie doit avoir une photo.", categories: "Entre 1 et 12 catégories." };
+  const draw = () => {
+    setMain(`<a href="#/produits" class="small">← Produits</a><h1 style="margin-top:8px">Catégories</h1>
+      <p class="small muted">Les catégories apparaissent sur l'accueil, dans le menu (s'il n'a pas été personnalisé) et en bas du site. Une catégorie qui contient des produits ne peut pas être retirée.</p>
+      <div class="blist">${list.map((x, i) => `<div class="brow" data-i="${i}"><div class="vrow" style="border:0;padding:0">
+        <button class="pick" data-pick="${i}">${x.img ? `<img src="${esc(src(x.img))}" alt="">` : "+ Photo"}</button>
+        <div class="vf"><div class="grid g3"><div><label>Nom (FR)</label><input data-c="fr" value="${esc(x.fr)}"></div><div><label>Nom (EN)</label><input data-c="en" value="${esc(x.en || "")}"></div><div><label>Nom (AR)</label><input dir="rtl" data-c="ar" value="${esc(x.ar || "")}"></div></div>
+        <div class="row small"><span class="muted">#${esc(x.id)} · ${x.n || 0} produit(s)</span><span class="right row"><button class="linkbtn" data-up="${i}" ${i ? "" : "disabled"}>↑</button><button class="linkbtn" data-dn="${i}" ${i < list.length - 1 ? "" : "disabled"}>↓</button>
+          ${x.n ? "" : `<button class="linkbtn warn" data-rm="${i}">Retirer</button>`}</span></div></div></div></div>`).join("")}</div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="cadd" ${list.length >= 12 ? "disabled" : ""}>+ Nouvelle catégorie</button></div>
+      <div class="savebar"><span id="cerr" class="err"></span><button class="btn" id="csave">Enregistrer</button></div>`);
+    document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { collect(); mediaPicker(c, p => { list[+b.dataset.pick].img = p; draw(); }); });
+    document.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { collect(); const i = +b.dataset.up; [list[i - 1], list[i]] = [list[i], list[i - 1]]; draw(); });
+    document.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => { collect(); const i = +b.dataset.dn; [list[i + 1], list[i]] = [list[i], list[i + 1]]; draw(); });
+    document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { collect(); list.splice(+b.dataset.rm, 1); draw(); });
+    $("#cadd").onclick = () => { collect(); const name = prompt("Nom de la nouvelle catégorie (en français) :"); if (!name) return; const id = slug(name);
+      if (!id || list.some(x => x.id === id)) return toast("Ce nom est déjà utilisé."); list.push({ id, fr: name.trim(), en: "", ar: "", img: "", n: 0 }); draw(); };
+    $("#csave").onclick = async () => { collect(); $("#cerr").textContent = "";
+      try { await api("categories", { method: "POST", body: { categories: list.map(({ n, ...x }) => x) } }); CAT = null; toast("Catégories enregistrées – visibles sur la boutique dans moins d'une minute"); render(); }
+      catch (e) { $("#cerr").textContent = String(e.code || "").startsWith("cat_used") ? "Une catégorie retirée contient encore des produits." : (CERR[e.code] || errMsg(e)); } };
+  };
+  const collect = () => document.querySelectorAll(".brow[data-i]").forEach(row => { const x = list[+row.dataset.i]; row.querySelectorAll("[data-c]").forEach(el => x[el.dataset.c] = el.value.trim()); });
+  draw();
+}
+
 /* ---------- journal & paramètres ---------- */
 async function journal() {
   const r = await api("activity");
   const A = { login: "Connexion", setup: "Installation", password: "Mot de passe modifié", order_update: "Commande modifiée", customer_forget: "Client effacé (RGPD)", customers_export: "Export clients", backup: "Sauvegarde téléchargée",
     product_save: "Produit modifié", product_create: "Produit créé", product_quick: "Produit (stock / en ligne)", catalog_restore: "Catalogue restauré", media_upload: "Photo ajoutée", site_save: "Mise en page modifiée", site_restore: "Mise en page restaurée",
-    promo_save: "Promotion modifiée", promo_create: "Promotion créée", promos_restore: "Promotions restaurées", settings_save: "Réglages modifiés" };
+    categories_save: "Catégories modifiées", promo_save: "Promotion modifiée", promo_create: "Promotion créée", promos_restore: "Promotions restaurées", settings_save: "Réglages modifiés" };
   setMain(`<h1>Journal d'activité</h1><div class="card">${r.activity.length ? `<table><tbody>${r.activity.map(a => `<tr><td class="small">${dt(a.at)}</td><td>${esc(A[a.action] || a.action)}</td><td class="small muted">${esc(a.admin)}</td><td class="small muted hide-m">${esc((a.details || "").slice(0, 80))}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">Rien pour le moment.</p>`}</div>`);
 }
 async function settings() {
