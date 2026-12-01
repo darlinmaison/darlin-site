@@ -19,14 +19,15 @@ export async function writePromos(env, promos, actor, note, fromStatic) {
 export async function readSettings(env, request) {
   const s = await asset(env, request, "settings.json");
   const o = env.DL && await env.DL.get(SK, "json");
-  if (o) { if (o.shop) s.shop = { ...s.shop, ...o.shop }; if (o.season) s.season = { ...(s.season || {}), ...o.season }; }
+  if (o) { if (o.shop) s.shop = { ...s.shop, ...o.shop }; if (o.season) s.season = { ...(s.season || {}), ...o.season }; if (Array.isArray(o.categories) && o.categories.length) s.categories = o.categories; }
   return s;
 }
 export async function writeSettings(env, o, actor) {
   const prev = await env.DL.get(SK);
   const at = new Date().toISOString();
   if (prev) await env.DL.put("sethist:" + at, prev, { expirationTtl: 86400 * 90, metadata: { by: actor, at } });
-  await env.DL.put(SK, JSON.stringify({ ...o, updated: at, by: actor }));
+  const cur = prev ? JSON.parse(prev) : {};
+  await env.DL.put(SK, JSON.stringify({ ...cur, ...o, updated: at, by: actor }));
 }
 
 const TYPES = ["code", "pack", "bogo", "percent_qty", "percent", "amount_qty"];
@@ -76,4 +77,21 @@ export function cleanShop(b) {
   if (!/^[a-z]{2,20}$/.test(mode)) return { error: "season" };
   out.season = { mode };
   return { settings: out };
+}
+
+const IMG_RX = /^(img\/[A-Za-z0-9._\-\/]{1,120}|\/media\/[a-z0-9]{8,24}\.(webp|jpg|png))$/;
+const RESERVED = ["accueil", "affaires", "tout", "cadeaux", "saison", "commande", "marche", "avis", "livraison", "retours", "faq", "a-propos", "cgv", "mentions-legales", "confidentialite"];
+export function cleanCategories(list) {
+  if (!Array.isArray(list) || !list.length || list.length > 12) return { error: "categories" };
+  const out = [], seen = new Set();
+  for (const c of list) {
+    const id = clip(c && c.id, 30);
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) || seen.has(id) || RESERVED.includes(id) || /^(p|page|avis)-/.test(id)) return { error: "cat_id" };
+    seen.add(id);
+    const it = { id, fr: clip(c.fr, 40), en: clip(c.en, 40), ar: clip(c.ar, 40), img: clip(c.img, 160) };
+    if (!it.fr) return { error: "cat_name" };
+    if (!IMG_RX.test(it.img)) return { error: "cat_img" };
+    out.push(it);
+  }
+  return { categories: out };
 }
