@@ -1,0 +1,225 @@
+// API de l'administration Dar Lin Maison. Toutes les routes (sauf état / installation / connexion) exigent une session valide.
+import { ensureSchema, STATUSES, now, hashPassword, randomHex, sha256, safeEqual } from "../../../cf/db.mjs";
+
+const SESSION_DAYS = 14;
+const H = { "Content-Type": "application/json", "Cache-Control": "no-store" };
+const json = (code, obj, extra) => new Response(JSON.stringify(obj), { status: code, headers: { ...H, ...(extra || {}) } });
+const bad = (code, error) => json(code, { error });
+const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, n);
+const cookieOf = (req, name) => { const m = (req.headers.get("Cookie") || "").match(new RegExp("(?:^|; )" + name + "=([^;]+)")); return m ? m[1] : ""; };
+const sessionCookie = (token, maxAge) => `dl_admin=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+
+async function log(env, admin, action, details) {
+  await env.DB.prepare(`INSERT INTO activity (at, admin, action, details) VALUES (?1, ?2, ?3, ?4)`).bind(now(), admin, action, details ? JSON.stringify(details).slice(0, 2000) : null).run();
+}
+async function currentAdmin(env, request) {
+  const token = cookieOf(request, "dl_admin");
+  if (!/^[0-9a-f]{64}$/.test(token)) return null;
+  const row = await env.DB.prepare(`SELECT a.id, a.email, a.name, a.role FROM sessions s JOIN admins a ON a.id = s.admin_id WHERE s.token_hash = ?1 AND s.expires > ?2`)
+    .bind(await sha256(token), Date.now()).first();
+  return row || null;
+}
+async function tooMany(env, key, max, ttl) {
+  if (!env.DL) return false;
+  const n = +(await env.DL.get(key) || 0);
+  if (n >= max) return true;
+  await env.DL.put(key, String(n + 1), { expirationTtl: ttl });
+  return false;
+}
+function validPassword(p) { return typeof p === "string" && p.length >= 10 && p.length <= 200; }
+const orderOut = o => o && ({ ...o, items: JSON.parse(o.items || "[]"), status_label: STATUSES[o.status] || o.status });
+
+export async function onRequest(ctx) {
+  const { request, env, params } = ctx;
+  if (!env.DB) return bad(503, "db_missing");
+  await ensureSchema(env);
+  const url = new URL(request.url);
+  const path = (params.path || []).join("/");
+  const method = request.method;
+  // Protection CSRF : toute écriture doit venir de ce site, avec l'en-tête de l'admin.
+  if (method !== "GET") {
+    const origin = request.headers.get("Origin");
+    if ((origin && origin !== url.origin) || request.headers.get("X-DL-Admin") !== "1") return bad(403, "csrf");
+  }
+  const body = method === "GET" ? {} : await request.json().catch(() => ({}));
+  const ip = request.headers.get("cf-connecting-ip") || "x";
+
+  /* ----- accès public ----- */
+  if (path === "state" && method === "GET") {
+    const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM admins`).first();
+    const me = await currentAdmin(env, request);
+    return json(200, { needsSetup: !n.n, setupEnabled: !!env.ADMIN_SETUP, admin: me });
+  }
+  if (path === "setup" && method === "POST") {
+    const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM admins`).first();
+    if (n.n) return bad(403, "already");
+    if (!env.ADMIN_SETUP) return bad(403, "no_setup_code");
+    if (await tooMany(env, "rls:" + ip, 5, 3600)) return bad(429, "wait");
+    if (!safeEqual(String(body.code || ""), String(env.ADMIN_SETUP))) return bad(403, "code");
+    const email = clip(body.email, 120).toLowerCase(), name = clip(body.name, 80);
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email)) return bad(400, "email");
+    if (!validPassword(body.password)) return bad(400, "password");
+    const salt = randomHex(16);
+    await env.DB.prepare(`INSERT INTO admins (email, name, role, pass_hash, salt, created_at) VALUES (?1, ?2, 'owner', ?3, ?4, ?5)`)
+      .bind(email, name, await hashPassword(body.password, salt), salt, now()).run();
+    await log(env, email, "setup", null);
+    return json(200, { ok: true });
+  }
+  if (path === "login" && method === "POST") {
+    if (await tooMany(env, "rll:" + ip, 10, 900)) return bad(429, "wait");
+    const email = clip(body.email, 120).toLowerCase();
+    const a = await env.DB.prepare(`SELECT * FROM admins WHERE email = ?1`).bind(email).first();
+    const t = Date.now();
+    if (a && a.locked_until > t) return bad(429, "locked");
+    const ok = a && safeEqual(await hashPassword(String(body.password || ""), a.salt), a.pass_hash);
+    if (!ok) {
+      if (a) await env.DB.prepare(`UPDATE admins SET failed = failed + 1, locked_until = CASE WHEN failed + 1 >= 5 THEN ?2 ELSE 0 END WHERE id = ?1`).bind(a.id, t + 15 * 60000).run();
+      return bad(401, "login");
+    }
+    const token = randomHex(32);
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE admins SET failed = 0, locked_until = 0 WHERE id = ?1`).bind(a.id),
+      env.DB.prepare(`INSERT INTO sessions (token_hash, admin_id, expires, created_at) VALUES (?1, ?2, ?3, ?4)`).bind(await sha256(token), a.id, t + SESSION_DAYS * 864e5, now()),
+      env.DB.prepare(`DELETE FROM sessions WHERE expires < ?1`).bind(t)
+    ]);
+    await log(env, a.email, "login", { ip });
+    return json(200, { ok: true, admin: { email: a.email, name: a.name, role: a.role } }, { "Set-Cookie": sessionCookie(token, SESSION_DAYS * 86400) });
+  }
+
+  /* ----- tout le reste : session obligatoire ----- */
+  const me = await currentAdmin(env, request);
+  if (!me) return bad(401, "auth");
+
+  if (path === "logout" && method === "POST") {
+    await env.DB.prepare(`DELETE FROM sessions WHERE token_hash = ?1`).bind(await sha256(cookieOf(request, "dl_admin"))).run();
+    return json(200, { ok: true }, { "Set-Cookie": sessionCookie("x", 0) });
+  }
+  if (path === "password" && method === "POST") {
+    const a = await env.DB.prepare(`SELECT * FROM admins WHERE id = ?1`).bind(me.id).first();
+    if (!safeEqual(await hashPassword(String(body.current || ""), a.salt), a.pass_hash)) return bad(403, "current");
+    if (!validPassword(body.password)) return bad(400, "password");
+    const salt = randomHex(16);
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE admins SET pass_hash = ?2, salt = ?3 WHERE id = ?1`).bind(me.id, await hashPassword(body.password, salt), salt),
+      env.DB.prepare(`DELETE FROM sessions WHERE admin_id = ?1 AND token_hash != ?2`).bind(me.id, await sha256(cookieOf(request, "dl_admin")))
+    ]);
+    await log(env, me.email, "password", null);
+    return json(200, { ok: true });
+  }
+
+  if (path === "dashboard" && method === "GET") {
+    const days = Math.min(365, Math.max(1, +url.searchParams.get("days") || 30));
+    const since = new Date(Date.now() - days * 864e5).toISOString();
+    const PAID = `pay_status = 'payee' AND status NOT IN ('annulee','remboursee') AND test = 0`;
+    const [tot, cnt, fresh, daily, recent, custNew, itemsRows] = await env.DB.batch([
+      env.DB.prepare(`SELECT COALESCE(SUM(total),0) AS sales, COUNT(*) AS n FROM orders WHERE ${PAID} AND created_at >= ?1`).bind(since),
+      env.DB.prepare(`SELECT COUNT(*) AS n FROM orders WHERE status NOT IN ('annulee') AND test = 0 AND created_at >= ?1`).bind(since),
+      env.DB.prepare(`SELECT COUNT(*) AS n FROM orders WHERE status IN ('nouvelle','attente','payee') AND test = 0`),
+      env.DB.prepare(`SELECT substr(created_at,1,10) AS day, SUM(total) AS sales, COUNT(*) AS n FROM orders WHERE ${PAID} AND created_at >= ?1 GROUP BY day ORDER BY day`).bind(since),
+      env.DB.prepare(`SELECT id, created_at, name, total, status, pay_status, pay_method, mode FROM orders WHERE test = 0 ORDER BY created_at DESC LIMIT 8`),
+      env.DB.prepare(`SELECT COUNT(*) AS n FROM customers WHERE created_at >= ?1 AND forgotten = 0`).bind(since),
+      env.DB.prepare(`SELECT items FROM orders WHERE ${PAID} AND created_at >= ?1`).bind(since)
+    ]);
+    const top = {};
+    for (const row of itemsRows.results) for (const it of JSON.parse(row.items || "[]")) { const k = it.id; top[k] = top[k] || { id: k, name: it.name, q: 0, total: 0 }; top[k].q += it.q; top[k].total += it.total; }
+    const t0 = tot.results[0];
+    return json(200, {
+      days, sales: t0.sales, paidOrders: t0.n, orders: cnt.results[0].n, pending: fresh.results[0].n,
+      aov: t0.n ? Math.round(t0.sales / t0.n) : 0, newCustomers: custNew.results[0].n,
+      daily: daily.results, recent: recent.results.map(o => ({ ...o, status_label: STATUSES[o.status] })),
+      top: Object.values(top).sort((a, b) => b.q - a.q).slice(0, 8)
+    });
+  }
+
+  if (path === "orders" && method === "GET") {
+    const q = clip(url.searchParams.get("q"), 80), status = clip(url.searchParams.get("status"), 20);
+    const from = clip(url.searchParams.get("from"), 10), to = clip(url.searchParams.get("to"), 10);
+    const page = Math.max(0, +url.searchParams.get("page") || 0);
+    const where = ["1=1"], args = [];
+    if (q) { args.push("%" + q + "%"); where.push(`(id LIKE ?${args.length} OR name LIKE ?${args.length} OR phone LIKE ?${args.length} OR email LIKE ?${args.length})`); }
+    if (status && STATUSES[status]) { args.push(status); where.push(`status = ?${args.length}`); }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(from)) { args.push(from); where.push(`created_at >= ?${args.length}`); }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(to)) { args.push(to + "T23:59:59.999Z"); where.push(`created_at <= ?${args.length}`); }
+    const rows = await env.DB.prepare(`SELECT id, created_at, name, phone, total, status, pay_status, pay_method, mode, test FROM orders WHERE ${where.join(" AND ")} ORDER BY created_at DESC LIMIT 50 OFFSET ${page * 50}`).bind(...args).all();
+    return json(200, { orders: rows.results.map(o => ({ ...o, status_label: STATUSES[o.status] })), statuses: STATUSES, page });
+  }
+  let m;
+  if ((m = path.match(/^orders\/(DL-[A-Z0-9]{3,20})$/))) {
+    const id = m[1];
+    const o = await env.DB.prepare(`SELECT * FROM orders WHERE id = ?1`).bind(id).first();
+    if (!o) return bad(404, "order");
+    if (method === "GET") {
+      const ev = await env.DB.prepare(`SELECT at, actor, type, data FROM order_events WHERE order_id = ?1 ORDER BY id`).bind(id).all();
+      return json(200, { order: orderOut(o), events: ev.results, statuses: STATUSES });
+    }
+    if (method === "POST") {
+      const sets = [], args = [id], events = [];
+      if (body.status !== undefined) {
+        if (!STATUSES[body.status]) return bad(400, "status");
+        if (body.status !== o.status) { args.push(body.status); sets.push(`status = ?${args.length}`); events.push(["status", { from: o.status, to: body.status }]);
+          if (body.status === "payee" && o.pay_status !== "payee") { sets.push(`pay_status = 'payee'`); }
+          if (body.status === "remboursee") { sets.push(`pay_status = 'remboursee'`); } }
+      }
+      if (body.tracking !== undefined) { const v = clip(body.tracking, 80); if (v !== (o.tracking || "")) { args.push(v); sets.push(`tracking = ?${args.length}`); events.push(["tracking", { tracking: v }]); } }
+      if (body.internal_note !== undefined) { const v = clip(body.internal_note, 2000); if (v !== (o.internal_note || "")) { args.push(v); sets.push(`internal_note = ?${args.length}`); events.push(["note", null]); } }
+      if (body.test !== undefined) { args.push(body.test ? 1 : 0); sets.push(`test = ?${args.length}`); events.push(["test", { test: !!body.test }]); }
+      if (body.event === "message") events.push(["message", { channel: "whatsapp" }]);
+      if (!sets.length && !events.length) return json(200, { ok: true });
+      const t = now(); args.push(t);
+      const stmts = [];
+      if (sets.length) stmts.push(env.DB.prepare(`UPDATE orders SET ${sets.join(", ")}, updated_at = ?${args.length} WHERE id = ?1`).bind(...args));
+      for (const [type, data] of events) stmts.push(env.DB.prepare(`INSERT INTO order_events (order_id, at, actor, type, data) VALUES (?1, ?2, ?3, ?4, ?5)`).bind(id, t, me.email, type, data ? JSON.stringify(data) : null));
+      await env.DB.batch(stmts);
+      await log(env, me.email, "order_update", { id, changes: events.map(e => e[0]) });
+      const o2 = await env.DB.prepare(`SELECT * FROM orders WHERE id = ?1`).bind(id).first();
+      return json(200, { ok: true, order: orderOut(o2) });
+    }
+  }
+
+  if (path === "customers" && method === "GET") {
+    const q = clip(url.searchParams.get("q"), 80);
+    const args = []; let w = "c.forgotten = 0";
+    if (q) { args.push("%" + q + "%"); w += ` AND (c.name LIKE ?1 OR c.phone LIKE ?1 OR c.email LIKE ?1)`; }
+    const rows = await env.DB.prepare(`SELECT c.id, c.name, c.phone, c.email, c.address, c.created_at,
+      COUNT(o.id) AS orders, COALESCE(SUM(CASE WHEN o.pay_status = 'payee' AND o.status NOT IN ('annulee','remboursee') THEN o.total ELSE 0 END),0) AS spent, MAX(o.created_at) AS last_order
+      FROM customers c LEFT JOIN orders o ON o.customer_id = c.id AND o.test = 0 WHERE ${w} GROUP BY c.id ORDER BY last_order DESC LIMIT 500`).bind(...args).all();
+    return json(200, { customers: rows.results });
+  }
+  if ((m = path.match(/^customers\/(\d+)$/)) && method === "GET") {
+    const c = await env.DB.prepare(`SELECT * FROM customers WHERE id = ?1`).bind(+m[1]).first();
+    if (!c) return bad(404, "customer");
+    const o = await env.DB.prepare(`SELECT id, created_at, total, status, pay_status FROM orders WHERE customer_id = ?1 ORDER BY created_at DESC`).bind(+m[1]).all();
+    return json(200, { customer: c, orders: o.results.map(x => ({ ...x, status_label: STATUSES[x.status] })) });
+  }
+  if ((m = path.match(/^customers\/(\d+)\/forget$/)) && method === "POST") {
+    const id = +m[1];
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE customers SET name = 'Client supprimé', phone = NULL, email = NULL, address = NULL, forgotten = 1 WHERE id = ?1`).bind(id),
+      env.DB.prepare(`UPDATE orders SET name = 'Client supprimé', phone = NULL, email = NULL, address = NULL, note = NULL WHERE customer_id = ?1`).bind(id)
+    ]);
+    await log(env, me.email, "customer_forget", { id });
+    return json(200, { ok: true });
+  }
+  if (path === "customers.csv" && method === "GET") {
+    const rows = await env.DB.prepare(`SELECT c.name, c.phone, c.email, c.address, c.created_at, COUNT(o.id) AS orders,
+      COALESCE(SUM(CASE WHEN o.pay_status = 'payee' AND o.status NOT IN ('annulee','remboursee') THEN o.total ELSE 0 END),0) AS spent, MAX(o.created_at) AS last_order
+      FROM customers c LEFT JOIN orders o ON o.customer_id = c.id AND o.test = 0 WHERE c.forgotten = 0 GROUP BY c.id ORDER BY c.created_at`).all();
+    const cell = v => { let s = String(v == null ? "" : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const csv = "﻿Nom;Téléphone;E-mail;Adresse;Client depuis;Commandes;Total payé (€);Dernière commande\n" +
+      rows.results.map(r => [r.name, r.phone, r.email, r.address, (r.created_at || "").slice(0, 10), r.orders, (r.spent / 100).toFixed(2).replace(".", ","), (r.last_order || "").slice(0, 10)].map(cell).join(";")).join("\n");
+    await log(env, me.email, "customers_export", { n: rows.results.length });
+    return new Response(csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="clients-darlin-${new Date().toISOString().slice(0, 10)}.csv"`, "Cache-Control": "no-store" } });
+  }
+
+  if (path === "activity" && method === "GET") {
+    const rows = await env.DB.prepare(`SELECT at, admin, action, details FROM activity ORDER BY id DESC LIMIT 200`).all();
+    return json(200, { activity: rows.results });
+  }
+  if (path === "backup" && method === "GET") {
+    const out = { version: 1, exported_at: now() };
+    for (const t of ["orders", "order_events", "customers", "activity"]) out[t] = (await env.DB.prepare(`SELECT * FROM ${t}`).all()).results;
+    await log(env, me.email, "backup", null);
+    return new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json", "Content-Disposition": `attachment; filename="sauvegarde-darlin-${out.exported_at.slice(0, 10)}.json"`, "Cache-Control": "no-store" } });
+  }
+  return bad(404, "route");
+}
