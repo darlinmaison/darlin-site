@@ -1,5 +1,6 @@
 // API de l'administration Dar Lin Maison. Toutes les routes (sauf état / installation / connexion) exigent une session valide.
-import { ensureSchema, STATUSES, now, hashPassword, randomHex, sha256, safeEqual } from "../../../cf/db.mjs";
+import { ensureSchema, STATUSES, now, hashPassword, randomHex, sha256, safeEqual, orderStock } from "../../../cf/db.mjs";
+import { readCatalog, writeCatalog } from "../../../cf/catalog.mjs";
 
 const SESSION_DAYS = 14;
 const H = { "Content-Type": "application/json", "Cache-Control": "no-store" };
@@ -28,6 +29,37 @@ async function tooMany(env, key, max, ttl) {
 }
 function validPassword(p) { return typeof p === "string" && p.length >= 10 && p.length <= 200; }
 const orderOut = o => o && ({ ...o, items: JSON.parse(o.items || "[]"), status_label: STATUSES[o.status] || o.status });
+
+
+const IMG_RX = /^(img\/[A-Za-z0-9._\-\/]{1,120}|\/media\/[a-z0-9]{8,24}\.(webp|jpg|png))$/;
+function parseStock(v) {
+  if (v === "" || v === null) return null;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 && n <= 100000 ? n : false;
+}
+// Nettoie et vérifie une fiche produit envoyée par l'administration.
+function cleanProduct(p, id) {
+  if (!p || typeof p !== "object") return { error: "product" };
+  const lang = o => ({ name: clip(o && o.name, 150), short: clip(o && o.short, 200), desc: clip(o && o.desc, 3000) });
+  const price = Math.round(Number(p.price) * 100) / 100;
+  if (!(price > 0 && price <= 10000)) return { error: "price" };
+  const stock = parseStock(p.stock === undefined ? null : p.stock);
+  if (stock === false) return { error: "stock" };
+  const cat = clip(p.cat, 30);
+  if (!/^[a-z0-9-]{2,30}$/.test(cat)) return { error: "cat" };
+  const fr = lang(p.fr), en = lang(p.en), ar = lang(p.ar);
+  if (!fr.name) return { error: "name" };
+  const variants = (Array.isArray(p.variants) ? p.variants : []).slice(0, 30).map(v => ({
+    fr: clip(v && v.fr, 60), en: clip(v && v.en, 60), ar: clip(v && v.ar, 60),
+    hex: /^#[0-9a-fA-F]{6}$/.test(String(v && v.hex)) ? v.hex : "#cccccc", img: clip(v && v.img, 160) }));
+  if (!variants.length) return { error: "variants" };
+  if (variants.some(v => !v.fr || !IMG_RX.test(v.img))) return { error: "variant_img" };
+  const extraImgs = (Array.isArray(p.extraImgs) ? p.extraImgs : []).map(x => clip(x, 160)).filter(x => IMG_RX.test(x)).slice(0, 12);
+  const specs = (Array.isArray(p.specs) ? p.specs : []).map(x => ({ label: clip(x && x.label, 60), value: clip(x && x.value, 200) })).filter(x => x.label && x.value).slice(0, 20);
+  const group = clip(p.group, 60);
+  if (group && !/^[a-z0-9-]{2,60}$/.test(group)) return { error: "group" };
+  return { p: { id, cat, price, stock, active: !!p.active, star: !!p.star, brand: clip(p.brand, 80), group, size: clip(p.size, 60), fr, en, ar, specs, variants, extraImgs } };
+}
 
 export async function onRequest(ctx) {
   const { request, env, params } = ctx;
@@ -170,6 +202,10 @@ export async function onRequest(ctx) {
       if (sets.length) stmts.push(env.DB.prepare(`UPDATE orders SET ${sets.join(", ")}, updated_at = ?${args.length} WHERE id = ?1`).bind(...args));
       for (const [type, data] of events) stmts.push(env.DB.prepare(`INSERT INTO order_events (order_id, at, actor, type, data) VALUES (?1, ?2, ?3, ?4, ?5)`).bind(id, t, me.email, type, data ? JSON.stringify(data) : null));
       await env.DB.batch(stmts);
+      if (body.status !== undefined && body.status !== o.status) {
+        const want = ["annulee", "remboursee"].includes(body.status) ? "back" : body.status === "attente" ? null : "out";
+        if (want) await orderStock(env, id, want, me.email).catch(e => console.error("stock", e.message));
+      }
       await log(env, me.email, "order_update", { id, changes: events.map(e => e[0]) });
       const o2 = await env.DB.prepare(`SELECT * FROM orders WHERE id = ?1`).bind(id).first();
       return json(200, { ok: true, order: orderOut(o2) });
@@ -209,6 +245,70 @@ export async function onRequest(ctx) {
       rows.results.map(r => [r.name, r.phone, r.email, r.address, (r.created_at || "").slice(0, 10), r.orders, (r.spent / 100).toFixed(2).replace(".", ","), (r.last_order || "").slice(0, 10)].map(cell).join(";")).join("\n");
     await log(env, me.email, "customers_export", { n: rows.results.length });
     return new Response(csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="clients-darlin-${new Date().toISOString().slice(0, 10)}.csv"`, "Cache-Control": "no-store" } });
+  }
+
+
+  /* ----- produits, stock, photos ----- */
+  if (path === "products" && method === "GET") {
+    const c = await readCatalog(env, request);
+    const st = await env.ASSETS.fetch(new URL("/settings.json", request.url)).then(r => r.json()).catch(() => ({}));
+    return json(200, { products: c.products, source: c.source, updated: c.updated || null, categories: (st.categories || []).map(x => ({ id: x.id, fr: x.fr })) });
+  }
+  if (path === "products/history" && method === "GET") {
+    const l = await env.DL.list({ prefix: "cathist:" });
+    return json(200, { versions: l.keys.map(k => ({ key: k.name, ...(k.metadata || {}) })).sort((a, b) => (b.at || "").localeCompare(a.at || "")).slice(0, 100) });
+  }
+  if (path === "products/restore" && method === "POST") {
+    const key = String(body.key || "");
+    if (!/^cathist:[0-9TZ:.\-]+$/.test(key)) return bad(400, "key");
+    const v = await env.DL.get(key, "json");
+    if (!v || !Array.isArray(v.products)) return bad(404, "version");
+    await writeCatalog(env, v.products, me.email, "Restauration de la version du " + key.slice(8, 24));
+    await log(env, me.email, "catalog_restore", { key });
+    return json(200, { ok: true });
+  }
+  if ((m = path.match(/^products\/([a-z0-9]+(?:-[a-z0-9]+)*)(\/quick)?$/)) && method === "POST" && m[1].length <= 60) {
+    const pid = m[1];
+    const c = await readCatalog(env, request);
+    const list = c.products.map(x => ({ ...x }));
+    const i = list.findIndex(x => x.id === pid);
+    if (m[2]) { // changement rapide depuis la liste : stock, en ligne, coup de cœur
+      if (i < 0) return bad(404, "product");
+      const p = list[i], ch = {};
+      if (body.stock !== undefined) { const v = parseStock(body.stock); if (v === false) return bad(400, "stock"); p.stock = v; ch.stock = v; }
+      if (body.active !== undefined) { p.active = !!body.active; ch.active = p.active; }
+      if (body.star !== undefined) { p.star = !!body.star; ch.star = p.star; }
+      await writeCatalog(env, list, me.email, "Modification rapide " + pid, c.source === "static" && c.products);
+      await log(env, me.email, "product_quick", { id: pid, ...ch });
+      return json(200, { ok: true, product: p });
+    }
+    if (body.create && i >= 0) return bad(409, "exists");
+    if (!body.create && i < 0) return bad(404, "product");
+    const v = cleanProduct(body.product, pid);
+    if (v.error) return bad(400, v.error);
+    const old = i >= 0 ? list[i] : {};
+    const next = { ...old, ...v.p };
+    if (!body.create && !body.stockTouched) next.stock = old.stock === undefined ? null : old.stock;
+    if (i >= 0) list[i] = next; else list.push(next);
+    await writeCatalog(env, list, me.email, (body.create ? "Création " : "Modification ") + pid, c.source === "static" && c.products);
+    await log(env, me.email, body.create ? "product_create" : "product_save", { id: pid });
+    return json(200, { ok: true, product: next });
+  }
+  if (path === "media" && method === "GET") {
+    const l = await env.DL.list({ prefix: "media:" });
+    return json(200, { media: l.keys.map(k => ({ id: k.name.slice(6), url: "/media/" + k.name.slice(6), ...(k.metadata || {}) })).sort((a, b) => (b.at || "").localeCompare(a.at || "")) });
+  }
+  if (path === "media" && method === "POST") {
+    const type = String(body.type || ""), ext = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" }[type];
+    if (!ext) return bad(400, "type");
+    let bin;
+    try { bin = Uint8Array.from(atob(String(body.data || "")), ch => ch.charCodeAt(0)); } catch (e) { return bad(400, "data"); }
+    if (!bin.length || bin.length > 5 * 1024 * 1024) return bad(400, "size");
+    const id = randomHex(8) + "." + ext;
+    const meta = { name: clip(body.name, 80), type, size: bin.length, w: +body.w || 0, h: +body.h || 0, at: now() };
+    await env.DL.put("media:" + id, bin, { metadata: meta });
+    await log(env, me.email, "media_upload", { id, name: meta.name });
+    return json(200, { ok: true, id, url: "/media/" + id, ...meta });
   }
 
   if (path === "activity" && method === "GET") {
