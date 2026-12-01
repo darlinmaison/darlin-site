@@ -23,7 +23,7 @@ const T = {
     hero_p:"Parures, draps, serviettes, nappes et rideaux de grandes marques, à petits prix. À retirer au marché ou livrés chez vous à Amiens.",
     hero_cta:"Découvrir la boutique", hero_cta2:"Commander sur WhatsApp", hero_cap:"Parure 3 pièces · 25 €",
     cats_eyebrow:"Nos univers", cats_h:"Toute la maison, pièce par pièce", items:"articles",
-    best_eyebrow:"Coups de cœur", best_h:"Les plus demandés au marché", see_all:"Tout voir",
+    best_eyebrow:"Coups de cœur", best_h:"Nos coups de cœur", see_all:"Tout voir",
     small_eyebrow:"Petits prix", small_h:"À moins de 5 €",
     why_eyebrow:"Pourquoi Dar Lin Maison",
     why1_h:"Grandes marques", why1_p:"Gérard Pasquier, Amphora, Hygie : du linge de qualité, neuf et emballé.",
@@ -44,7 +44,7 @@ const T = {
     perk1:"Retrait gratuit au marché d'Amiens Nord", perk2:"Livraison à domicile sur Amiens : {fee}, offerte dès {free}", perk3:"Retour ou échange sous 14 jours", perk4:"Article neuf, emballage d'origine",
     details:"Détails", also:"Vous aimerez aussi", brand:"Marque",
     pack:"Lot de {n} : {p}",
-    all:"Tout", sort:"Trier", sort_pop:"Les plus demandés", sort_up:"Prix croissant", sort_down:"Prix décroissant",
+    all:"Tout", sort:"Trier", sort_pop:"Recommandés", sort_up:"Prix croissant", sort_down:"Prix décroissant",
     all_products:"Toute la boutique", affaires_p:"Le linge du quotidien à moins de 5 €, et des lots encore plus malins.",
     results:"Résultats pour « {q} »", no_results:"Aucun produit trouvé. Essayez « drap », « nappe » ou « serviette ».",
     cart_empty:"Votre panier est vide.", continue:"Continuer mes achats", subtotal:"Sous-total", pack_saving:"Remise lots", checkout:"Valider ma commande", remove:"Retirer",
@@ -73,7 +73,7 @@ const T = {
     hero_p:"Bed linen, sheets, towels, tablecloths and curtains from trusted brands, at small prices.",
     hero_cta:"Shop now", hero_cta2:"Order on WhatsApp", hero_cap:"",
     cats_eyebrow:"Our collections", cats_h:"The whole home, room by room", items:"items",
-    best_eyebrow:"Favourites", best_h:"Most requested at the market", see_all:"See all",
+    best_eyebrow:"Favourites", best_h:"Our favourites", see_all:"See all",
     small_eyebrow:"Small prices", small_h:"Under €5",
     why_eyebrow:"Why Dar Lin Maison",
     why1_h:"Trusted brands", why1_p:"Gérard Pasquier, Amphora, Hygie: quality home linen, brand new and in its packaging.",
@@ -94,7 +94,7 @@ const T = {
     perk1:"Free pickup at the Amiens Nord market", perk2:"Home delivery in Amiens: {fee}, free from {free}", perk3:"Return or exchange within 14 days", perk4:"Brand new, original packaging",
     details:"Details", also:"You may also like", brand:"Brand",
     pack:"Bundle of {n}: {p}",
-    all:"All", sort:"Sort", sort_pop:"Most popular", sort_up:"Price: low to high", sort_down:"Price: high to low",
+    all:"All", sort:"Sort", sort_pop:"Recommended", sort_up:"Price: low to high", sort_down:"Price: high to low",
     all_products:"All products", affaires_p:"Everyday linen under €5, and even smarter bundles.",
     results:"Results for “{q}”", no_results:"No product found. Try “sheet”, “tablecloth” or “towel”.",
     cart_empty:"Your cart is empty.", continue:"Continue shopping", subtotal:"Subtotal", pack_saving:"Bundle discount", checkout:"Checkout", remove:"Remove",
@@ -123,7 +123,7 @@ const T = {
     hero_p:"أطقم شراشف، مناشف، مفارش وستائر من ماركات معروفة وبأسعار صغيرة. استلمها من السوق أو منوصلها لبيتك بأميان.",
     hero_cta:"اكتشف المتجر", hero_cta2:"اطلب على واتساب", hero_cap:"طقم ٣ قطع · ٢٥ €",
     cats_eyebrow:"أقسامنا", cats_h:"كل البيت، غرفة غرفة", items:"منتج",
-    best_eyebrow:"الأكثر طلباً", best_h:"اللي الناس بتطلبه بالسوق", see_all:"شوف الكل",
+    best_eyebrow:"الأكثر طلباً", best_h:"المفضّلة عنا", see_all:"شوف الكل",
     small_eyebrow:"أسعار صغيرة", small_h:"أقل من ٥ €",
     why_eyebrow:"ليش دار لين ميزون",
     why1_h:"ماركات معروفة", why1_p:"Gérard Pasquier وAmphora وHygie: مفروشات بجودة عالية، جديدة وبكرتونتها.",
@@ -188,7 +188,7 @@ const X = {
     rv_h:"Ce que disent nos clients", rv_none:"Soyez le premier à donner votre avis !", rv_count:"{n} avis", rv_verified:"Achat vérifié", rv_write:"Donner mon avis",
     rv_form_h:"Votre avis sur Dar Lin Maison", rv_name:"Prénom (et initiale du nom)", rv_city:"Ville (facultatif)", rv_prod:"Produit acheté (facultatif)", rv_text:"Votre avis", rv_send:"Envoyer mon avis",
     rv_note:"Votre avis nous est envoyé sur WhatsApp. Nous publions tous les avis réels, positifs comme négatifs, sans les modifier.", rv_rate:"Votre note", rv_all:"Tous les avis", rv_google:"Avis Google",
-    ship_left:"Plus que {m} pour la livraison offerte 🚚", ship_ok:"Bravo, la livraison à domicile est offerte ✓",
+    ship_left:"Plus que {m} pour la livraison offerte 🚚", ship_ok:"Livraison offerte : point relais partout en France, ou à domicile sur Amiens ✓",
     upsell:"Petit plus pour votre panier", add_s:"Ajouter", recent:"Vus récemment",
     eta:"Commandez aujourd'hui : livré à Amiens d'ici le {d}, ou à retirer dimanche au marché.",
     story_eyebrow:"Notre histoire", story_h:"Du marché d'Amiens à votre maison",
@@ -211,7 +211,7 @@ const X = {
     rv_h:"What our customers say", rv_none:"Be the first to leave a review!", rv_count:"{n} reviews", rv_verified:"Verified purchase", rv_write:"Write a review",
     rv_form_h:"Your review of Dar Lin Maison", rv_name:"First name (and last initial)", rv_city:"Town (optional)", rv_prod:"Product bought (optional)", rv_text:"Your review", rv_send:"Send my review",
     rv_note:"Your review is sent to us on WhatsApp. We publish every genuine review, positive or negative, without editing it.", rv_rate:"Your rating", rv_all:"All reviews", rv_google:"Google reviews",
-    ship_left:"Only {m} more for free delivery 🚚", ship_ok:"Great, home delivery is free ✓",
+    ship_left:"Only {m} more for free delivery 🚚", ship_ok:"Free delivery: pickup point anywhere in France, or to your door in Amiens ✓",
     upsell:"A little extra for your cart", add_s:"Add", recent:"Recently viewed",
     eta:"Order today: delivered in Amiens by {d}, or collect it on Sunday at the market.",
     story_eyebrow:"Our story", story_h:"From the Amiens market to your home",
@@ -234,7 +234,7 @@ const X = {
     rv_h:"شو بيقولوا زباينّا", rv_none:"كون أول واحد بيكتب رأيه!", rv_count:"{n} تقييم", rv_verified:"شراء مؤكد", rv_write:"اكتب رأيك",
     rv_form_h:"رأيك بدار لين ميزون", rv_name:"الاسم (وأول حرف من الكنية)", rv_city:"المدينة (اختياري)", rv_prod:"شو اشتريت؟ (اختياري)", rv_text:"رأيك", rv_send:"ابعت رأيي",
     rv_note:"رأيك بيوصلنا على واتساب. منحط كل التقييمات الحقيقية، الحلوة والسيئة، بدون ما نغيّر فيها.", rv_rate:"تقييمك", rv_all:"كل التقييمات", rv_google:"تقييمات غوغل",
-    ship_left:"باقي {m} وبيصير التوصيل مجاني 🚚", ship_ok:"حلو، التوصيل للبيت صار مجاني ✓",
+    ship_left:"باقي {m} وبيصير التوصيل مجاني 🚚", ship_ok:"التوصيل صار مجاني: لنقطة استلام بكل فرنسا، أو للبيت بأميان ✓",
     upsell:"شي صغير بيكمّل سلتك", add_s:"زيد", recent:"شفتهن مؤخراً",
     eta:"اطلب اليوم: بيوصلك بأميان لحد {d}، أو استلمه الأحد من السوق.",
     story_eyebrow:"قصتنا", story_h:"من سوق أميان لبيتك",
@@ -501,7 +501,7 @@ function shell(){
       <button class="icon-btn burger" id="burger" type="button" aria-label="${t("menu")}" aria-expanded="false">${I.menu}</button>
     </div></div>
     <div class="search" id="searchBar" hidden><div class="wrap"><label class="sr" for="q">${t("search")}</label><input id="q" type="search" placeholder="${t("search")}" autocomplete="off"></div></div>
-    <div class="mnav" id="mnav" hidden><div class="wrap">${nav.map(([h,k])=>`<a href="#${h}" ${k?"":'class="nav-season"'}>${k?t(k):SEASON.emoji+" "+SL(SEASON.eyebrow)}</a>`).join("")}<a href="#" data-nlopen>🎁 ${t("nl_bar")}</a><a href="#tout">${t("all_products")}</a></div></div>
+    <div class="mnav" id="mnav" hidden><div class="wrap">${nav.map(([h,k])=>`<a href="#${h}" ${k?"":'class="nav-season"'}>${k?t(k):SEASON.emoji+" "+SL(SEASON.eyebrow)}</a>`).join("")}<a href="#" data-nlopen>🎁 ${t("nl_bar")}</a><a href="#tout">${t("all_products")}</a><div class="langs mlangs" role="group" aria-label="Langue">${LANGS.map(([k,l])=>`<button type="button" data-lang="${k}" aria-pressed="${k===lang}" lang="${k}">${l}</button>`).join("")}</div></div></div>
   </header>
   <main id="view"></main>
   ${footer()}
@@ -606,7 +606,7 @@ function home(){
 
   <section class="sec" style="padding-top:0"><div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">${t("best_eyebrow")}</div><h2 class="h-sec">${t("best_h")}</h2></div><a href="#tout">${t("see_all")}</a></div>
-    ${grid(stars)}
+    ${grid(uniq(stars).filter(p=>!SEASON_SHOWN.includes(p.id)).concat(uniq(P).filter(p=>!p.star&&!SEASON_SHOWN.includes(p.id))).slice(0,8))}
   </div></section>
 
   <section class="sec band"><div class="wrap">
@@ -695,11 +695,13 @@ function activeSeason(){
   return SEASONS.find(x => x.from.length > 5 && inR(x)) || SEASONS.find(inR) || null;
 }
 const SEASON = activeSeason();
+let SEASON_SHOWN = [];
 const SL = o => o[lang] || o.fr;
 function seasonBlock(){
   if(!SEASON) return "";
   if(SEASON.xmas) return xmasBlock();
   const list = uniq(P.filter(SEASON.pick)).sort((a,b)=>(b.star?1:0)-(a.star?1:0)).slice(0,4);
+  SEASON_SHOWN = SEASON.xmas ? [] : list.map(p=>p.id);
   return `<section class="sec season ${SEASON.dark?"dark":""}"><div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">${SEASON.emoji} ${SL(SEASON.eyebrow)}</div><h2 class="h-sec">${SL(SEASON.h)}</h2><p class="lede" style="margin:8px 0 0">${SL(SEASON.p)}</p></div><a href="#saison">${t("see_all")}</a></div>
     ${SEASON.code?`<p class="scode">${lang==="ar"?"الكود":lang==="en"?"Code":"Code"} <b style="user-select:all">${SEASON.code}</b></p>`:""}
@@ -908,7 +910,7 @@ function checkout(){
       <div class="panel" style="margin-top:16px"><h2 style="font-size:1.6rem; margin-bottom:10px">${t("co_pay")}</h2>
         ${C.cardPayment ? `
         <label class="choice"><input type="radio" name="pay" value="card" ${co.pay!=="cash"?"checked":""}><div><b>${t("pay_card")}</b><span>${t("pay_card_s")}</span></div></label>
-        <label class="choice"><input type="radio" name="pay" value="cash" ${co.pay==="cash"?"checked":""}><div><b>${t("pay_cash")}</b><span>${t("co_pay_txt")}</span></div></label>` :
+        <label class="choice" id="payCash" ${co.mode==="relay"?"hidden":""}><input type="radio" name="pay" value="cash" ${co.pay==="cash"&&co.mode!=="relay"?"checked":""}><div><b>${t("pay_cash")}</b><span>${t("co_pay_txt")}</span></div></label>` :
         `<p style="margin:0 0 12px">${t("co_pay_txt")}</p><div class="pay-soon">${I.card.replace('<svg','<svg style="width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6"')}<span>${t("co_card_soon")}</span></div>`}
       </div>
     </div>
@@ -987,7 +989,7 @@ function bindCheckout(){
   };
   f.addEventListener("input", e => {
     const el = e.target;
-    if(el.name==="mode"){ co.mode = el.value; $("#addrField").hidden = co.mode==="market"; $("#addrLabel").textContent = co.mode==="relay" ? t("co_relay_addr") : t("co_addr"); redraw(); }
+    if(el.name==="mode"){ co.mode = el.value; $("#addrField").hidden = co.mode==="market"; $("#addrLabel").textContent = co.mode==="relay" ? t("co_relay_addr") : t("co_addr"); const pc = $("#payCash"); if(pc){ pc.hidden = co.mode==="relay"; if(co.mode==="relay" && co.pay==="cash"){ co.pay = "card"; const r = document.querySelector('input[name=pay][value=card]'); if(r) r.checked = true; } } redraw(); }
     else if(el.name==="pay"){ co.pay = el.value; const card = co.pay!=="cash"; $("#payBtn").hidden = !card; $("#waSend").hidden = card; $("#coAfter").textContent = card ? t("pay_after") : t("co_after"); }
     else if(el.name==="code"){ return; }
     else if(el.name in co){ co[el.name] = el.value; }
@@ -1033,7 +1035,7 @@ const PAGES = {
   "faq": () => `<div class="wrap prose"><div class="page-head" style="padding-inline:0"><h1>${t("faq")}</h1></div>
     ${faqList().map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>`,
   "mentions-legales": () => textPage(t("mentions"), `
-    <h2>Éditeur du site</h2><p>Dar Lin Maison – Ahmad TAMIM, entrepreneur individuel (EI)<br>Siège : ${ADDR}<br>SIRET : 938 397 502 00023 – RCS Amiens 938 397 502<br>TVA : ${TODO("TVA non applicable, art. 293 B du CGI (à confirmer selon votre régime)")}<br>Téléphone : ${C.phoneDisplay} – E-mail : ${C.email}<br>Directeur de la publication : Ahmad TAMIM</p>
+    <h2>Éditeur du site</h2><p>Dar Lin Maison – Ahmad TAMIM, entrepreneur individuel (EI)<br>Siège : ${ADDR}<br>SIRET : 938 397 502 00023 – RCS Amiens 938 397 502<br>TVA : TVA non applicable, art. 293 B du CGI<br>Téléphone : ${C.phoneDisplay} – E-mail : ${C.email}<br>Directeur de la publication : Ahmad TAMIM</p>
     <h2>Hébergement</h2><p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis – cloudflare.com</p>
     <h2>Propriété intellectuelle</h2><p>Les textes, photos, logo et la marque Dar Lin Maison sont la propriété de l'éditeur. Toute reproduction sans autorisation est interdite. Les marques citées (Gérard Pasquier, Amphora, Hygie) appartiennent à leurs titulaires respectifs.</p>
     <h2>Données personnelles</h2><p>Voir la page <a href="#confidentialite">Confidentialité</a>.</p>`),

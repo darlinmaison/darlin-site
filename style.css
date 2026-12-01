@@ -514,3 +514,16 @@ body .topbar a{color:inherit}
 .nav a[data-nav="marche"]{display:none}
 .hdr-actions{flex:none}
 @media (max-width: 1180px){ .nav{display:none} .burger{display:grid} }
+/* v10 : en-tête mobile tient dans l'écran */
+.mlangs{display:none}
+@media (max-width: 720px){
+  .hdr .langs:not(.mlangs){display:none}
+  #acctBtn{display:none}
+  .mlangs{display:inline-flex; margin-top:14px; align-self:flex-start; width:max-content}
+  .logo b{font-size:1.12rem; letter-spacing:.05em}
+  .logo small{letter-spacing:.2em; font-size:.58rem}
+  .hdr .wrap{gap:6px}
+}
+@media (max-width: 360px){ .logo small{display:none} .logo b{font-size:1rem} }
+@media (max-width: 360px){ .hdr .icon-btn{width:38px; height:38px} .logo svg{width:26px} .hdr .wrap{padding-inline:12px} }
+@media (max-width: 360px){ .logo{gap:6px} .logo b{font-size:.95rem; letter-spacing:.03em} }
