@@ -2,6 +2,7 @@
 // La commande est aussi enregistrée dans la base (statut « En attente de paiement »).
 import { E, loadData, sumup, json } from "../../cf/lib.mjs";
 import { recordOrder } from "../../cf/db.mjs";
+import { stockProblem } from "../../cf/catalog.mjs";
 export async function onRequestPost({ request, env }) {
   try {
     const { cart, mode, code, customer, lang } = await request.json().catch(() => ({}));
@@ -9,6 +10,8 @@ export async function onRequestPost({ request, env }) {
     const data = await loadData(env, request);
     const r = E.compute(cart, data, { mode, code });
     if (r.total < 100) return json(400, { error: "amount" });
+    const sp = stockProblem(r.lines);
+    if (sp) return json(409, { error: "stock", ...sp });
     const reference = "DL-" + Date.now().toString(36).toUpperCase();
     const desc = r.lines.map(l => `${l.q}x ${l.product.fr.name}`).join(", ").slice(0, 200);
     const c = await sumup(env, "/v0.1/checkouts", { method: "POST", body: JSON.stringify({
