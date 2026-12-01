@@ -1,4 +1,4 @@
-/* Dar Lin Maison – Administration (phase 2 : connexion, tableau de bord, commandes, clients, journal, sauvegarde) */
+/* Dar Lin Maison – Administration : connexion, tableau de bord, commandes, clients, produits, stock, photos, journal, sauvegarde */
 (() => {
 const $ = s => document.querySelector(s);
 const app = $("#app");
@@ -57,21 +57,22 @@ function loginView() {
 }
 
 /* ---------- mise en page ---------- */
-const NAV = [["", "Tableau de bord", "▦"], ["commandes", "Commandes", "🧾"], ["clients", "Clients", "👥"], ["produits", "Produits", "🛏"], ["journal", "Journal", "🕘"], ["parametres", "Paramètres", "⚙"]];
+const NAV = [["", "Tableau de bord", "▦"], ["commandes", "Commandes", "🧾"], ["clients", "Clients", "👥"], ["produits", "Produits", "🛏"], ["photos", "Photos", "🖼"], ["journal", "Journal", "🕘"], ["parametres", "Paramètres", "⚙"]];
 function shell(active, inner) {
   return `<div class="layout"><aside class="side"><div class="brand">DAR LIN MAISON<small>Administration</small></div>
     ${NAV.map(([h, l, i]) => `<a href="#/${h}" class="${active === h ? "on" : ""}"><span>${i}</span>${l}</a>`).join("")}
     <div class="grow"></div><a href="/" target="_blank" rel="noopener">↗ Voir la boutique</a><a href="#" id="logout">⏻ Déconnexion</a></aside>
     <main class="main">${inner}</main></div>
-    <nav class="mnav">${NAV.filter(n => n[0] !== "journal").map(([h, l, i]) => `<a href="#/${h}" class="${active === h ? "on" : ""}">${i}<br>${l}</a>`).join("")}</nav>`;
+    <nav class="mnav">${NAV.filter(n => !["journal", "photos"].includes(n[0])).map(([h, l, i]) => `<a href="#/${h}" class="${active === h ? "on" : ""}">${i}<br>${l}</a>`).join("")}</nav>`;
 }
 function bindShell() { const l = $("#logout"); if (l) l.onclick = async e => { e.preventDefault(); await api("logout", { method: "POST" }).catch(() => {}); ME = null; render(); }; }
 async function render() {
   if (!ME) { try { const s = await api("state"); ME = s.admin; if (!ME) return s.needsSetup ? setupView(s) : loginView(); } catch (e) { return loginView(); } }
   const h = location.hash.replace(/^#\/?/, ""), [page, id] = h.split("/");
-  const views = { "": dashboard, commandes: orders, commande: order, clients: customers, client: customer, produits: products, journal: journal, parametres: settings };
+  const views = { "": dashboard, commandes: orders, commande: order, clients: customers, client: customer, produits: products, produit: product, versions: versions, photos: medias, journal: journal, parametres: settings };
+  const ACTIVE = { commande: "commandes", client: "clients", produit: "produits", versions: "produits" };
   const fn = views[page] || dashboard;
-  app.innerHTML = shell(page in views ? (page === "commande" ? "commandes" : page === "client" ? "clients" : page) : "", `<p class="muted">Chargement…</p>`); bindShell();
+  app.innerHTML = shell(page in views ? (ACTIVE[page] || page) : "", `<p class="muted">Chargement…</p>`); bindShell();
   try { await fn(id ? decodeURIComponent(id) : ""); } catch (e) { if (e.message !== "auth") $(".main").innerHTML = `<p class="err">${errMsg(e)}</p>`; }
 }
 const setMain = html => { $(".main").innerHTML = html; };
@@ -134,7 +135,7 @@ function customerMessage(o) {
 async function order(id) {
   const r = await api("orders/" + encodeURIComponent(id));
   const o = r.order; STATUSES = r.statuses;
-  const EV = { created: "Commande créée", paid: "Paiement confirmé par SumUp", status: "Statut modifié", tracking: "N° de suivi", note: "Note interne modifiée", message: "Message envoyé au client", test: "Marquée test" };
+  const EV = { created: "Commande créée", paid: "Paiement confirmé par SumUp", stock_out: "Sortie du stock", stock_back: "Remise en stock", status: "Statut modifié", tracking: "N° de suivi", note: "Note interne modifiée", message: "Message envoyé au client", test: "Marquée test" };
   setMain(`<div class="row noprint"><a href="#/commandes" class="small">← Commandes</a></div>
     <div class="row"><h1 style="margin:8px 0">${esc(o.id)}</h1>${pill(o.status, o.status_label)}<span class="pill">${esc(PAYST[o.pay_status] || o.pay_status)}</span></div>
     <p class="muted small">${dt(o.created_at)} · ${esc(PAY[o.pay_method] || o.pay_method)} · ${esc(MODES[o.mode] || o.mode)}${o.promo_code ? " · code " + esc(o.promo_code) : ""}</p>
@@ -210,16 +211,188 @@ async function customer(id) {
   $("#forget").onclick = async () => { if (!confirm("Effacer définitivement les données personnelles de ce client ?")) return; await api("customers/" + c.id + "/forget", { method: "POST" }); toast("Données effacées"); render(); };
 }
 
-/* ---------- produits (phase 3) ---------- */
+/* ---------- produits, stock, photos (phase 3) ---------- */
+const src = p => !p ? "" : (p.startsWith("/") ? p : "/" + p);
+const slug = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+const PERR = { price: "Le prix doit être supérieur à 0.", stock: "Le stock doit être un nombre entier (ou vide = illimité).", cat: "Choisissez une catégorie.", name: "Le nom en français est obligatoire.",
+  variants: "Ajoutez au moins une couleur avec sa photo.", variant_img: "Chaque couleur doit avoir un nom (FR) et une photo.", group: "Le groupe de tailles ne doit contenir que des lettres minuscules, chiffres et tirets.",
+  exists: "Un produit avec cet identifiant existe déjà.", product: "Produit introuvable.", type: "Format d'image non accepté.", size: "Image trop lourde (5 Mo maximum)." };
+const pErr = e => PERR[e.code] || errMsg(e);
+let CAT = null;
+async function loadCatalog(force) { if (!CAT || force) CAT = await api("products"); return CAT; }
+const stockTxt = s => s == null ? `<span class="muted">Illimité</span>` : s === 0 ? `<span class="pill annulee">Épuisé</span>` : s <= 3 ? `<span class="pill nouvelle">${s}</span>` : String(s);
+
 async function products() {
-  setMain(`<h1>Produits</h1><div class="card"><p>La gestion des produits, des stocks et des photos arrive dans cet espace à la prochaine étape.</p>
-    <p>En attendant, vous pouvez toujours modifier les produits, prix et promotions dans l'ancien éditeur :</p><p><a class="btn" href="/admin-cms/" target="_blank" rel="noopener">Ouvrir l'éditeur de contenu</a></p></div>`);
+  const c = await loadCatalog(true);
+  const q = (sessionStorage.getItem("dl_pq") || "").toLowerCase(), fc = sessionStorage.getItem("dl_pc") || "";
+  const list = c.products.filter(p => (!fc || p.cat === fc) && (!q || (p.fr.name + " " + p.id + " " + (p.brand || "")).toLowerCase().includes(q)));
+  const catName = id => (c.categories.find(x => x.id === id) || {}).fr || id;
+  setMain(`<div class="row"><h1>Produits</h1><span class="right row"><a class="btn ghost" href="#/versions">Historique</a><a class="btn" href="#/produit/nouveau">+ Nouveau produit</a></span></div>
+    ${c.source === "static" ? `<p class="small muted">Le catalogue vient encore du fichier du site. Dès votre première modification ici, il sera géré depuis cette page (une copie de chaque version est gardée 90 jours).</p>` : `<p class="small muted">Dernière modification : ${dt(c.updated)}. Les changements sont visibles sur la boutique en moins d'une minute.</p>`}
+    <div class="filters"><input id="q" placeholder="Rechercher un produit" value="${esc(q)}">
+      <select id="fc"><option value="">Toutes les catégories</option>${c.categories.map(x => `<option value="${esc(x.id)}" ${x.id === fc ? "selected" : ""}>${esc(x.fr)}</option>`).join("")}</select></div>
+    <div class="card">${list.length ? `<table class="ptable"><thead><tr><th></th><th>Produit</th><th class="num">Prix</th><th class="num">Stock</th><th>En ligne</th></tr></thead><tbody>
+    ${list.map(p => `<tr data-id="${esc(p.id)}"><td class="thumbc"><img class="thumb" src="${esc(src((p.variants[0] || {}).img))}" alt="" loading="lazy"></td>
+      <td><a href="#/produit/${esc(p.id)}"><b>${esc(p.fr.name)}</b></a>${p.star ? ` <span title="Coup de cœur">♥</span>` : ""}<div class="small muted">${esc(catName(p.cat))}${p.variants.length > 1 ? " · " + p.variants.length + " couleurs" : ""}</div></td>
+      <td class="num">${eur(Math.round(p.price * 100))}</td>
+      <td class="num"><button class="linkbtn qs" title="Modifier le stock">${stockTxt(p.stock)}</button></td>
+      <td><label class="switch"><input type="checkbox" class="qa" ${p.active !== false ? "checked" : ""}><span></span></label></td></tr>`).join("")}</tbody></table>` : `<p class="empty">Aucun produit trouvé.</p>`}</div>`);
+  let tm; $("#q").oninput = e => { clearTimeout(tm); tm = setTimeout(() => { sessionStorage.setItem("dl_pq", e.target.value.trim()); render(); }, 400); };
+  $("#fc").onchange = e => { sessionStorage.setItem("dl_pc", e.target.value); render(); };
+  document.querySelectorAll("tr[data-id]").forEach(tr => {
+    const id = tr.dataset.id, p = c.products.find(x => x.id === id);
+    tr.querySelector(".qa").onchange = async e => { try { await api("products/" + id + "/quick", { method: "POST", body: { active: e.target.checked } }); toast(e.target.checked ? "Produit en ligne" : "Produit masqué de la boutique"); } catch (er) { toast(pErr(er)); e.target.checked = !e.target.checked; } };
+    tr.querySelector(".qs").onclick = async () => {
+      const v = prompt(`Stock de « ${p.fr.name} »\nLaissez vide pour « illimité » (pas de suivi).`, p.stock == null ? "" : p.stock);
+      if (v === null) return;
+      try { await api("products/" + id + "/quick", { method: "POST", body: { stock: v.trim() === "" ? null : Number(v) } }); toast("Stock enregistré"); render(); } catch (er) { toast(pErr(er)); } };
+  });
+}
+
+function blankProduct(c) {
+  return { id: "", cat: (c.categories[0] || {}).id || "chambre", price: "", stock: null, active: false, star: false, brand: "", group: "", size: "",
+    fr: { name: "", short: "", desc: "" }, en: { name: "", short: "", desc: "" }, ar: { name: "", short: "", desc: "" }, specs: [], variants: [{ fr: "", en: "", ar: "", hex: "#cccccc", img: "" }], extraImgs: [] };
+}
+async function product(id) {
+  const c = await loadCatalog(true);
+  const isNew = id === "nouveau";
+  const dup = isNew && sessionStorage.getItem("dl_dup");
+  let P = isNew ? (dup ? JSON.parse(dup) : blankProduct(c)) : JSON.parse(JSON.stringify(c.products.find(x => x.id === id) || null));
+  sessionStorage.removeItem("dl_dup");
+  if (!P) return setMain(`<a href="#/produits" class="small">← Produits</a><p class="err">Produit introuvable.</p>`);
+  P.variants = P.variants || []; P.extraImgs = P.extraImgs || []; P.specs = P.specs || []; ["fr", "en", "ar"].forEach(l => P[l] = P[l] || { name: "", short: "", desc: "" });
+  const stock0 = P.stock;
+  const groups = [...new Set(c.products.map(x => x.group).filter(Boolean))];
+  const L3 = [["fr", "Français"], ["en", "English"], ["ar", "العربية"]];
+  const field = (l, k, label, area) => area ? `<label>${label}</label><textarea data-l="${l}" data-k="${k}" rows="5" ${l === "ar" ? 'dir="rtl"' : ""}>${esc(P[l][k])}</textarea>` : `<label>${label}</label><input data-l="${l}" data-k="${k}" value="${esc(P[l][k])}" ${l === "ar" ? 'dir="rtl"' : ""}>`;
+  const draw = () => {
+    setMain(`<a href="#/produits" class="small">← Produits</a>
+    <div class="row"><h1 style="margin:8px 0">${isNew ? "Nouveau produit" : esc(P.fr.name)}</h1>${!isNew ? `<span class="right row"><a class="btn ghost" href="/#p-${esc(P.id)}" target="_blank" rel="noopener">Voir sur la boutique ↗</a><button class="btn ghost" id="dup">Dupliquer</button></span>` : ""}</div>
+    <div class="grid two">
+      <div class="card"><h2>Fiche</h2>
+        ${field("fr", "name", "Nom du produit")}${field("fr", "short", "Phrase courte (sous le nom)")}${field("fr", "desc", "Description", true)}
+        ${isNew ? `<label>Identifiant (adresse de la page)</label><input id="pid" value="${esc(P.id)}" placeholder="rempli automatiquement"><p class="small muted">darlinmaison.fr/#p-<span id="pidv">${esc(P.id)}</span> — ne pourra plus être changé.</p>` : ""}
+      </div>
+      <div class="card"><h2>Prix, stock, publication</h2>
+        <div class="grid g2"><div><label>Prix (€)</label><input id="price" type="number" step="0.01" min="0" value="${esc(P.price)}"></div>
+        <div><label>Stock (vide = illimité)</label><input id="stock" type="number" step="1" min="0" value="${P.stock == null ? "" : esc(P.stock)}"></div></div>
+        <label>Catégorie</label><select id="cat">${c.categories.map(x => `<option value="${esc(x.id)}" ${x.id === P.cat ? "selected" : ""}>${esc(x.fr)}</option>`).join("")}</select>
+        <label>Marque (facultatif)</label><input id="brand" value="${esc(P.brand || "")}">
+        <label class="chk"><input type="checkbox" id="active" ${P.active !== false ? "checked" : ""}> En ligne sur la boutique</label>
+        <label class="chk"><input type="checkbox" id="star" ${P.star ? "checked" : ""}> Coup de cœur (mis en avant sur l'accueil)</label>
+        <h2 style="margin-top:18px">Tailles</h2><p class="small muted">Pour proposer plusieurs tailles, créez un produit par taille et donnez-leur le même groupe.</p>
+        <div class="grid g2"><div><label>Groupe</label><input id="group" list="groups" value="${esc(P.group || "")}" placeholder="ex. drap-housse"><datalist id="groups">${groups.map(g => `<option value="${esc(g)}">`).join("")}</datalist></div>
+        <div><label>Nom de la taille</label><input id="size" value="${esc(P.size || "")}" placeholder="ex. 140×190"></div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="row"><h2>Couleurs et photos</h2><button class="btn ghost right" id="addv">+ Couleur</button></div>
+      <p class="small muted">Chaque couleur a sa photo : quand le client choisit la couleur, la photo change.</p>
+      <div class="vlist">${P.variants.map((v, i) => `<div class="vrow" data-i="${i}">
+        <button class="pick" data-pick="v${i}" title="Choisir la photo">${v.img ? `<img src="${esc(src(v.img))}" alt="">` : "+ Photo"}</button>
+        <div class="vf"><div class="grid g3"><input data-v="fr" value="${esc(v.fr)}" placeholder="Couleur (FR)"><input data-v="en" value="${esc(v.en)}" placeholder="Colour (EN)"><input data-v="ar" dir="rtl" value="${esc(v.ar)}" placeholder="اللون"></div>
+        <div class="row small"><input type="color" data-v="hex" value="${esc(v.hex || "#cccccc")}" style="width:46px;padding:2px;height:32px"> pastille de couleur
+          <span class="right row">${i > 0 ? `<button class="linkbtn" data-up="${i}">↑ Monter</button>` : ""}${P.variants.length > 1 ? `<button class="linkbtn warn" data-rm="${i}">Retirer</button>` : ""}</span></div></div></div>`).join("")}</div>
+      <h2 style="margin-top:18px">Photos supplémentaires</h2>
+      <div class="xlist">${P.extraImgs.map((x, i) => `<div class="xi"><img src="${esc(src(x))}" alt=""><button class="linkbtn warn" data-rx="${i}">Retirer</button></div>`).join("")}<button class="pick" data-pick="x">+ Photo</button></div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="row"><h2>Caractéristiques</h2><button class="btn ghost right" id="adds">+ Ligne</button></div>
+      ${P.specs.map((s, i) => `<div class="grid g2s srow" data-i="${i}"><input data-s="label" value="${esc(s.label)}" placeholder="ex. Dimensions"><input data-s="value" value="${esc(s.value)}" placeholder="ex. 140×190 cm"><button class="linkbtn warn" data-rs="${i}">×</button></div>`).join("") || `<p class="small muted">Aucune.</p>`}
+    </div>
+    <details class="card" style="margin-top:14px"><summary><b>Traductions anglais et arabe</b> <span class="small muted">(facultatif, sinon le texte français est utilisé)</span></summary>
+      <div class="grid two">${L3.slice(1).map(([l, n]) => `<div><h2 style="margin-top:12px">${n}</h2>${field(l, "name", "Nom")}${field(l, "short", "Phrase courte")}${field(l, "desc", "Description", true)}</div>`).join("")}</div></details>
+    <div class="savebar"><span id="perr" class="err"></span><button class="btn" id="save">${isNew ? "Créer le produit" : "Enregistrer"}</button></div>`);
+    bind();
+  };
+  const collect = () => {
+    document.querySelectorAll("[data-l]").forEach(el => { P[el.dataset.l][el.dataset.k] = el.value; });
+    document.querySelectorAll(".vrow").forEach(r => { const v = P.variants[+r.dataset.i]; r.querySelectorAll("[data-v]").forEach(el => v[el.dataset.v] = el.value.trim()); });
+    document.querySelectorAll(".srow").forEach(r => { const s = P.specs[+r.dataset.i]; r.querySelectorAll("[data-s]").forEach(el => s[el.dataset.s] = el.value.trim()); });
+    const g = s => $(s) ? $(s).value.trim() : "";
+    P.price = g("#price"); P.stock = g("#stock") === "" ? null : Number(g("#stock")); P.cat = g("#cat"); P.brand = g("#brand");
+    P.group = slug(g("#group")); P.size = g("#size"); P.active = $("#active").checked; P.star = $("#star").checked;
+    if (isNew) P.id = slug(g("#pid") || P.fr.name);
+  };
+  const redraw = () => { collect(); draw(); };
+  function bind() {
+    if (isNew) { const sync = () => { if (!$("#pid").dataset.touched) $("#pid").value = slug(document.querySelector('[data-l="fr"][data-k="name"]').value); $("#pidv").textContent = slug($("#pid").value); };
+      document.querySelector('[data-l="fr"][data-k="name"]').addEventListener("input", sync); $("#pid").oninput = () => { $("#pid").dataset.touched = 1; sync(); }; }
+    $("#addv").onclick = () => { collect(); P.variants.push({ fr: "", en: "", ar: "", hex: "#cccccc", img: "" }); draw(); };
+    $("#adds").onclick = () => { collect(); P.specs.push({ label: "", value: "" }); draw(); };
+    document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { collect(); P.variants.splice(+b.dataset.rm, 1); draw(); });
+    document.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { collect(); const i = +b.dataset.up; [P.variants[i - 1], P.variants[i]] = [P.variants[i], P.variants[i - 1]]; draw(); });
+    document.querySelectorAll("[data-rs]").forEach(b => b.onclick = () => { collect(); P.specs.splice(+b.dataset.rs, 1); draw(); });
+    document.querySelectorAll("[data-rx]").forEach(b => b.onclick = () => { collect(); P.extraImgs.splice(+b.dataset.rx, 1); draw(); });
+    document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { collect(); const t = b.dataset.pick;
+      mediaPicker(c, path => { if (t === "x") P.extraImgs.push(path); else P.variants[+t.slice(1)].img = path; draw(); }); });
+    if ($("#dup")) $("#dup").onclick = () => { collect(); const d = JSON.parse(JSON.stringify(P)); d.id = ""; d.fr.name += " (copie)"; d.active = false; sessionStorage.setItem("dl_dup", JSON.stringify(d)); location.hash = "#/produit/nouveau"; };
+    $("#save").onclick = async () => {
+      collect(); $("#perr").textContent = "";
+      if (isNew && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(P.id)) { $("#perr").textContent = "Donnez un nom au produit."; return; }
+      $("#save").disabled = true;
+      try {
+        const r = await api("products/" + P.id, { method: "POST", body: { product: P, create: isNew, stockTouched: isNew || P.stock !== stock0 } });
+        CAT = null; toast(isNew ? "Produit créé" + (r.product.active ? "" : " (pas encore en ligne)") : "Produit enregistré");
+        if (isNew) location.hash = "#/produit/" + r.product.id; else render();
+      } catch (e) { $("#perr").textContent = pErr(e); $("#save").disabled = false; }
+    };
+  }
+  draw();
+}
+
+/* Bibliothèque de photos : photos envoyées depuis l'admin + photos déjà sur le site. Envoi converti en WebP (1600 px max). */
+async function toWeb(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * sc), h = Math.round(bmp.height * sc);
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(bmp, 0, 0, w, h);
+  let type = "image/webp", blob = await new Promise(r => cv.toBlob(r, type, 0.85));
+  if (!blob || blob.type !== type) { type = "image/jpeg"; blob = await new Promise(r => cv.toBlob(r, type, 0.85)); }
+  const buf = new Uint8Array(await blob.arrayBuffer()); let s = "";
+  for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  return { name: file.name, type, w, h, data: btoa(s) };
+}
+async function uploadFiles(files, onEach) {
+  const out = [];
+  for (const f of files) { try { const r = await api("media", { method: "POST", body: await toWeb(f) }); out.push(r); onEach && onEach(r); } catch (e) { toast(f.name + " : " + pErr(e)); } }
+  return out;
+}
+function siteImages(c) { return [...new Set(c.products.flatMap(p => [...(p.variants || []).map(v => v.img), ...(p.extraImgs || [])]).filter(Boolean))]; }
+async function mediaPicker(c, done) {
+  const m = await api("media");
+  const box = document.createElement("div"); box.className = "modal";
+  const draw = (media) => { box.innerHTML = `<div class="modal-in card"><div class="row"><h2>Choisir une photo</h2><button class="linkbtn right" id="mx">Fermer ✕</button></div>
+    <label class="btn ghost" style="display:inline-flex;margin:4px 0 12px">📷 Ajouter des photos<input type="file" id="mup" accept="image/*" multiple hidden></label> <span id="mst" class="small muted"></span>
+    ${media.length ? `<h2 class="small muted">Photos ajoutées</h2><div class="mgrid">${media.map(x => `<button data-p="${esc(x.url)}"><img src="${esc(x.url)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+    <h2 class="small muted" style="margin-top:12px">Photos du site</h2><div class="mgrid">${siteImages(c).map(x => `<button data-p="${esc(x)}"><img src="${esc(src(x))}" alt="" loading="lazy"></button>`).join("")}</div></div>`;
+    box.querySelector("#mx").onclick = () => box.remove();
+    box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { box.remove(); done(b.dataset.p); });
+    box.querySelector("#mup").onchange = async e => { const files = [...e.target.files]; box.querySelector("#mst").textContent = "Envoi en cours…";
+      const up = await uploadFiles(files); if (up.length === 1) { box.remove(); done(up[0].url); return; } draw([...up.map(x => ({ url: x.url })), ...media]); };
+  };
+  box.onclick = e => { if (e.target === box) box.remove(); };
+  draw(m.media); document.body.appendChild(box);
+}
+async function medias() {
+  const [m, c] = await Promise.all([api("media"), loadCatalog()]);
+  setMain(`<div class="row"><h1>Photos</h1><label class="btn right">📷 Ajouter des photos<input type="file" id="mup" accept="image/*" multiple hidden></label></div>
+    <p class="small muted">Les photos sont réduites (1600 px) et converties en WebP pour charger vite. Ensuite, choisissez-les dans la fiche d'un produit.</p><p id="mst" class="small"></p>
+    <div class="card"><h2>Photos ajoutées (${m.media.length})</h2>${m.media.length ? `<div class="mgrid">${m.media.map(x => `<figure><img src="${esc(x.url)}" alt="" loading="lazy"><figcaption class="small muted">${esc(x.name || "")}<br>${x.w || "?"}×${x.h || "?"} · ${Math.round((x.size || 0) / 1024)} Ko</figcaption></figure>`).join("")}</div>` : `<p class="empty">Aucune pour le moment.</p>`}</div>
+    <div class="card" style="margin-top:14px"><h2>Photos déjà sur le site (${siteImages(c).length})</h2><div class="mgrid">${siteImages(c).map(x => `<figure><img src="${esc(src(x))}" alt="" loading="lazy"></figure>`).join("")}</div></div>`);
+  $("#mup").onchange = async e => { $("#mst").textContent = "Envoi en cours…"; const up = await uploadFiles([...e.target.files]); toast(up.length + " photo(s) ajoutée(s)"); render(); };
+}
+async function versions() {
+  const r = await api("products/history");
+  setMain(`<a href="#/produits" class="small">← Produits</a><h1 style="margin-top:8px">Historique du catalogue</h1>
+    <p class="small muted">Avant chaque modification, la version précédente est gardée 90 jours. « Revenir » remet le catalogue tel qu'il était avant cette modification (la version actuelle est elle aussi gardée).</p>
+    <div class="card">${r.versions.length ? `<table><thead><tr><th>Date</th><th>Modification faite ensuite</th><th class="hide-m">Par</th><th></th></tr></thead><tbody>${r.versions.map(v => `<tr><td class="small">${dt(v.at)}</td><td>${esc(v.note)}</td><td class="small muted hide-m">${esc(v.by)}</td><td><button class="btn ghost" data-k="${esc(v.key)}">Revenir</button></td></tr>`).join("")}</tbody></table>` : `<p class="empty">Pas encore d'historique.</p>`}</div>`);
+  document.querySelectorAll("[data-k]").forEach(b => b.onclick = async () => { if (!confirm("Remettre le catalogue comme avant cette modification ?")) return;
+    try { await api("products/restore", { method: "POST", body: { key: b.dataset.k } }); CAT = null; toast("Catalogue restauré"); location.hash = "#/produits"; } catch (e) { toast(pErr(e)); } });
 }
 
 /* ---------- journal & paramètres ---------- */
 async function journal() {
   const r = await api("activity");
-  const A = { login: "Connexion", setup: "Installation", password: "Mot de passe modifié", order_update: "Commande modifiée", customer_forget: "Client effacé (RGPD)", customers_export: "Export clients", backup: "Sauvegarde téléchargée" };
+  const A = { login: "Connexion", setup: "Installation", password: "Mot de passe modifié", order_update: "Commande modifiée", customer_forget: "Client effacé (RGPD)", customers_export: "Export clients", backup: "Sauvegarde téléchargée",
+    product_save: "Produit modifié", product_create: "Produit créé", product_quick: "Produit (stock / en ligne)", catalog_restore: "Catalogue restauré", media_upload: "Photo ajoutée" };
   setMain(`<h1>Journal d'activité</h1><div class="card">${r.activity.length ? `<table><tbody>${r.activity.map(a => `<tr><td class="small">${dt(a.at)}</td><td>${esc(A[a.action] || a.action)}</td><td class="small muted">${esc(a.admin)}</td><td class="small muted hide-m">${esc((a.details || "").slice(0, 80))}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">Rien pour le moment.</p>`}</div>`);
 }
 async function settings() {
