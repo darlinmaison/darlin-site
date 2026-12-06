@@ -61,7 +61,7 @@ const T = {
     low:"Plus que {n} en stock", co_pickup:"Retrait au marché", soldout:"Épuisé", stock_err:"Un article de votre panier n'est plus disponible en quantité suffisante. Réduisez la quantité puis réessayez.", code:"Code promo", apply:"Appliquer", code_ok:"Code appliqué ✓", code_bad:"Ce code n'existe pas ou n'est plus valable.", code_min:"Ce code est valable dès {m} d'achat.",
     pay_card:"Payer maintenant par carte", pay_card_s:"Carte bancaire, Apple Pay ou Google Pay · paiement sécurisé SumUp", pay_cash:"Payer à la remise", pay_now:"Payer par carte",
     pay_after:"Paiement sécurisé par SumUp : Dar Lin Maison ne voit jamais vos données bancaires.", pay_loading:"Préparation du paiement…", pay_error:"Le paiement n'a pas pu démarrer. Réessayez ou commandez sur WhatsApp.",
-    thanks_h:"Merci pour votre commande !", thanks_p:"Votre paiement est bien reçu (réf. {ref}). Envoyez-nous la commande sur WhatsApp pour convenir du retrait ou de la livraison.", thanks_wa:"Envoyer ma commande sur WhatsApp",
+    buy_now:"Acheter maintenant", ask_q:"Une question sur ce produit ? Écrivez-nous", trust:"Livraison offerte · Retour sous 14 jours · Paiement sécurisé", together:"Souvent acheté ensemble", add_p:"Ajouter · {p}", acc_ship:"Livraison et retours", acc_ship_t:"Livraison offerte partout en France en point relais Mondial Relay (3 à 5 jours ouvrés), ou à domicile sur Amiens sous 48 h. Retrait gratuit le dimanche au marché d'Amiens Nord. Vous avez 14 jours après réception pour retourner un article neuf, non lavé, dans son emballage.", acc_pay:"Paiement sécurisé", order_ok_h:"Commande bien reçue !", order_ok_p:"Votre commande n° {ref} est enregistrée. Nous vous contactons rapidement pour confirmer le retrait ou la livraison.", paid_ok_p:"Paiement reçu, commande n° {ref}. Nous préparons votre colis et vous tenons informé(e).", co_confirm:"Valider ma commande", co_after2:"Vous payez au retrait ou à la livraison. Nous confirmons votre commande rapidement.", order_err:"La commande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.", thanks_h:"Merci pour votre commande !", thanks_p:"Votre paiement est bien reçu (réf. {ref}). Envoyez-nous la commande sur WhatsApp pour convenir du retrait ou de la livraison.", thanks_wa:"Envoyer ma commande sur WhatsApp",
     legal_ar:""
   },
   en: {
@@ -111,7 +111,7 @@ const T = {
     low:"Only {n} left", co_pickup:"Market pickup", soldout:"Sold out", stock_err:"An item in your basket is no longer available in that quantity. Please reduce the quantity and try again.", code:"Promo code", apply:"Apply", code_ok:"Code applied ✓", code_bad:"This code doesn't exist or has expired.", code_min:"This code is valid from {m}.",
     pay_card:"Pay now by card", pay_card_s:"Bank card, Apple Pay or Google Pay · secure payment by SumUp", pay_cash:"Pay on delivery", pay_now:"Pay by card",
     pay_after:"Secure payment by SumUp: Dar Lin Maison never sees your card details.", pay_loading:"Preparing payment…", pay_error:"Payment could not start. Try again or order on WhatsApp.",
-    thanks_h:"Thank you for your order!", thanks_p:"We've received your payment (ref. {ref}). Send us the order on WhatsApp to arrange pickup or delivery.", thanks_wa:"Send my order on WhatsApp",
+    buy_now:"Buy now", ask_q:"A question about this product? Message us", trust:"Free delivery · 14-day returns · Secure payment", together:"Frequently bought together", add_p:"Add · {p}", acc_ship:"Delivery and returns", acc_ship_t:"Free delivery all over France to a Mondial Relay pickup point (3 to 5 working days), or to your door in Amiens within 48 h. Free pickup on Sundays at the Amiens Nord market. You have 14 days after delivery to return an unused, unwashed item in its packaging.", acc_pay:"Secure payment", order_ok_h:"Order received!", order_ok_p:"Your order no. {ref} is saved. We will contact you shortly to confirm pickup or delivery.", paid_ok_p:"Payment received, order no. {ref}. We are preparing your parcel and will keep you posted.", co_confirm:"Place my order", co_after2:"You pay on pickup or delivery. We confirm your order quickly.", order_err:"The order could not be sent. Check your connection and try again.", thanks_h:"Thank you for your order!", thanks_p:"We've received your payment (ref. {ref}). Send us the order on WhatsApp to arrange pickup or delivery.", thanks_wa:"Send my order on WhatsApp",
     legal_ar:"These legal texts are in French, the official language of contracts in France."
   },
   ar: {
@@ -161,7 +161,7 @@ const T = {
     low:"باقي {n} بس", co_pickup:"استلام من السوق", soldout:"خلصت", stock_err:"في قطعة بالسلة ما بقى منها هالكمية. نقّص الكمية وجرّب مرة تانية.", code:"كود الخصم", apply:"طبّق", code_ok:"انطبق الكود ✓", code_bad:"هالكود مش موجود أو انتهى.", code_min:"هالكود بيمشي من {m} وطالع.",
     pay_card:"ادفع هلق بالبطاقة", pay_card_s:"بطاقة بنكية، Apple Pay أو Google Pay · دفع آمن عبر SumUp", pay_cash:"ادفع وقت الاستلام", pay_now:"ادفع بالبطاقة",
     pay_after:"الدفع آمن عبر SumUp: دار لين ميزون ما بتشوف معلومات بطاقتك أبداً.", pay_loading:"عم نجهّز الدفع…", pay_error:"ما زبط الدفع. جرّب مرة تانية أو اطلب على واتساب.",
-    thanks_h:"شكراً على طلبك!", thanks_p:"وصلنا الدفع (رقم {ref}). ابعتلنا الطلب على واتساب لنتفق على الاستلام أو التوصيل.", thanks_wa:"ابعت طلبي على واتساب",
+    buy_now:"اشتري هلق", ask_q:"عندك سؤال عن هالمنتج؟ راسلنا", trust:"توصيل مجاني · إرجاع خلال ١٤ يوم · دفع آمن", together:"بينشروا مع بعض", add_p:"زيد · {p}", acc_ship:"التوصيل والإرجاع", acc_ship_t:"التوصيل مجاني لكل فرنسا لنقطة استلام Mondial Relay (٣ لـ ٥ أيام عمل)، أو للبيت بأميان خلال ٤٨ ساعة. واستلام مجاني يوم الأحد من سوق أميان الشمالي. عندك ١٤ يوم بعد الاستلام لترجّع القطعة جديدة وما انغسلت وبكيسها.", acc_pay:"دفع آمن", order_ok_h:"وصلنا طلبك!", order_ok_p:"طلبك رقم {ref} انسجّل. منتواصل معك قريباً لنأكد الاستلام أو التوصيل.", paid_ok_p:"وصلنا الدفع، طلب رقم {ref}. عم نجهّز طردك ومنخبّرك.", co_confirm:"أكّد طلبي", co_after2:"بتدفع وقت الاستلام أو التوصيل. منأكد طلبك بسرعة.", order_err:"ما قدرنا نبعت الطلب. تأكد من الإنترنت وجرّب مرة تانية.", thanks_h:"شكراً على طلبك!", thanks_p:"وصلنا الدفع (رقم {ref}). ابعتلنا الطلب على واتساب لنتفق على الاستلام أو التوصيل.", thanks_wa:"ابعت طلبي على واتساب",
     legal_ar:"النص القانوني مكتوب بالفرنسية لأنه هي اللغة الرسمية للعقد بفرنسا."
   }
 };
@@ -435,6 +435,7 @@ const faqList = () => FAQ[lang].map(([q,a]) => [q, (FREE_SHIP ? a.replace(/Frais
 
 /* ---------- icônes ---------- */
 const I = {
+  q:`<svg viewBox="0 0 24 24" class="qi" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1" fill="currentColor"/></svg>`,
   bag:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
   menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
@@ -455,7 +456,7 @@ const LOGO = '<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M8 126 V52 
 let cart = store.get("dl_cart", []);
 const byId = id => P.find(p => p.id === id);
 function saveCart(){ store.set("dl_cart", cart); renderBadge(); }
-function addToCart(id, vi, q){
+function addToCart(id, vi, q, silent){
   const p = byId(id);
   if(p && p.stock!=null){
     const inCart = cart.filter(l => l.id===id).reduce((a,l)=>a+l.q,0);
@@ -464,7 +465,7 @@ function addToCart(id, vi, q){
   }
   const ex = cart.find(l => l.id===id && l.v===vi);
   if(ex) ex.q += q; else cart.push({id, v:vi, q});
-  saveCart(); toast(t("added")); openDrawer();
+  saveCart(); if(silent) return true; toast(t("added")); openDrawer(); return true;
 }
 function cartCount(){ return cart.reduce((a,l)=>a+l.q,0); }
 function lineTotal(l){ const p = byId(l.id); return p ? pc(p)*l.q : 0; }
@@ -814,27 +815,24 @@ function product(id){
         <div class="opt-label">${t("qty")}</div>
         <div class="qty"><button type="button" id="qm" aria-label="-">−</button><output id="qv">1</output><button type="button" id="qp" aria-label="+">+</button></div>
         <div class="buy">
-          <button class="btn block" type="button" id="addBtn">${I.bag.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} ${t("add")}</button>
-          <a class="btn wa block" id="waBtn" target="_blank" rel="noopener" href="#">${I.wa} ${t("wa_order")}</a>
+          <button class="btn block buy-now" type="button" id="buyNow">${t("buy_now")}</button>
+          <button class="btn ghost block" type="button" id="addBtn">${I.bag.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} ${t("add")}</button>
         </div>
-        <div class="shipinfo"><p>${I.truck}<span>${t("ship_relay",{fee:eur(C.relayFee), free:eur(C.relayFreeFrom), a:esc(addDays(3)), b:esc(addDays(5))})}</span></p>
-          <p>${I.pin}<span>${t("ship_home",{fee:eur(C.deliveryFee), free:eur(C.freeDeliveryFrom), d:esc(etaDate())})}</span></p>
-          ${GIFT_FROM?`<p>🎁<span>${giftPerk()}</span></p>`:""}</div>
-        <ul class="perks">
-          <li>${I.pin}<span>${t("perk1")}</span></li>
-          <li>${I.truck}<span>${t("perk2",{fee:eur(C.deliveryFee), free:eur(C.freeDeliveryFrom)})}</span></li>
-          <li>${I.back}<span>${t("perk3")}</span></li>
-          <li>${I.check}<span>${t("perk4")}</span></li>
-        </ul>
+        <p class="trustline">${t("trust")}</p>
+        <div class="drawer-pay trustpay">${PAYICONS}</div>
+        ${(() => { const tg = together(p); return tg ? `<div class="together"><div class="together-h">${t("together")}</div><div class="together-row"><a href="#p-${tg.id}"><img src="${img(v0img(tg))}" alt="" loading="lazy"></a><a class="together-n" href="#p-${tg.id}">${esc(L(tg).name)}</a><button type="button" class="btn small" id="tgAdd" data-id="${tg.id}">${t("add_p",{p:eur(pc(tg))})}</button></div></div>` : ""; })()}
+        ${GIFT_FROM?`<p class="giftline">🎁 ${giftPerk()}</p>`:""}
         <table class="specs"><caption class="sr">${t("details")}</caption><tbody>
           ${p.brand?`<tr><th scope="row">${t("brand")}</th><td>${esc(p.brand)}</td></tr>`:""}
           ${(p.specs||[]).map(x=>`<tr><th scope="row">${esc(specLabel(x.label))}</th><td dir="ltr">${esc(x.value)}</td></tr>`).join("")}
         </tbody></table>
         <div class="acc">
-          <details><summary>${t("care_h")}</summary><ul>${(CARE[lang][p.cat]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
-          ${p.cat==="chambre"?`<details><summary>${t("size_h")}</summary><table class="specs">${SIZES[lang]}</table></details>`:""}
-          <details><summary>${t("pay_h")}</summary><p>${t("pay_list")}</p><p class="note">${t("pay_after")}</p></details>
+          <details open><summary>${I.q}${t("acc_ship")}</summary><p>${t("acc_ship_t")}</p></details>
+          <details><summary>${I.q}${t("care_h")}</summary><ul>${(CARE[lang][p.cat]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
+          ${p.cat==="chambre"?`<details><summary>${I.q}${t("size_h")}</summary><table class="specs">${SIZES[lang]}</table></details>`:""}
+          <details><summary>${I.q}${t("acc_pay")}</summary><p>${t("pay_list")}</p><p class="note">${t("pay_after")}</p></details>
         </div>
+        <p class="askq"><a id="waBtn" target="_blank" rel="noopener" href="#">${I.wa}<span>${t("ask_q")}</span></a></p>
         <p class="note" style="margin-top:14px">${t("photo_note")}</p>
       </div>
     </div>
@@ -845,6 +843,13 @@ function product(id){
   </div>`;
 }
 const v0img = p => (p.variants[0]||{}).img;
+const TOGETHER = { chambre:["bain","table"], bain:["table","chambre"], table:["bain","chambre"], rideaux:["chambre","table"] };
+function together(p){
+  const cats = TOGETHER[p.cat] || [];
+  const pool = P.filter(x => x.id!==p.id && x.stock!==0 && x.active!==false && (x.group ? x.group!==p.group : true));
+  for(const c of cats){ const x = pool.filter(y=>y.cat===c).sort((a,b)=>a.price-b.price)[0]; if(x) return x; }
+  return pool.sort((a,b)=>a.price-b.price)[0] || null;
+}
 function bindProduct(){
   const root = $(".pp"); if(!root) return;
   const p = byId(root.dataset.id); let vi = 0, q = 1;
@@ -852,7 +857,7 @@ function bindProduct(){
     const v = p.variants[vi];
     $("#vName").textContent = L(v);
     $("#qv").textContent = q;
-    const msg = `${t("order_hello")}\n• ${p.fr.name} – ${v.fr} × ${q} (${eur(pc(p)*q)})\n\nhttps://darlinmaison.fr/#p-${p.id}`;
+    const msg = `${lang==="ar"?"مرحبا، عندي سؤال عن":lang==="en"?"Hello, I have a question about":"Bonjour, j'ai une question sur"} : ${L(p).name} – ${L(v)}\nhttps://darlinmaison.fr/p/${p.id}`;
     $("#waBtn").href = waURL(msg);
   };
   const setImg = n => { $("#mainImg").src = img(n); root.querySelectorAll(".thumbs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.img===n))); };
@@ -862,6 +867,9 @@ function bindProduct(){
   if(p.stock===0){ ["#addBtn","#stickyAdd"].forEach(s=>{ const b=$(s); if(b){ b.disabled=true; b.textContent=t("soldout"); } }); }
   $("#qp").onclick = () => { if(q<20 && (p.stock==null || q<p.stock)){ q++; upd(); } };
   $("#addBtn").onclick = () => addToCart(p.id, vi, q);
+  $("#buyNow").onclick = () => { if(addToCart(p.id, vi, q, true)) location.hash = "#commande"; };
+  if($("#tgAdd")) $("#tgAdd").onclick = e => { const id = e.currentTarget.dataset.id; addToCart(id, 0, 1); };
+  if(p.stock===0){ const b=$("#buyNow"); if(b){ b.disabled=true; } }
   $("#stickyAdd").onclick = () => addToCart(p.id, vi, q);
   const sb = $("#stickyBuy"), ab = $("#addBtn");
   if("IntersectionObserver" in window){ const io = new IntersectionObserver(([e]) => sb.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0)); io.observe(ab); }
@@ -950,11 +958,10 @@ function checkout(){
       <label style="display:flex; gap:10px; align-items:start; margin:16px 0; font-size:.88rem"><input type="checkbox" id="f-cgv" style="margin-top:5px; accent-color:var(--accent)"><span>${t("co_agree")} <a href="#cgv">${t("cgv")}</a></span></label>
       <p class="note" id="coErr" hidden style="color:var(--warn)">${t("co_fill")}</p>
       <button class="btn block" type="submit" id="payBtn" ${C.cardPayment && co.pay!=="cash" ? "" : "hidden"}>${I.card.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} ${t("pay_now")}</button>
-      <button class="btn wa block" type="submit" id="waSend" ${C.cardPayment && co.pay!=="cash" ? "hidden" : ""}>${I.wa} ${t("co_send")}</button>
+      <button class="btn block" type="submit" id="waSend" ${C.cardPayment && co.pay!=="cash" ? "hidden" : ""}>${t("co_confirm")}</button>
       <div class="drawer-pay" style="margin-top:12px">${PAYICONS}</div>
-      <p class="note" style="margin:10px 0 0" id="coAfter">${C.cardPayment && co.pay!=="cash" ? t("pay_after") : t("co_after")}</p>
+      <p class="note" style="margin:10px 0 0" id="coAfter">${C.cardPayment && co.pay!=="cash" ? t("pay_after") : t("co_after2")}</p>
       <div id="sumupBox" hidden style="margin-top:14px"><div id="sumup-card"></div></div>
-      <div id="coFallback" hidden style="margin-top:12px"><p class="note">${t("co_wa_hidden",{tel:C.phoneDisplay})}</p><textarea id="coMsg" rows="7" readonly style="width:100%; font:inherit; font-size:.85rem; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink)"></textarea><button class="btn ghost block" type="button" id="copyBtn" style="margin-top:8px">${t("copy")}</button></div>
     </div></div>
   </form></div>`;
 }
@@ -971,13 +978,18 @@ function orderMessage(){
 }
 let paidRef = "";
 let orderRef = "";
-function sendWhatsApp(){
+async function sendOrder(){
   orderRef = "DL-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase();
-  try { fetch("/api/order", {method:"POST", keepalive:true, headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ref: orderRef, cart, mode: co.mode, code: promoCode, customer: {name: co.name, phone: co.phone, email: co.email, addr: co.addr, note: co.note}, lang})}).catch(() => {}); } catch(_) {}
-  const msg = orderMessage();
-  $("#coMsg").value = msg; $("#coFallback").hidden = false;
-  const a = document.createElement("a"); a.href = waURL(msg); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+  const btn = $("#waSend"); btn.disabled = true; btn.textContent = t("pay_loading");
+  try{
+    const res = await fetch("/api/order", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ref: orderRef, cart, mode: co.mode, code: promoCode, customer: {name: co.name, phone: co.phone, email: co.email, addr: co.addr, note: co.note}, lang})});
+    const data = await res.json().catch(() => ({}));
+    if(!res.ok) throw new Error(data.error || "order");
+    orderDone(data.reference || orderRef, false);
+  }catch(err){
+    btn.disabled = false; btn.textContent = t("co_confirm"); toast(err && err.message==="stock" ? t("stock_err") : t("order_err"));
+  }
 }
 /* Paiement par carte SumUp : le serveur recalcule le total (on ne lui fait pas confiance côté navigateur) */
 async function startCardPayment(){
@@ -993,7 +1005,7 @@ async function startCardPayment(){
       onResponse: async (type) => {
         if(type !== "success") return;
         const st = await fetch("/api/status?id=" + encodeURIComponent(data.checkoutId)).then(r => r.json()).catch(() => ({}));
-        if(st.status === "PAID"){ paidRef = data.reference; orderDone(); }
+        if(st.status === "PAID"){ paidRef = data.reference; orderDone(data.reference, true); }
       }});
   }catch(err){
     btn.disabled = false; btn.textContent = t("pay_now"); toast(err && err.message==="stock" ? t("stock_err") : t("pay_error"));
@@ -1003,12 +1015,11 @@ function loadSumUp(){
   return new Promise((ok, ko) => { if(window.SumUpCard) return ok();
     const sc = document.createElement("script"); sc.src = "https://gateway.sumup.com/gateway/ecom/card/v2/sdk.js"; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
 }
-function orderDone(){
-  const msg = orderMessage();
+function orderDone(ref, paid){
   cart = []; saveCart(); promoCode = ""; store.set("dl_code", "");
-  $("#view").innerHTML = `<div class="wrap"><div class="page-head"><div class="eyebrow">Dar Lin Maison</div><h1>${t("thanks_h")}</h1><p class="lede">${t("thanks_p",{ref:esc(paidRef)})}</p></div>
-    <a class="btn wa" href="${waURL(msg)}" target="_blank" rel="noopener">${I.wa} ${t("thanks_wa")}</a></div>`;
-  paidRef = "";
+  $("#view").innerHTML = `<div class="wrap"><div class="page-head"><div class="eyebrow">Dar Lin Maison</div><h1>${paid ? t("thanks_h") : t("order_ok_h")}</h1><p class="lede">${t(paid ? "paid_ok_p" : "order_ok_p",{ref:esc(ref)})}</p></div>
+    <a class="btn" href="#tout">${t("continue")}</a> <p class="askq" style="margin-top:18px"><a href="${waURL((lang==="ar"?"مرحبا، سؤال عن طلبي ":lang==="en"?"Hello, a question about my order ":"Bonjour, une question sur ma commande ") + ref)}" target="_blank" rel="noopener">${I.wa}<span>${lang==="ar"?"سؤال عن طلبك؟ راسلنا":lang==="en"?"A question about your order? Message us":"Une question sur votre commande ? Écrivez-nous"}</span></a></p></div>`;
+  paidRef = ""; window.scrollTo(0,0);
 }
 function bindCheckout(){
   const f = $("#coForm"); if(!f) return;
@@ -1022,7 +1033,7 @@ function bindCheckout(){
   f.addEventListener("input", e => {
     const el = e.target;
     if(el.name==="mode"){ co.mode = el.value; $("#addrField").hidden = co.mode==="market"; $("#addrLabel").textContent = co.mode==="relay" ? t("co_relay_addr") : t("co_addr"); const pc = $("#payCash"); if(pc){ pc.hidden = co.mode==="relay"; if(co.mode==="relay" && co.pay==="cash"){ co.pay = "card"; const r = document.querySelector('input[name=pay][value=card]'); if(r) r.checked = true; } } redraw(); }
-    else if(el.name==="pay"){ co.pay = el.value; const card = co.pay!=="cash"; $("#payBtn").hidden = !card; $("#waSend").hidden = card; $("#coAfter").textContent = card ? t("pay_after") : t("co_after"); }
+    else if(el.name==="pay"){ co.pay = el.value; const card = co.pay!=="cash"; $("#payBtn").hidden = !card; $("#waSend").hidden = card; $("#coAfter").textContent = card ? t("pay_after") : t("co_after2"); }
     else if(el.name==="code"){ return; }
     else if(el.name in co){ co[el.name] = el.value; }
     store.set("dl_co", co);
@@ -1035,12 +1046,10 @@ function bindCheckout(){
     const cg = $("#f-cgv"); if(!cg.checked){ ok = false; cg.parentElement.style.color = "var(--warn)"; } else cg.parentElement.style.color = "";
     $("#coErr").hidden = ok; if(!ok) return;
     if(C.cardPayment && co.pay!=="cash") return startCardPayment();
-    sendWhatsApp();
+    sendOrder();
   });
   $("#codeBtn").onclick = () => { promoCode = $("#f-code").value.trim().toUpperCase(); store.set("dl_code", promoCode); redraw(); };
   $("#f-code").addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); $("#codeBtn").click(); } });
-  $("#copyBtn").onclick = () => { const ta = $("#coMsg"); const done = () => toast(t("copied"));
-    if(navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done, () => { ta.select(); }); else ta.select(); };
   redraw();
 }
 
