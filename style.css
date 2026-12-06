@@ -558,3 +558,7 @@ body .topbar a{color:inherit}
 .gallery-main img{background:#fff; object-fit:cover}
 .thumbs button{width:76px; height:76px}
 .thumbs img{object-fit:cover; width:100%; height:100%}
+
+/* v17 : pas de WhatsApp pendant l’achat */
+body.buying .chat, body:has(#drawerRoot .drawer) .chat{display:none !important}
+body.buying footer .fwa{display:none}

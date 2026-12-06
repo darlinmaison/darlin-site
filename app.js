@@ -561,7 +561,7 @@ function footer(){
       <div><h4>${t("f_shop")}</h4><ul>${CATS.map(c=>`<li><a href="#${c.id}">${L(c)}</a></li>`).join("")}<li><a href="#affaires">${t("nav_affaires")}</a></li></ul></div>
       <div><h4>${t("f_help")}</h4><ul><li><a href="#livraison">${t("livraison")}</a></li><li><a href="#retours">${t("retours")}</a></li><li><a href="#faq">${t("faq")}</a></li><li><a href="#accueil" onclick="setTimeout(()=>{const e=document.getElementById('avis'); if(e) e.scrollIntoView({behavior:'smooth'})},120)">${t("rv_h")}</a></li><li><a href="#a-propos">${t("about")}</a></li>${CPAGES.filter(x=>x.footer).map(x=>`<li><a href="#page-${esc(x.slug)}">${esc(LBL(x,"title"))}</a></li>`).join("")}</ul></div>
       <div><h4>${t("f_contact")}</h4><ul>
-        <li><a href="${waURL(t("order_hello").replace(":", "."))}" target="_blank" rel="noopener">WhatsApp · <span dir="ltr">${C.phoneDisplay}</span></a></li>
+        <li class="fwa"><a href="${waURL(t("order_hello").replace(":", "."))}" target="_blank" rel="noopener">WhatsApp · <span dir="ltr">${C.phoneDisplay}</span></a></li>
         <li><span style="user-select:all">${C.email}</span></li>
         <li><a href="${C.instagram}" target="_blank" rel="noopener">Instagram @darlinmaison</a></li>
         <li><a href="${C.facebook}" target="_blank" rel="noopener">Facebook Dar Lin Maison</a></li>
@@ -832,7 +832,7 @@ function product(id){
           ${p.cat==="chambre"?`<details><summary>${I.q}${t("size_h")}</summary><table class="specs">${SIZES[lang]}</table></details>`:""}
           <details><summary>${I.q}${t("acc_pay")}</summary><p>${t("pay_list")}</p><p class="note">${t("pay_after")}</p></details>
         </div>
-        <p class="askq"><a id="waBtn" target="_blank" rel="noopener" href="#">${I.wa}<span>${t("ask_q")}</span></a></p>
+
         <p class="note" style="margin-top:14px">${t("photo_note")}</p>
       </div>
     </div>
@@ -858,7 +858,7 @@ function bindProduct(){
     $("#vName").textContent = L(v);
     $("#qv").textContent = q;
     const msg = `${lang==="ar"?"مرحبا، عندي سؤال عن":lang==="en"?"Hello, I have a question about":"Bonjour, j'ai une question sur"} : ${L(p).name} – ${L(v)}\nhttps://darlinmaison.fr/p/${p.id}`;
-    $("#waBtn").href = waURL(msg);
+    { const w = $("#waBtn"); if(w) w.href = waURL(msg); }
   };
   const setImg = n => { $("#mainImg").src = img(n); root.querySelectorAll(".thumbs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.img===n))); };
   root.querySelectorAll(".sw").forEach(b => b.onclick = () => { vi = +b.dataset.v; root.querySelectorAll(".sw").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); setImg(p.variants[vi].img); upd(); });
@@ -1018,7 +1018,7 @@ function loadSumUp(){
 function orderDone(ref, paid){
   cart = []; saveCart(); promoCode = ""; store.set("dl_code", "");
   $("#view").innerHTML = `<div class="wrap"><div class="page-head"><div class="eyebrow">Dar Lin Maison</div><h1>${paid ? t("thanks_h") : t("order_ok_h")}</h1><p class="lede">${t(paid ? "paid_ok_p" : "order_ok_p",{ref:esc(ref)})}</p></div>
-    <a class="btn" href="#tout">${t("continue")}</a> <p class="askq" style="margin-top:18px"><a href="${waURL((lang==="ar"?"مرحبا، سؤال عن طلبي ":lang==="en"?"Hello, a question about my order ":"Bonjour, une question sur ma commande ") + ref)}" target="_blank" rel="noopener">${I.wa}<span>${lang==="ar"?"سؤال عن طلبك؟ راسلنا":lang==="en"?"A question about your order? Message us":"Une question sur votre commande ? Écrivez-nous"}</span></a></p></div>`;
+    <a class="btn" href="#tout">${t("continue")}</a> <p class="askq" style="margin-top:18px"><a href="mailto:${C.email}?subject=${encodeURIComponent("Commande "+ref)}"><span>${lang==="ar"?"سؤال عن طلبك؟ راسلنا بالإيميل":lang==="en"?"A question about your order? Email us":"Une question sur votre commande ? Écrivez-nous par e-mail"}</span></a></p></div>`;
   paidRef = ""; window.scrollTo(0,0);
 }
 function bindCheckout(){
@@ -1126,6 +1126,7 @@ function route(){
   const pm = !location.hash && location.pathname.match(/^\/p\/([a-z0-9-]+)$/);
   const h = pm ? "p-" + pm[1] : (location.hash || "#accueil").slice(1) || "accueil";
   const v = $("#view"); let html = null;
+  document.body.classList.toggle("buying", h.startsWith("p-") || h==="commande");
   const rvOpen = h==="avis" || h.startsWith("avis-");
   if(h==="accueil" || rvOpen) html = home();
   else if(CPAGES.find(x=>x.slug===h)){ const cp = CPAGES.find(x=>x.slug===h); html = `<div class="wrap prose"><div class="page-head" style="padding-inline:0"><h1>${esc(LBL(cp,"title"))}</h1></div>${md(LBL(cp,"body"))}</div>`; }
