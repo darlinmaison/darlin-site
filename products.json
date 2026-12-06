@@ -413,6 +413,110 @@
    ]
   },
   {
+   "id": "couverture-cloudy",
+   "cat": "chambre",
+   "price": 20,
+   "stock": null,
+   "active": true,
+   "star": true,
+   "brand": "Gérard Pasquier",
+   "fr": {
+    "name": "Couverture Gérard Pasquier « Cloudy » 200×240",
+    "short": "200×240 cm · toucher velours · 8 couleurs",
+    "desc": "Grande couverture Gérard Pasquier, modèle Cloudy, très douce au toucher velours et bien chaude pour l'hiver. Taille 200×240 pour lit 2 places, à mettre sur le lit ou sur le canapé. Neuve, avec sa bande d'origine. Prix conseillé en magasin : 99 €."
+   },
+   "ar": {
+    "name": "بطانية جيرار باسكييه «Cloudy» 200×240",
+    "short": "200×240 سم · ناعمة متل المخمل · 8 ألوان",
+    "desc": "بطانية كبيرة من جيرار باسكييه، موديل Cloudy، ناعمة كتير متل المخمل ودافية للشتوية. حجم 200×240 لتخت مزدوج، بتنحط عالتخت أو عالكنباية. جديدة مع شريطها الأصلي. سعرها بالمحلات 99 €."
+   },
+   "en": {
+    "name": "Gérard Pasquier “Cloudy” blanket 200×240",
+    "short": "200×240 cm · velvety soft · 8 colours",
+    "desc": "A large Gérard Pasquier blanket, Cloudy model, velvety soft and warm for winter. 200×240 size for a double bed, perfect on the bed or the sofa. Brand new with its original band. Recommended retail price: €99."
+   },
+   "specs": [
+    {
+     "label": "Dimensions",
+     "value": "200×240 cm"
+    },
+    {
+     "label": "Matière",
+     "value": "100 % polyester, toucher velours"
+    },
+    {
+     "label": "Marque",
+     "value": "Gérard Pasquier"
+    },
+    {
+     "label": "Prix conseillé",
+     "value": "99 €"
+    }
+   ],
+   "variants": [
+    {
+     "fr": "Framboise",
+     "ar": "توتي",
+     "en": "Raspberry",
+     "hex": "#a5263a",
+     "img": "img/couv-cloudy-framboise.jpg"
+    },
+    {
+     "fr": "Vieux rose",
+     "ar": "زهري غامق",
+     "en": "Dusty pink",
+     "hex": "#b56a75",
+     "img": "img/couv-cloudy-vieux-rose.jpg"
+    },
+    {
+     "fr": "Rose",
+     "ar": "زهري",
+     "en": "Pink",
+     "hex": "#d6728f",
+     "img": "img/couv-cloudy-rose.jpg"
+    },
+    {
+     "fr": "Gris clair",
+     "ar": "رمادي فاتح",
+     "en": "Light grey",
+     "hex": "#b9bec6",
+     "img": "img/couv-cloudy-gris.jpg"
+    },
+    {
+     "fr": "Bleu canard",
+     "ar": "أزرق بترولي",
+     "en": "Teal blue",
+     "hex": "#1f6070",
+     "img": "img/couv-cloudy-canard.jpg"
+    },
+    {
+     "fr": "Beige",
+     "ar": "بيج",
+     "en": "Beige",
+     "hex": "#d8c9b4",
+     "img": "img/couv-cloudy-beige.jpg"
+    },
+    {
+     "fr": "Prune",
+     "ar": "بنفسجي",
+     "en": "Plum",
+     "hex": "#6a1f7a",
+     "img": "img/couv-cloudy-prune.jpg"
+    },
+    {
+     "fr": "Bleu marine",
+     "ar": "كحلي",
+     "en": "Navy blue",
+     "hex": "#24398a",
+     "img": "img/couv-cloudy-marine.jpg"
+    }
+   ],
+   "extraImgs": [
+    "img/couv-cloudy-gris-2.jpg",
+    "img/couv-cloudy-beige-2.jpg"
+   ]
+  },
+  {
    "id": "couvre-lit-sherpa",
    "cat": "chambre",
    "price": 35,
