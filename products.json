@@ -517,6 +517,92 @@
    ]
   },
   {
+   "id": "plaid-amphora",
+   "cat": "chambre",
+   "price": 10,
+   "stock": null,
+   "active": true,
+   "star": true,
+   "brand": "Maison & Marques",
+   "fr": {
+    "name": "Plaid double face fourrure / sherpa « Amphora » 130×160",
+    "short": "130×160 cm · fausse fourrure + sherpa · 5 coloris",
+    "desc": "Plaid Maison & Marques, collection Amphora, double face : d'un côté une fausse fourrure douce et épaisse, de l'autre une sherpa toute douce comme de la laine de mouton. Bien chaud, parfait sur le canapé ou au bout du lit. Taille 130×160 cm. Neuf, livré avec son ruban, idéal à offrir."
+   },
+   "ar": {
+    "name": "بطانية صغيرة بوجهين فرو / شيربا «Amphora» 130×160",
+    "short": "130×160 سم · فرو صناعي + شيربا · 5 ألوان",
+    "desc": "بطانية من Maison & Marques، مجموعة Amphora، بوجهين: من جهة فرو صناعي ناعم وسميك، ومن الجهة التانية شيربا ناعمة متل صوف الخاروف. دافية كتير، حلوة عالكنباية أو عطرف التخت. حجم 130×160 سم. جديدة مع شريطها، منيحة كهدية."
+   },
+   "en": {
+    "name": "Reversible faux fur / sherpa throw “Amphora” 130×160",
+    "short": "130×160 cm · faux fur + sherpa · 5 colours",
+    "desc": "Maison & Marques throw from the Amphora collection, reversible: soft, thick faux fur on one side and cosy sherpa on the other. Very warm, perfect on the sofa or at the foot of the bed. Size 130×160 cm. Brand new with its ribbon, a lovely gift."
+   },
+   "specs": [
+    {
+     "label": "Dimensions",
+     "value": "130×160 cm"
+    },
+    {
+     "label": "Matière",
+     "value": "100 % polyester, fausse fourrure + sherpa"
+    },
+    {
+     "label": "Double face",
+     "value": "Oui"
+    },
+    {
+     "label": "Marque",
+     "value": "Maison & Marques (collection Amphora)"
+    }
+   ],
+   "variants": [
+    {
+     "fr": "Léopard",
+     "ar": "نمري",
+     "en": "Leopard",
+     "hex": "#b8925a",
+     "img": "img/plaid-amphora-leopard.jpg"
+    },
+    {
+     "fr": "Gris",
+     "ar": "رمادي",
+     "en": "Grey",
+     "hex": "#7d858c",
+     "img": "img/plaid-amphora-gris.jpg"
+    },
+    {
+     "fr": "Gris taupe chiné",
+     "ar": "رمادي بني مموّج",
+     "en": "Mottled taupe grey",
+     "hex": "#9a8f86",
+     "img": "img/plaid-amphora-gris-chine.jpg"
+    },
+    {
+     "fr": "Noir",
+     "ar": "أسود",
+     "en": "Black",
+     "hex": "#1e1e22",
+     "img": "img/plaid-amphora-noir.jpg"
+    },
+    {
+     "fr": "Taupe",
+     "ar": "بني فاتح",
+     "en": "Taupe",
+     "hex": "#a08f7c",
+     "img": "img/plaid-amphora-taupe.jpg"
+    }
+   ],
+   "extraImgs": [
+    "img/plaid-amphora-leopard-dos.jpg",
+    "img/plaid-amphora-gris-dos.jpg",
+    "img/plaid-amphora-gris-chine-dos.jpg",
+    "img/plaid-amphora-noir-dos.jpg",
+    "img/plaid-amphora-taupe-dos.jpg"
+   ]
+  },
+  {
    "id": "couvre-lit-sherpa",
    "cat": "chambre",
    "price": 35,
