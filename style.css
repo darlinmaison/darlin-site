@@ -764,3 +764,8 @@ s.was{color:var(--muted); font-size:.85em; text-decoration-thickness:1px}
 .sec-head .btn{padding:10px 20px; font-size:.88rem}
 .sec-head a.btn{color:var(--bg); text-decoration:none; background:var(--ink); border-color:var(--ink)}
 .together-h{text-transform:none; letter-spacing:0}
+/* police Soya forcée, quel que soit le thème choisi dans l'admin (le logo garde la sienne) */
+body, button, input, select, textarea, h1, h2, h3, h4, .h-sec, .btn, .nav a, .eyebrow, .price, .pc h3{font-family:"Roboto", "Amiri", system-ui, -apple-system, "Segoe UI", sans-serif !important}
+[dir="rtl"] body, [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] .h-sec, [dir="rtl"] .btn{font-family:"Amiri", "Roboto", sans-serif !important}
+.logo b, .logo small{font-family:var(--f-display) !important}
+.btn, .pc-add, .pc-img, .cat, .sy-img, .gal, .qty, select, .chip{border-radius:10px}
