@@ -388,6 +388,24 @@ function productLD(p){
 const starsHTML = (n, cls) => `<span class="rstars ${cls||""}" aria-label="${n}/5">${[1,2,3,4,5].map(i=>`<i class="${i<=Math.round(n)?"on":""}">★</i>`).join("")}</span>`;
 const revFor = id => REV.filter(r => !id || r.product===id);
 const avg = list => list.length ? list.reduce((a,r)=>a+(+r.rating||0),0)/list.length : 0;
+const VINTED_REV = [
+  ["mag","Articles parfaitement conformes à leur description. Merci beaucoup !","2026-12"],
+  ["mal","parfait, les serviettes sont de bonnes qualité","2026-12"],
+  ["tri","Livraison rapide. Tout est conforme","2026-12"],
+  ["mar","Parfait envoi rapide merci et belle fin d’année à vous 🎄🎁","2026-12"],
+  ["lul","tout est parfait et hyper rapide, merci 🙏😃","2026-11"],
+  ["sin","Beautiful item, thank you.","2026-12"],
+  ["lun","tout SUPER PARFAAAAAIT ❤️🍒","2026-12"],
+  ["asd","Impeccable. Merci","2026-12"],
+  ["wil","rien à signaler 👍👍👍👍👍","2026-12"]
+];
+function vintedBlock(){
+  const h = lang==="ar"?"آراء زبائننا على Vinted":lang==="en"?"What our Vinted buyers say":"Avis de nos acheteurs sur Vinted";
+  const n = lang==="ar"?"مختارات من التقييمات على حسابنا Vinted ‏(tamim650)":lang==="en"?"A selection of reviews from our Vinted shop (tamim650)":"Une sélection d’avis laissés sur notre boutique Vinted (tamim650)";
+  const mo = m => new Date(m+"-15").toLocaleDateString(lang==="en"?"en-GB":lang==="ar"?"ar":"fr-FR",{month:"long",year:"numeric"});
+  return `<div class="vrev"><div class="sec-head"><div><div class="eyebrow">Vinted</div><h2 class="h-sec">${h}</h2><p class="note" style="margin:6px 0 0">${n}</p></div></div>
+    <div class="rgrid">${VINTED_REV.map(([u,x,d])=>`<figure class="rcard">${starsHTML(5)}<blockquote>${esc(x)}</blockquote><figcaption><b>${u}•••</b> · <span class="ver">✓ ${lang==="ar"?"شراء على Vinted":lang==="en"?"Vinted purchase":"Achat Vinted"}</span> <small>${esc(mo(d))}</small></figcaption></figure>`).join("")}</div></div>`;
+}
 function revCard(r){ const p = r.product && byId(r.product);
   return `<figure class="rcard">${r.photo?`<a class="rph" href="${esc(r.photo)}" target="_blank" rel="noopener"><img src="${esc(r.photo)}" alt="" loading="lazy"></a>`:""}${starsHTML(+r.rating)}<blockquote>${esc(r.text||"")}</blockquote>
     <figcaption><b>${esc(r.name||"")}</b>${r.city?` · ${esc(r.city)}`:""}${r.verified?` · <span class="ver">✓ ${t("rv_verified")}</span>`:""}${p?`<br><a href="#p-${p.id}">${esc(L(p).name)}</a>`:""}${r.date?` <small>${esc(new Date(r.date).toLocaleDateString(lang==="en"?"en-GB":"fr-FR"))}</small>`:""}</figcaption></figure>`; }
@@ -666,6 +684,7 @@ function home(){
       <h2 class="h-sec" style="font-size:clamp(1.7rem,3.2vw,2.4rem)">${t("rev_h")}</h2><p class="lede">${t("rev_p")}</p>
       <button type="button" class="btn" data-rvform="">${t("rev_btn")}</button>
     </div>`}
+    ${vintedBlock()}
   </div></section>`,
     seo: () => `${seoBlock()}`,
     join: () => `<section class="sec" style="padding-top:0"><div class="wrap">

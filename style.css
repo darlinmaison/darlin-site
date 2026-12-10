@@ -562,3 +562,4 @@ body .topbar a{color:inherit}
 /* v17 : pas de WhatsApp pendant l’achat */
 body.buying .chat, body:has(#drawerRoot .drawer) .chat{display:none !important}
 body.buying footer .fwa{display:none}
+.vrev{margin-top:48px}
