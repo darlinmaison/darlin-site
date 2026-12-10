@@ -769,3 +769,23 @@ body, button, input, select, textarea, h1, h2, h3, h4, .h-sec, .btn, .nav a, .ey
 [dir="rtl"] body, [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] .h-sec, [dir="rtl"] .btn{font-family:"Amiri", "Roboto", sans-serif !important}
 .logo b, .logo small{font-family:var(--f-display) !important}
 .btn, .pc-add, .pc-img, .cat, .sy-img, .gal, .qty, select, .chip{border-radius:10px}
+/* v24 : choix du point relais sur carte */
+.relaybox{margin:-4px 0 12px}
+.relaybox.err .relay-pick{outline:2px solid var(--warn); outline-offset:2px}
+.relay-pick{display:flex; align-items:center; justify-content:center; gap:10px}
+.relay-pick svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8}
+.relay-sel{display:grid; grid-template-columns:24px 1fr auto; gap:12px; align-items:start; border:1px solid var(--ink); border-radius:12px; padding:14px; background:var(--card)}
+.relay-sel svg{width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:1.8; margin-top:2px}
+.relay-sel b{display:block; font-weight:600}
+.relay-sel span{display:block; font-size:.88rem; color:var(--muted)}
+.relay-sel small{display:block; font-size:.78rem; color:var(--muted); margin-top:2px}
+.linkbtn{background:none; border:0; padding:0; color:var(--ink); text-decoration:underline; font:inherit; font-size:.88rem; cursor:pointer}
+.relay-modal{position:fixed; z-index:95; inset:24px; max-width:980px; margin:auto; background:var(--card); border-radius:16px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 30px 80px -20px rgba(20,12,6,.5)}
+.relay-modal .drawer-h{padding:16px 20px; border-bottom:1px solid var(--line)}
+.relay-modal .drawer-h h2{font-size:1.25rem; font-weight:600}
+.relay-body{flex:1; overflow:auto; padding:8px 12px}
+.relay-foot{padding:12px 20px 16px; border-top:1px solid var(--line)}
+.relay-foot .btn[disabled]{opacity:.45}
+#Zone_Widget{min-height:420px}
+#Zone_Widget .MRW-Map, #Zone_Widget .leaflet-container{min-height:320px}
+@media (max-width:620px){ .relay-modal{inset:0; border-radius:0} }

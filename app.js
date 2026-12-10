@@ -3,7 +3,7 @@ window.DL_BOOT = function(DATA){
 const S = DATA.settings, SHOP = S.shop, E = window.DLEngine, SITE = DATA.site || {};
 const P = DATA.products.filter(p => p.active !== false), CATS = S.categories, PROMOS = DATA.promos || [], REV = (DATA.reviews || []).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 const C = { relayFee: E.cents(SHOP.relayFee != null ? SHOP.relayFee : 5.9), relayFreeFrom: E.cents(SHOP.relayFreeFrom || 60), whatsapp: SHOP.whatsapp, phoneDisplay: SHOP.phoneDisplay, email: SHOP.email, instagram: SHOP.instagram, facebook: SHOP.facebook,
-  deliveryFee: E.cents(SHOP.deliveryFee), freeDeliveryFrom: E.cents(SHOP.freeDeliveryFrom), cardPayment: !!SHOP.cardPayment };
+  deliveryFee: E.cents(SHOP.deliveryFee), freeDeliveryFrom: E.cents(SHOP.freeDeliveryFrom), cardPayment: !!SHOP.cardPayment , colissimoFee: E.cents(SHOP.colissimoFee != null ? SHOP.colissimoFee : 11.9), mrBrand: String(SHOP.mrBrand || "BDTEST  ")};
 const pc = p => E.cents(p.price);
 const $ = (s, el=document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -164,7 +164,10 @@ const T = {
     buy_now:"اشتري هلق", ask_q:"عندك سؤال عن هالمنتج؟ راسلنا", trust:"توصيل مجاني · إرجاع خلال ١٤ يوم · دفع آمن", together:"بينشروا مع بعض", add_p:"زيد · {p}", acc_ship:"التوصيل والإرجاع", acc_ship_t:"التوصيل مجاني لكل فرنسا لنقطة استلام Mondial Relay (٣ لـ ٥ أيام عمل)، أو للبيت بأميان خلال ٤٨ ساعة. عندك ١٤ يوم بعد الاستلام لترجّع القطعة جديدة وما انغسلت وبكيسها.", acc_pay:"دفع آمن", order_ok_h:"وصلنا طلبك!", order_ok_p:"طلبك رقم {ref} انسجّل. منتواصل معك قريباً لنأكد التوصيل.", paid_ok_p:"وصلنا الدفع، طلب رقم {ref}. عم نجهّز طردك ومنخبّرك.", co_confirm:"أكّد طلبي", co_after2:"بتدفع وقت التوصيل. منأكد طلبك بسرعة.", order_err:"ما قدرنا نبعت الطلب. تأكد من الإنترنت وجرّب مرة تانية.", thanks_h:"شكراً على طلبك!", thanks_p:"وصلنا الدفع (رقم {ref}). ابعتلنا الطلب على واتساب لنتفق على التوصيل.", thanks_wa:"ابعت طلبي على واتساب",
     legal_ar:"النص القانوني مكتوب بالفرنسية لأنه هي اللغة الرسمية للعقد بفرنسا."
   }
-};
+};Object.assign(T.fr, {chat_wa:"Nous écrire par e-mail", rv_note:"Nous publions tous les avis réels, positifs comme négatifs, sans les modifier.", pay_error:"Le paiement n'a pas pu démarrer. Réessayez dans un instant.", co_relay_addr:"Votre point relais", co_relay_s:"Offert · choisissez votre point relais sur la carte · livré en 3 à 5 jours", co_colis:"Colissimo à domicile (toute la France)", co_colis_s:"{fee} · livré dans votre boîte aux lettres en 2 jours ouvrables après expédition", co_home:"Livraison à domicile (Amiens et alentours)", co_home_s:"Offerte · livrée par nos soins sous 48 h ouvrées"});
+Object.assign(T.en, {chat_wa:"Email us", rv_note:"We publish every genuine review, positive or negative, without editing it.", pay_error:"Payment could not start. Please try again in a moment.", co_relay_addr:"Your pickup point", co_relay_s:"Free · choose your pickup point on the map · delivered in 3–5 days", co_colis:"Colissimo home delivery (all of France)", co_colis_s:"{fee} · delivered to your letterbox within 2 working days of dispatch", co_home:"Home delivery (Amiens area)", co_home_s:"Free · delivered by us within 48 working hours"});
+Object.assign(T.ar, {chat_wa:"راسلنا عالإيميل", rv_note:"منحط كل التقييمات الحقيقية، الحلوة والسيئة، بدون ما نغيّر فيها.", pay_error:"ما زبط يبلّش الدفع. جرّب كمان شوي.", co_relay_addr:"نقطة الاستلام", co_relay_s:"مجاني · اختار نقطة الاستلام عالخريطة · بيوصل بـ ٣ لـ ٥ أيام", co_colis:"Colissimo للبيت (كل فرنسا)", co_colis_s:"{fee} · بيوصل لصندوق البريد خلال يومين عمل بعد الإرسال", co_home:"توصيل للبيت (أميان وحواليها)", co_home_s:"مجاني · منوصّله نحنا خلال ٤٨ ساعة عمل"});
+
 let lang = store.get("dl_lang", "fr"); if(!T[lang]) lang = "fr";
 const t = (k, vars) => { let s = (T[lang][k] ?? T.fr[k] ?? k); if(vars) for(const v in vars) s = s.replace("{"+v+"}", vars[v]); return s; };
 const L = o => o[lang] || o.fr;
@@ -453,6 +456,7 @@ const faqList = () => FAQ[lang].map(([q,a]) => [q, (FREE_SHIP ? a.replace(/Frais
 
 /* ---------- icônes ---------- */
 const I = {
+  chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="10.5" r="1" fill="currentColor"/><circle cx="12" cy="10.5" r="1" fill="currentColor"/><circle cx="15" cy="10.5" r="1" fill="currentColor"/></svg>',
   q:`<svg viewBox="0 0 24 24" class="qi" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1" fill="currentColor"/></svg>`,
   bag:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
@@ -537,10 +541,10 @@ function shell(){
   ${footer()}
   <div class="chat" id="chat">
     <div class="chat-panel" id="chatPanel" hidden role="dialog" aria-label="${t("chat_title")}">
-      <div class="chat-h"><span class="chat-av">${LOGO.replace(/var\(--accent\)/g,"#F4ECE1")}</span><div><b>${t("chat_title")}</b><small>WhatsApp · ${C.phoneDisplay}</small></div><button type="button" class="icon-btn" id="chatClose" aria-label="×">${I.close}</button></div>
+      <div class="chat-h"><span class="chat-av">${LOGO.replace(/var\(--accent\)/g,"#F4ECE1")}</span><div><b>${t("chat_title")}</b><small>${T3("Réponse rapide par e-mail","Quick reply by email","منرد بسرعة عالإيميل")}</small></div><button type="button" class="icon-btn" id="chatClose" aria-label="×">${I.close}</button></div>
       <div class="chat-b" id="chatBody"></div>
     </div>
-    <button type="button" class="chat-btn" id="chatBtn" aria-expanded="false"><span class="chat-label">${t("chat_open")}</span><span class="chat-ic">${I.wa}</span></button>
+    <button type="button" class="chat-btn" id="chatBtn" aria-expanded="false"><span class="chat-label">${t("chat_open")}</span><span class="chat-ic">${I.chat}</span></button>
   </div>
   <div id="drawerRoot"></div><div id="nlRoot"></div><div id="toastRoot" aria-live="polite"></div>`;
   document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set("dl_lang", lang); shell(); route(); });
@@ -555,10 +559,10 @@ function shell(){
   renderBadge();
 }
 function renderBadge(){ const b = $("#badge"); if(!b) return; const n = cartCount(); b.textContent = n; b.hidden = n===0; }
-/* ---------- assistant (questions fréquentes, puis WhatsApp) ---------- */
+/* ---------- assistant (questions fréquentes, puis e-mail) ---------- */
 function bindChat(){
   const panel = $("#chatPanel"), btn = $("#chatBtn"), body = $("#chatBody"); if(!panel) return;
-  const waLink = q => `<a class="btn wa block" href="${waURL((lang==="ar"?"مرحبا دار لين ميزون، عندي سؤال: ":lang==="en"?"Hello Dar Lin Maison, I have a question: ":"Bonjour Dar Lin Maison, j'ai une question : ") + (q||""))}" target="_blank" rel="noopener">${I.wa} ${t("chat_wa")}</a>`;
+  const waLink = q => `<a class="btn block" href="mailto:${C.email}?subject=${encodeURIComponent(T3("Question","Question","سؤال") + " – Dar Lin Maison")}&body=${encodeURIComponent(q||"")}">${T3("Nous écrire par e-mail","Email us","راسلنا عالإيميل")}</a>`;
   const menu = () => {
     body.innerHTML = `<div class="msg bot">${t("chat_hi")}</div><div class="qs">${faqList().map(([q],i)=>`<button type="button" data-q="${i}">${esc(q)}</button>`).join("")}</div>${waLink("")}`;
     body.querySelectorAll("[data-q]").forEach(b => b.onclick = () => answer(+b.dataset.q));
@@ -579,7 +583,7 @@ function footer(){
       <div><h4>${t("f_shop")}</h4><ul>${CATS.map(c=>`<li><a href="#${c.id}">${L(c)}</a></li>`).join("")}<li><a href="#affaires">${t("nav_affaires")}</a></li></ul></div>
       <div><h4>${t("f_help")}</h4><ul><li><a href="#livraison">${t("livraison")}</a></li><li><a href="#retours">${t("retours")}</a></li><li><a href="#faq">${t("faq")}</a></li><li><a href="#accueil" onclick="setTimeout(()=>{const e=document.getElementById('avis'); if(e) e.scrollIntoView({behavior:'smooth'})},120)">${t("rv_h")}</a></li><li><a href="#a-propos">${t("about")}</a></li>${CPAGES.filter(x=>x.footer).map(x=>`<li><a href="#page-${esc(x.slug)}">${esc(LBL(x,"title"))}</a></li>`).join("")}</ul></div>
       <div><h4>${t("f_contact")}</h4><ul>
-        <li class="fwa"><a href="${waURL(t("order_hello").replace(":", "."))}" target="_blank" rel="noopener">WhatsApp · <span dir="ltr">${C.phoneDisplay}</span></a></li>
+        <li><a href="tel:${C.phoneDisplay.replace(/\s/g,"")}">${T3("Téléphone","Phone","تلفون")} · <span dir="ltr">${C.phoneDisplay}</span></a></li>
         <li><span style="user-select:all">${C.email}</span></li>
         <li><a href="${C.instagram}" target="_blank" rel="noopener">Instagram @darlinmaison</a></li>
         <li><a href="${C.facebook}" target="_blank" rel="noopener">Facebook Dar Lin Maison</a></li>
@@ -825,7 +829,7 @@ function seoBlock(){
     <p><b>Linge de bain :</b> serviettes de toilette 50×90 et draps de bain en coton, doux et absorbants, dans de nombreuses couleurs.</p>
     <p><b>Linge de table et cuisine :</b> nappes rectangulaires et rondes, nappes enduites faciles à nettoyer, torchons en coton et lavettes microfibre.</p>
     <p><b>Rideaux et voilages :</b> rideaux jacquard occultants et voilages légers pour habiller vos fenêtres à petit prix.</p>
-    <p>Paiement sécurisé par carte bancaire, Apple Pay ou Google Pay, retour ou échange sous 14 jours et service client sur WhatsApp. Livraison offerte partout en France, et à domicile sur Amiens.</p>
+    <p>Paiement sécurisé par carte bancaire, Apple Pay ou Google Pay, retour ou échange sous 14 jours et service client par e-mail. Livraison offerte partout en France, et à domicile sur Amiens.</p>
   </details></div></section>`;
 }
 function marketBlock(){
@@ -1035,19 +1039,21 @@ function checkout(){
     <div>
       <div class="panel"><h2 style="font-size:1.6rem; margin-bottom:14px">${t("co_mode")}</h2>
         <label class="choice"><input type="radio" name="mode" value="relay" ${co.mode==="relay"?"checked":""}><div><b>${t("co_relay")}</b><span>${t("co_relay_s",{fee:eur(C.relayFee), free:eur(C.relayFreeFrom)})}</span></div></label>
+        <div class="relaybox" id="relayBox" ${co.mode==="relay"?"":"hidden"}>${relayBoxHTML()}</div>
+        <label class="choice"><input type="radio" name="mode" value="colissimo" ${co.mode==="colissimo"?"checked":""}><div><b>${t("co_colis")}</b><span>${t("co_colis_s",{fee:eur(C.colissimoFee)})}</span></div></label>
         <label class="choice"><input type="radio" name="mode" value="home" ${co.mode==="home"?"checked":""}><div><b>${t("co_home")}</b><span>${t("co_home_s",{fee:eur(C.deliveryFee), free:eur(C.freeDeliveryFrom)})}</span></div></label>
       </div>
       <div class="panel" style="margin-top:16px"><h2 style="font-size:1.6rem; margin-bottom:14px">${t("co_you")}</h2>
         <div class="field"><label for="f-name">${t("co_name")}</label><input id="f-name" name="name" required autocomplete="name" placeholder=" " value="${esc(co.name)}"></div>
         <div class="field"><label for="f-phone">${t("co_phone")}</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +().-]{9,}" placeholder=" " value="${esc(co.phone)}" dir="ltr"></div>
         <div class="field"><label for="f-email">${t("co_email")}</label><input id="f-email" name="email" type="email" autocomplete="email" placeholder=" " value="${esc(co.email||"")}" dir="ltr"></div>
-        <div class="field" id="addrField" ${co.mode!=="market"?"":"hidden"}><label for="f-addr" id="addrLabel">${co.mode==="relay"?t("co_relay_addr"):t("co_addr")}</label><textarea id="f-addr" name="addr" rows="2" autocomplete="street-address" placeholder=" ">${esc(co.addr)}</textarea></div>
+        <div class="field" id="addrField" ${co.mode==="relay"||co.mode==="market"?"hidden":""}><label for="f-addr" id="addrLabel">${t("co_addr")}</label><textarea id="f-addr" name="addr" rows="2" autocomplete="street-address" placeholder=" ">${esc(co.addr)}</textarea></div>
         <div class="field"><label for="f-note">${t("co_note")}</label><textarea id="f-note" name="note" rows="2">${esc(co.note)}</textarea></div>
       </div>
       <div class="panel" style="margin-top:16px"><h2 style="font-size:1.6rem; margin-bottom:10px">${t("co_pay")}</h2>
         ${C.cardPayment ? `
         <label class="choice"><input type="radio" name="pay" value="card" ${co.pay!=="cash"?"checked":""}><div><b>${t("pay_card")}</b><span>${t("pay_card_s")}</span></div></label>
-        <label class="choice" id="payCash" ${co.mode==="relay"?"hidden":""}><input type="radio" name="pay" value="cash" ${co.pay==="cash"&&co.mode!=="relay"?"checked":""}><div><b>${t("pay_cash")}</b><span>${t("co_pay_txt")}</span></div></label>` :
+        <label class="choice" id="payCash" ${co.mode!=="home"?"hidden":""}><input type="radio" name="pay" value="cash" ${co.pay==="cash"&&co.mode==="home"?"checked":""}><div><b>${t("pay_cash")}</b><span>${t("co_pay_txt")}</span></div></label>` :
         `<p style="margin:0 0 12px">${t("co_pay_txt")}</p><div class="pay-soon">${I.card.replace('<svg','<svg style="width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6"')}<span>${t("co_card_soon")}</span></div>`}
       </div>
     </div>
@@ -1074,7 +1080,7 @@ function orderMessage(){
     `Réception : ${co.mode==="home" ? "Livraison à domicile – " + (r.delivery ? eur(r.delivery) : "offerte") : co.mode==="relay" ? "POINT RELAIS Mondial Relay – " + (r.delivery ? eur(r.delivery) : "offert") : "Retrait au marché (dimanche)"}`,
     giftOK(r) ? `🎁 CADEAU OFFERT : ${SHOP.gift_fr || ""}` : null,
     `TOTAL : ${eur(r.total)}`, paidRef ? `PAYÉ PAR CARTE ✅ (réf. ${paidRef})` : "Paiement à la remise", "",
-    `Nom : ${co.name}`, `Tél : ${co.phone}`, co.email ? `E-mail : ${co.email}` : null, co.mode!=="market" ? `Adresse : ${co.addr}` : null, co.note ? `Message : ${co.note}` : null,
+    `Nom : ${co.name}`, `Tél : ${co.phone}`, co.email ? `E-mail : ${co.email}` : null, co.mode!=="market" ? `Adresse : ${shipAddr()}` : null, co.note ? `Message : ${co.note}` : null,
     "", "J'accepte les CGV de Dar Lin Maison."].filter(x=>x!==null).join("\n");
 }
 let paidRef = "";
@@ -1084,7 +1090,7 @@ async function sendOrder(){
   const btn = $("#waSend"); btn.disabled = true; btn.textContent = t("pay_loading");
   try{
     const res = await fetch("/api/order", {method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ref: orderRef, cart, mode: co.mode, code: promoCode, customer: {name: co.name, phone: co.phone, email: co.email, addr: co.addr, note: co.note}, lang})});
+      body: JSON.stringify({ref: orderRef, cart, mode: co.mode, code: promoCode, customer: {name: co.name, phone: co.phone, email: co.email, addr: shipAddr(), note: co.note}, lang})});
     const data = await res.json().catch(() => ({}));
     if(!res.ok) throw new Error(data.error || "order");
     orderDone(data.reference || orderRef, false);
@@ -1097,7 +1103,7 @@ async function startCardPayment(){
   const btn = $("#payBtn"); btn.disabled = true; btn.textContent = t("pay_loading");
   try{
     const res = await fetch("/api/checkout", {method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({cart, mode: co.mode, code: promoCode, customer: {name: co.name, phone: co.phone, email: co.email, addr: co.addr, note: co.note}, lang})});
+      body: JSON.stringify({cart, mode: co.mode, code: promoCode, customer: {name: co.name, phone: co.phone, email: co.email, addr: shipAddr(), note: co.note}, lang})});
     const data = await res.json();
     if(!res.ok || !data.checkoutId) throw new Error(data.error || "checkout");
     await loadSumUp();
@@ -1122,6 +1128,38 @@ function orderDone(ref, paid){
     <a class="btn" href="#tout">${t("continue")}</a> <p class="askq" style="margin-top:18px"><a href="mailto:${C.email}?subject=${encodeURIComponent("Commande "+ref)}"><span>${lang==="ar"?"سؤال عن طلبك؟ راسلنا بالإيميل":lang==="en"?"A question about your order? Email us":"Une question sur votre commande ? Écrivez-nous par e-mail"}</span></a></p></div>`;
   paidRef = ""; window.scrollTo(0,0);
 }
+const relayTxt = r => r ? `Point Relais Mondial Relay n° ${r.id} – ${r.name}, ${r.addr}, ${r.cp} ${r.city}` : "";
+const shipAddr = () => co.mode==="relay" ? relayTxt(co.relay) : co.addr;
+function relayBoxHTML(){
+  const r = co.relay;
+  return r ? `<div class="relay-sel">${I.pin}<div><b>${esc(r.name)}</b><span>${esc(r.addr)}, ${esc(r.cp)} ${esc(r.city)}</span><small>${T3("Point relais n° ","Pickup point no. ","نقطة رقم ")}${esc(r.id)}</small></div><button type="button" class="linkbtn" data-relay>${T3("Modifier","Change","غيّر")}</button></div>`
+    : `<button type="button" class="btn block relay-pick" data-relay>${I.pin} ${T3("Choisir mon point relais sur la carte","Choose my pickup point on the map","اختار نقطة الاستلام عالخريطة")}</button>`;
+}
+const loadJS = src => new Promise((ok, ko) => { if(document.querySelector(`script[src="${src}"]`)) return ok(); const x = document.createElement("script"); x.src = src; x.onload = ok; x.onerror = ko; document.head.appendChild(x); });
+const loadCSS = href => { if(!document.querySelector(`link[href="${href}"]`)){ const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l); } };
+async function openRelayPicker(){
+  const root = $("#drawerRoot"); let picked = null;
+  root.innerHTML = `<div class="drawer-bg" id="rbg"></div><div class="relay-modal" role="dialog" aria-modal="true" aria-label="${T3("Choisir un point relais","Choose a pickup point","اختار نقطة استلام")}">
+    <div class="drawer-h"><h2>${T3("Choisir mon point relais","Choose my pickup point","اختار نقطة الاستلام")}</h2><button class="icon-btn" type="button" id="rclose" aria-label="${t("close")}">${I.close}</button></div>
+    <div class="relay-body"><div id="Zone_Widget"><p class="note" style="padding:20px">${T3("Chargement de la carte…","Loading the map…","عم تتحمّل الخريطة…")}</p></div><input type="hidden" id="Target_Widget"></div>
+    <div class="relay-foot"><button type="button" class="btn block" id="rok" disabled>${T3("Choisir ce point relais","Choose this pickup point","اختار هالنقطة")}</button></div></div>`;
+  const close = () => { root.innerHTML = ""; };
+  $("#rbg").onclick = close; $("#rclose").onclick = close;
+  $("#rok").onclick = () => { if(!picked) return; co.relay = picked; store.set("dl_co", co); const b = $("#relayBox"); if(b){ b.innerHTML = relayBoxHTML(); b.classList.remove("err"); } close(); };
+  try{
+    loadCSS("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css");
+    if(!window.jQuery) await loadJS("https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js");
+    if(!window.L) await loadJS("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js");
+    await loadJS("https://widget.mondialrelay.com/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js");
+    const cp = (String(co.addr||"").match(/\b\d{5}\b/)||[])[0] || "";
+    $("#Zone_Widget").innerHTML = "";
+    window.jQuery("#Zone_Widget").MR_ParcelShopPicker({
+      Target: "#Target_Widget", Brand: C.mrBrand, Country: "FR", PostCode: cp, ColLivMod: "24R", NbResults: "7",
+      Responsive: true, ShowResultsOnMap: true, AllowedCountries: "FR",
+      OnParcelShopSelected: d => { picked = { id: d.ID, name: d.Nom, addr: [d.Adresse1, d.Adresse2].filter(Boolean).join(" "), cp: d.CP, city: d.Ville }; const b = $("#rok"); if(b){ b.disabled = false; b.textContent = T3("Choisir : ","Choose: ","اختار: ") + d.Nom; } }
+    });
+  }catch(e){ const z = $("#Zone_Widget"); if(z) z.innerHTML = `<p class="note" style="padding:20px">${T3("La carte n'a pas pu se charger. Vérifiez votre connexion puis réessayez.","The map could not load. Check your connection and try again.","ما قدرت تتحمّل الخريطة. شوف الإنترنت وجرّب مرة تانية.")}</p>`; }
+}
 function bindCheckout(){
   const f = $("#coForm"); if(!f) return;
   const redraw = () => {
@@ -1133,7 +1171,7 @@ function bindCheckout(){
   };
   f.addEventListener("input", e => {
     const el = e.target;
-    if(el.name==="mode"){ co.mode = el.value; $("#addrField").hidden = co.mode==="market"; $("#addrLabel").textContent = co.mode==="relay" ? t("co_relay_addr") : t("co_addr"); const pc = $("#payCash"); if(pc){ pc.hidden = co.mode==="relay"; if(co.mode==="relay" && co.pay==="cash"){ co.pay = "card"; const r = document.querySelector('input[name=pay][value=card]'); if(r) r.checked = true; } } redraw(); }
+    if(el.name==="mode"){ co.mode = el.value; $("#addrField").hidden = co.mode==="relay"; $("#relayBox").hidden = co.mode!=="relay"; const pc = $("#payCash"); if(pc){ pc.hidden = co.mode!=="home"; if(co.mode!=="home" && co.pay==="cash"){ co.pay = "card"; const r = document.querySelector('input[name=pay][value=card]'); if(r) r.checked = true; $("#payBtn").hidden = false; $("#waSend").hidden = true; $("#coAfter").textContent = t("pay_after"); } } if(co.mode==="relay" && !co.relay) openRelayPicker(); redraw(); }
     else if(el.name==="pay"){ co.pay = el.value; const card = co.pay!=="cash"; $("#payBtn").hidden = !card; $("#waSend").hidden = card; $("#coAfter").textContent = card ? t("pay_after") : t("co_after2"); }
     else if(el.name==="code"){ return; }
     else if(el.name in co){ co[el.name] = el.value; }
@@ -1141,7 +1179,8 @@ function bindCheckout(){
   });
   f.addEventListener("submit", e => {
     e.preventDefault();
-    const need = [$("#f-name"), $("#f-phone")]; if(co.mode!=="market") need.push($("#f-addr"));
+    const need = [$("#f-name"), $("#f-phone")]; if(co.mode==="home" || co.mode==="colissimo") need.push($("#f-addr"));
+    if(co.mode==="relay" && !co.relay){ $("#relayBox").classList.add("err"); toast(T3("Choisissez votre point relais sur la carte","Choose your pickup point on the map","اختار نقطة الاستلام عالخريطة")); openRelayPicker(); return; }
     let ok = true;
     need.forEach(el => { const bad = !el.value.trim() || (el.validity && !el.validity.valid); el.style.borderColor = bad ? "var(--warn)" : ""; if(bad) ok = false; });
     const cg = $("#f-cgv"); if(!cg.checked){ ok = false; cg.parentElement.style.color = "var(--warn)"; } else cg.parentElement.style.color = "";
@@ -1149,6 +1188,7 @@ function bindCheckout(){
     if(C.cardPayment && co.pay!=="cash") return startCardPayment();
     sendOrder();
   });
+  f.addEventListener("click", e => { if(e.target.closest("[data-relay]")){ e.preventDefault(); openRelayPicker(); } });
   $("#codeBtn").onclick = () => { promoCode = $("#f-code").value.trim().toUpperCase(); store.set("dl_code", promoCode); redraw(); };
   $("#f-code").addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); $("#codeBtn").click(); } });
   redraw();
@@ -1160,17 +1200,17 @@ const TODO = s => `<span class="todo">${s}</span>`;
 const PAGES = {
   "marche": () => `<div class="wrap"><div class="page-head"><div class="eyebrow">${t("nav_marche")}</div><h1>${t("mk_h")}</h1></div>${marketBlock()}
     <section class="sec"><h2 class="h-sec" style="font-size:2rem; margin-bottom:16px">${t("contact_us")}</h2>
-    <ul class="perks"><li>${I.wa}<span>WhatsApp : <b dir="ltr" style="user-select:all">${C.phoneDisplay}</b></span></li><li>${I.check}<span>E-mail : <b style="user-select:all">${C.email}</b></span></li></ul></section></div>`,
+    <ul class="perks"><li>${I.check}<span>Téléphone : <b dir="ltr" style="user-select:all">${C.phoneDisplay}</b></span></li><li>${I.check}<span>E-mail : <b style="user-select:all">${C.email}</b></span></li></ul></section></div>`,
   "a-propos": () => textPage(t("about"), `
     <p>Dar Lin Maison, « la maison du linge », est une petite boutique d'Amiens tenue par Ahmad. On sélectionne du linge de maison de marques reconnues (Gérard Pasquier, Amphora, Hygie…) et on le vend à prix doux, sur le marché d'Amiens Nord et ici, en ligne.</p>
     <p>Notre idée est simple : tout le monde mérite des draps qui sentent bon le propre, des serviettes épaisses et une jolie nappe pour recevoir, sans y laisser son budget.</p>
-    <p>Une question, une taille introuvable ? Écrivez-nous sur WhatsApp au <b dir="ltr">${C.phoneDisplay}</b> : on répond vite, en français ou en arabe.</p>`),
+    <p>Une question, une taille introuvable ? Écrivez-nous à <b>${C.email}</b> ou appelez le <b dir="ltr">${C.phoneDisplay}</b> : on répond vite, en français ou en arabe.</p>`),
   "livraison": () => textPage(t("livraison"), `
-    <h2>Livraison à domicile sur Amiens</h2><p>Nous livrons nous-mêmes à Amiens et dans les communes voisines, sous 48 heures ouvrées après confirmation. ${feeFr(C.deliveryFee, C.freeDeliveryFrom)} Nous convenons ensemble du créneau par WhatsApp.</p>
-    <h2>Partout en France : point relais Mondial Relay</h2><p>Choisissez « Point relais » à la commande et indiquez votre adresse : nous choisissons le point relais le plus proche de chez vous et vous le confirmons sur WhatsApp. Expédition sous 48 heures ouvrées, livraison en 3 à 5 jours. ${feeFr(C.relayFee, C.relayFreeFrom)} Vous recevez le numéro de suivi dès l'envoi.</p>`),
+    <h2>Livraison à domicile sur Amiens</h2><p>Nous livrons nous-mêmes à Amiens et dans les communes voisines, sous 48 heures ouvrées après confirmation. ${feeFr(C.deliveryFee, C.freeDeliveryFrom)} Nous vous appelons pour convenir du créneau.</p>
+    <h2>Partout en France : point relais Mondial Relay</h2><p>Choisissez « Point relais » à la commande, puis votre point relais directement sur la carte. Expédition sous 48 heures ouvrées, livraison en 3 à 5 jours. ${feeFr(C.relayFee, C.relayFreeFrom)} Vous recevez le numéro de suivi dès l'envoi.</p>`),
   "retours": () => textPage(t("retours"), `
     <p>Vous avez <b>14 jours</b> à compter de la réception pour changer d'avis, sans avoir à vous justifier (droit de rétractation, article L221-18 du Code de la consommation).</p>
-    <h2>Comment faire</h2><ol><li>Écrivez-nous sur WhatsApp ou par e-mail en indiquant votre commande.</li><li>Rapportez l'article au stand du marché, ou renvoyez-le par la poste (frais de retour à votre charge).</li><li>Nous vous remboursons sous 14 jours, avec le même moyen de paiement, ou nous échangeons l'article si vous préférez.</li></ol>
+    <h2>Comment faire</h2><ol><li>Écrivez-nous par e-mail en indiquant votre numéro de commande.</li><li>Rapportez l'article au stand du marché, ou renvoyez-le par la poste (frais de retour à votre charge).</li><li>Nous vous remboursons sous 14 jours, avec le même moyen de paiement, ou nous échangeons l'article si vous préférez.</li></ol>
     <h2>Conditions</h2><p>Pour des raisons d'hygiène, le linge doit être retourné neuf, non lavé, dans son emballage d'origine. Les articles abîmés ou utilisés ne peuvent pas être repris, sauf défaut de fabrication.</p>
     <h2>Article défectueux</h2><p>Un défaut ? Envoyez-nous une photo : nous remplaçons ou remboursons l'article au titre de la garantie légale de conformité.</p>`),
   "faq": () => `<div class="wrap prose"><div class="page-head" style="padding-inline:0"><h1>${t("faq")}</h1></div>
@@ -1182,21 +1222,21 @@ const PAGES = {
     <h2>Données personnelles</h2><p>Voir la page <a href="#confidentialite">Confidentialité</a>.</p>`),
   "cgv": () => textPage(t("cgv"), `
     <p><i>Version du 20/11/2026.</i></p>
-    <h2>1. Vendeur</h2><p>Dar Lin Maison – Ahmad TAMIM, EI, ${ADDR}, SIRET 938 397 502 00023, RCS Amiens. Contact : ${C.phoneDisplay} (WhatsApp), ${C.email}.</p>
-    <h2>2. Champ d'application</h2><p>Les présentes conditions s'appliquent à toute commande passée par un consommateur sur le site darlinmaison.fr ou par WhatsApp.</p>
+    <h2>1. Vendeur</h2><p>Dar Lin Maison – Ahmad TAMIM, EI, ${ADDR}, SIRET 938 397 502 00023, RCS Amiens. Contact : ${C.phoneDisplay}, ${C.email}.</p>
+    <h2>2. Champ d'application</h2><p>Les présentes conditions s'appliquent à toute commande passée par un consommateur sur le site darlinmaison.fr.</p>
     <h2>3. Produits</h2><p>Linge de maison neuf, présenté avec photos et caractéristiques principales. Les couleurs peuvent légèrement varier selon l'écran. Offre valable dans la limite des stocks disponibles.</p>
     <h2>4. Prix</h2><p>Prix en euros, toutes taxes comprises, hors frais de livraison éventuels indiqués avant la validation. Les offres par lot (ex. 3 torchons pour 5 €) s'appliquent automatiquement au panier.</p>
-    <h2>5. Commande</h2><p>Le client sélectionne ses articles, choisit le mode de réception, renseigne ses coordonnées et accepte les présentes CGV, puis envoie sa commande via WhatsApp. Le contrat est conclu à la confirmation écrite de Dar Lin Maison (disponibilité et total), envoyée par WhatsApp.</p>
+    <h2>5. Commande</h2><p>Le client sélectionne ses articles, choisit le mode de réception, renseigne ses coordonnées et accepte les présentes CGV, puis valide sa commande sur le site. Le contrat est conclu à la confirmation écrite de Dar Lin Maison (disponibilité et total), envoyée par e-mail ou SMS.</p>
     <h2>6. Paiement</h2><p>Paiement en ligne par carte bancaire, Apple Pay ou Google Pay, traité de façon sécurisée par SumUp (Dar Lin Maison n'a jamais accès à vos données bancaires), ou paiement à la livraison à domicile sur Amiens, en espèces ou carte bancaire.</p>
     <h2>7. Réception</h2><p>Livraison à domicile à Amiens et environs sous 48 h ouvrées (${C.deliveryFee ? eur(C.deliveryFee) + ", offerte dès " + eur(C.freeDeliveryFrom) : "offerte"}), ou envoi en point relais Mondial Relay en France métropolitaine (${C.relayFee ? eur(C.relayFee) + ", offert dès " + eur(C.relayFreeFrom) : "offert"} ; expédition sous 48 h ouvrées, livraison en 3 à 5 jours). Le risque de perte est transféré au client à la remise du colis.</p>
-    <h2>8. Droit de rétractation</h2><p>Le client dispose de 14 jours à compter de la réception pour se rétracter sans motif (art. L221-18 du Code de la consommation), en informant Dar Lin Maison par WhatsApp ou e-mail. Les articles sont retournés neufs, non lavés et dans leur emballage d'origine. Le remboursement intervient sous 14 jours par le même moyen de paiement.</p>
+    <h2>8. Droit de rétractation</h2><p>Le client dispose de 14 jours à compter de la réception pour se rétracter sans motif (art. L221-18 du Code de la consommation), en informant Dar Lin Maison par e-mail. Les articles sont retournés neufs, non lavés et dans leur emballage d'origine. Le remboursement intervient sous 14 jours par le même moyen de paiement.</p>
     <h2>9. Garanties</h2><p>Les produits bénéficient de la garantie légale de conformité (art. L217-3 et suivants du Code de la consommation) pendant 2 ans à compter de la délivrance, et de la garantie des vices cachés (art. 1641 et suivants du Code civil).</p>
     <h2>10. Médiation</h2><p>En cas de litige non résolu, le client peut recourir gratuitement au médiateur de la consommation : ${TODO("nom et site du médiateur à compléter après adhésion")}. Plateforme européenne de règlement des litiges : ec.europa.eu/consumers/odr.</p>
     <h2>11. Données personnelles</h2><p>Voir la page <a href="#confidentialite">Confidentialité</a>.</p>
     <h2>12. Droit applicable</h2><p>Droit français. Tribunaux compétents selon les règles légales.</p>`),
   "confidentialite": () => textPage(t("privacy"), `
     <h2>Qui est responsable ?</h2><p>Ahmad TAMIM (Dar Lin Maison), ${ADDR}, ${C.email}.</p>
-    <h2>Quelles données ?</h2><p>Uniquement ce que vous nous transmettez pour une commande : nom, téléphone, adresse de livraison et message éventuel. Ces informations nous parviennent via WhatsApp ou le formulaire de commande.</p>
+    <h2>Quelles données ?</h2><p>Uniquement ce que vous nous transmettez pour une commande : nom, téléphone, adresse de livraison et message éventuel. Ces informations nous parviennent via le formulaire de commande.</p>
     <p><b>Newsletter :</b> si vous vous inscrivez, nous conservons votre adresse e-mail et la date de votre consentement pour vous envoyer nos nouveautés et offres. Vous pouvez vous désinscrire à tout moment par simple e-mail à ${C.email} ou via le lien présent dans chaque message. L'adresse est supprimée au plus tard 3 ans après votre dernier contact.</p>
     <p><b>Avis clients :</b> si vous publiez un avis, votre prénom, la ville éventuelle, votre texte et votre photo éventuelle sont affichés publiquement sur le site. Écrivez-nous pour le faire retirer.</p>
     <h2>Pourquoi ?</h2><p>Préparer, livrer et suivre votre commande, et répondre à vos questions (exécution du contrat). Nous ne vendons ni ne louons vos données.</p>
