@@ -6,7 +6,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&a
 const eur = c => (Number(c || 0) / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
 const dt = s => s ? new Date(s).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
 const d = s => s ? new Date(s).toLocaleDateString("fr-FR") : "";
-const MODES = { market: "Retrait au marché", home: "Livraison Amiens", relay: "Point relais Mondial Relay" };
+const MODES = { market: "Retrait au marché", home: "Livraison Amiens", relay: "Point relais Mondial Relay", colissimo: "Colissimo à domicile" };
 const PAY = { carte: "Carte (SumUp)", remise: "À la remise" };
 const PAYST = { payee: "Payée", attente: "En attente", a_la_remise: "À encaisser", remboursee: "Remboursée" };
 const SELLER = { name: "Dar Lin Maison – Ahmad TAMIM, entrepreneur individuel (EI)", addr: "21 rue d'Allonville, 80080 Amiens", ids: "SIRET 938 397 502 00023 – RCS Amiens 938 397 502", vat: "TVA non applicable, art. 293 B du CGI" };
