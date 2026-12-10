@@ -789,3 +789,10 @@ body, button, input, select, textarea, h1, h2, h3, h4, .h-sec, .btn, .nav a, .ey
 #Zone_Widget{min-height:420px}
 #Zone_Widget .MRW-Map, #Zone_Widget .leaflet-container{min-height:320px}
 @media (max-width:620px){ .relay-modal{inset:0; border-radius:0} }
+/* widget Mondial Relay : toujours lisible, même en mode sombre */
+#Zone_Widget{color-scheme:light; background:#fff; color:#333; border-radius:12px}
+#Zone_Widget, #Zone_Widget *{font-family:"Roboto", system-ui, sans-serif}
+#Zone_Widget label, #Zone_Widget span, #Zone_Widget div, #Zone_Widget p{color:#333}
+#Zone_Widget input{color:#111 !important; background:#fff !important; font-size:16px !important}
+#Zone_Widget button, #Zone_Widget .MRW-BtGo{color:#fff}
+.relay-body{background:var(--card)}

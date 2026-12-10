@@ -1153,7 +1153,7 @@ async function openRelayPicker(){
     await loadJS("https://widget.mondialrelay.com/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js");
     const cp = (String(co.addr||"").match(/\b\d{5}\b/)||[])[0] || "";
     $("#Zone_Widget").innerHTML = "";
-    { const z = $("#Zone_Widget"); const hideDemo = () => z.querySelectorAll("div").forEach(d => { if(d.children.length < 3 && /compte de démonstration/i.test(d.textContent)) d.style.display = "none"; }); new MutationObserver(hideDemo).observe(z, {childList:true, subtree:true}); }
+    { const z = $("#Zone_Widget"); const hideDemo = () => { const w = document.createTreeWalker(z, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())){ if(/démonstration|demonstration|environnement de production/i.test(n.nodeValue)){ const el = n.parentElement; if(el && el !== z){ el.style.display = "none"; if(el.parentElement && el.parentElement !== z && el.parentElement.textContent.trim() === el.textContent.trim()) el.parentElement.style.display = "none"; } } } }; hideDemo(); new MutationObserver(hideDemo).observe(z, {childList:true, subtree:true, characterData:true}); }
     window.jQuery("#Zone_Widget").MR_ParcelShopPicker({
       Target: "#Target_Widget", Brand: C.mrBrand, Country: "FR", PostCode: cp, ColLivMod: "24R", NbResults: "7",
       Responsive: true, ShowResultsOnMap: true, AllowedCountries: "FR",
