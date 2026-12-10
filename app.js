@@ -382,8 +382,8 @@ function setMeta(desc, imgUrl){
 function productLD(p){
   let el = document.getElementById("ld-product"); if(!el){ el = document.createElement("script"); el.type = "application/ld+json"; el.id = "ld-product"; document.head.appendChild(el); }
   el.textContent = p ? JSON.stringify({"@context":"https://schema.org","@type":"Product","name":p.fr.name,"description":p.fr.desc,"brand":p.brand?{"@type":"Brand","name":p.brand}:undefined,
-    "image":[...new Set(p.variants.map(v=>absImg(v.img)))],"sku":p.id,"aggregateRating":revFor(p.id).length?{"@type":"AggregateRating","ratingValue":avg(revFor(p.id)).toFixed(1),"reviewCount":revFor(p.id).length}:undefined,"review":revFor(p.id).slice(0,5).map(r=>({"@type":"Review","author":{"@type":"Person","name":r.name},"reviewRating":{"@type":"Rating","ratingValue":r.rating,"bestRating":5},"reviewBody":r.text,"datePublished":r.date})),
-    "offers":{"@type":"Offer","price":Number(p.price).toFixed(2),"priceCurrency":"EUR","availability":p.stock===0?"https://schema.org/OutOfStock":"https://schema.org/InStock","url":"https://darlinmaison.fr/#p-"+p.id,"seller":{"@type":"Organization","name":"Dar Lin Maison"}}}) : "";
+    "image":pImgs(p).map(absImg),"sku":p.id,"aggregateRating":revFor(p.id).length?{"@type":"AggregateRating","ratingValue":avg(revFor(p.id)).toFixed(1),"reviewCount":revFor(p.id).length}:undefined,"review":revFor(p.id).slice(0,5).map(r=>({"@type":"Review","author":{"@type":"Person","name":r.name},"reviewRating":{"@type":"Rating","ratingValue":r.rating,"bestRating":5},"reviewBody":r.text,"datePublished":r.date})),
+    "offers":{"@type":"Offer","price":Number(p.price).toFixed(2),"priceCurrency":"EUR","availability":p.stock===0?"https://schema.org/OutOfStock":"https://schema.org/InStock","url":"https://darlinmaison.fr/p/"+p.id,"seller":{"@type":"Organization","name":"Dar Lin Maison"},"shippingDetails":{"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":0,"currency":"EUR"},"shippingDestination":{"@type":"DefinedRegion","addressCountry":"FR"}},"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"FR","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":14}}}) : "";
 }
 const starsHTML = (n, cls) => `<span class="rstars ${cls||""}" aria-label="${n}/5">${[1,2,3,4,5].map(i=>`<i class="${i<=Math.round(n)?"on":""}">★</i>`).join("")}</span>`;
 const revFor = id => REV.filter(r => !id || r.product===id);
@@ -593,23 +593,60 @@ function footer(){
 }
 
 /* ---------- composants ---------- */
+const T3 = (fr,en,ar) => lang==="ar" ? ar : lang==="en" ? en : fr;
+const pImgs = p => [...new Set([...p.variants.map(v=>v.img), ...(p.extraImgs||[])])].filter(Boolean);
 function card(p){
   const v0 = p.variants[0];
   const pr = E.promosFor(p, PROMOS)[0];
   const tag = pr ? `<span class="tag promo">${esc(LBL(pr,"label"))}</span>` : (p.star ? `<span class="tag">${t("best_eyebrow")}</span>` : "");
   const low = p.stock!=null && p.stock>0 && p.stock<=3 ? `<span class="tag low">${t("low",{n:p.stock})}</span>` : (p.stock===0 ? `<span class="tag low">${t("soldout")}</span>` : "");
-  return `<a class="pc" href="#p-${p.id}">
-    <div class="pc-img"><img src="${img(v0.img)}" alt="${esc(L(p).name)}" loading="lazy">${tag}${low}</div>
-    <h3>${esc(L(p).name)}</h3>
+  const alt = pImgs(p)[1];
+  const grp = p.group && GROUP(p.group).length>1;
+  const multi = p.variants.length>1 || grp;
+  const price = grp && new Set(GROUP(p.group).map(x=>x.price)).size>1 ? t("from",{p:eur(pc(GROUP(p.group)[0]))}) : eur(pc(p));
+  const name = esc(L(p).name);
+  return `<div class="pc">
+    <a class="pc-img${alt?" has2":""}" href="#p-${p.id}" aria-label="${name}"><img class="i1" src="${img(v0.img)}" alt="${name}" loading="lazy" decoding="async">${alt?`<img class="i2" src="${img(alt)}" alt="" loading="lazy" decoding="async" aria-hidden="true">`:""}${tag}${low}</a>
+    <a class="pc-t" href="#p-${p.id}"><h3>${name}</h3></a>
     <div class="sub">${esc(L(p).short)}</div>
-    <div class="row"><span class="price">${p.group&&new Set(GROUP(p.group).map(x=>x.price)).size>1?t("from",{p:eur(pc(GROUP(p.group)[0]))}):eur(pc(p))}</span>${p.group&&GROUP(p.group).length>1?`<small class="nsz">${t("sizes_n",{n:GROUP(p.group).length})}</small>`:""}${p.variants.length>1?`<span class="dots">${p.variants.slice(0,6).map(v=>`<span class="dot" style="background:${v.hex}" title="${esc(L(v))}"></span>`).join("")}${p.variants.length>6?`<small class="more">+${p.variants.length-6}</small>`:""}</span>`:""}</div>
-  </a>`;
+    <div class="row"><span class="price">${price}</span>${grp?`<small class="nsz">${t("sizes_n",{n:GROUP(p.group).length})}</small>`:""}${p.variants.length>1?`<span class="dots">${p.variants.slice(0,5).map(v=>`<span class="dot" style="background:${v.hex}" title="${esc(L(v))}"></span>`).join("")}${p.variants.length>5?`<small class="more">+${p.variants.length-5}</small>`:""}</span>`:""}</div>
+    <button type="button" class="pc-add" data-qa="${p.id}"${p.stock===0?" disabled":""}>${p.stock===0?t("soldout"):multi?T3("Choisir","Choose","اختار"):T3("+ Ajouter","+ Add","+ زيد")}</button>
+  </div>`;
 }
 const grid = list => `<div class="grid">${uniq(list).map(card).join("")}</div>`;
+let RAIL_N = 0;
+const rail = list => { const l = uniq(list); if(!l.length) return ""; const id = "rail" + (++RAIL_N);
+  return `<div class="rail-wrap"><button type="button" class="rail-btn prev" data-rail="${id}" data-dir="-1" aria-label="${T3("Précédent","Previous","السابق")}">‹</button><div class="rail" id="${id}">${l.map(card).join("")}</div><button type="button" class="rail-btn next" data-rail="${id}" data-dir="1" aria-label="${T3("Suivant","Next","التالي")}">›</button></div>`; };
+document.addEventListener("click", e => {
+  const qa = e.target.closest("[data-qa]");
+  if(qa){ e.preventDefault(); const p = byId(qa.dataset.qa); if(!p || p.stock===0) return;
+    if(p.variants.length>1 || (p.group && GROUP(p.group).length>1)) location.hash = "#p-" + p.id; else addToCart(p.id, 0, 1); return; }
+  const rb = e.target.closest("[data-rail]");
+  if(rb){ const r = document.getElementById(rb.dataset.rail); if(r) r.scrollBy({left: (document.dir==="rtl"?-1:1) * (+rb.dataset.dir) * r.clientWidth * .9, behavior:"smooth"}); }
+});
+function catSpot(c, i){
+  const list = uniq(P.filter(p=>p.cat===c.id && p.active!==false)); if(!list.length) return "";
+  const brands = [...new Set(list.map(p=>p.brand).filter(Boolean))].slice(0,3);
+  const min = Math.min(...list.map(p=>p.price));
+  const pick = (list.filter(p=>p.star).concat(list.filter(p=>!p.star))).slice(0,2);
+  return `<div class="spot${i%2?" rev":""}">
+    <a class="spot-img" href="#${c.id}"><img src="${img(c.img)}" alt="${esc(L(c))}" loading="lazy" decoding="async"></a>
+    <div class="spot-txt"><div class="eyebrow">${T3("Collection","Collection","تشكيلة")}</div><h2 class="h-sec">${esc(L(c))}</h2>
+      <ul class="spot-facts"><li>${T3(`${list.length} articles en ligne`,`${list.length} items online`,`${list.length} منتج عالموقع`)}</li><li>${T3("À partir de ","From ","ابتداءً من ")}${eur(E.cents(min))}</li>${brands.length?`<li>${T3("Marques : ","Brands: ","الماركات: ")}${brands.map(esc).join(", ")}</li>`:""}</ul>
+      <div class="spot-mini">${pick.map(p=>`<a href="#p-${p.id}"><img src="${img(p.variants[0].img)}" alt="" loading="lazy"><span>${esc(L(p).name)}<b>${eur(pc(p))}</b></span></a>`).join("")}</div>
+      <a class="btn" href="#${c.id}">${T3("Découvrir","Discover","اكتشف")}</a></div></div>`;
+}
+const reassure = () => `<section class="reas" aria-label="${T3("Nos engagements","Our promises","التزاماتنا")}"><div class="wrap">
+  <div>${I.truck}<b>${T3("Livraison offerte","Free delivery","توصيل مجاني")}</b><small>${T3("Partout en France, sans minimum","All over France, no minimum","لكل فرنسا بدون حد أدنى")}</small></div>
+  <div>${I.back}<b>${T3("14 jours pour changer d'avis","14 days to change your mind","14 يوم لترجّع")}</b><small>${T3("Échange ou remboursement","Exchange or refund","تبديل أو استرجاع")}</small></div>
+  <div>${I.card}<b>${T3("Paiement sécurisé","Secure payment","دفع آمن")}</b><small>${T3("Carte, Apple Pay, Google Pay","Card, Apple Pay, Google Pay","بطاقة، Apple Pay، Google Pay")}</small></div>
+  <div>${I.pin}<b>${T3("Retrait au marché","Market pick-up","استلام من السوق")}</b><small>${T3("Amiens Nord, le dimanche","Amiens Nord, on Sundays","أميان نور، يوم الأحد")}</small></div>
+</div></section>`;
+
 
 /* ---------- vues ---------- */
 const CPAGES = (Array.isArray(SITE.pages) ? SITE.pages : []).filter(x => x.on !== false && x.slug);
-const HOME_DEFAULT = ["hero","trust","season","cats","best","why","small","story","recent","market","reviews","seo","join"];
+const HOME_DEFAULT = ["hero","trust","cats","best","season","collections","new","small","reviews","story","market","reas","seo","join"];
 const HERO = Object.assign({}, S.hero, Object.fromEntries(Object.entries(SITE.hero || {}).filter(([k,v]) => v)));
 const heroTitle = () => { const own = SITE.hero && (SITE.hero["title_"+lang] || SITE.hero.title_fr); return own ? mdInline(own).replace(/\n/g,"<br>") : LBL(S.hero,"title"); };
 const okHref = h => /^#[a-z0-9-]{1,80}$/.test(h) || /^https:\/\/[^\s"'<>]{3,300}$/.test(h);
@@ -638,7 +675,7 @@ function home(){
       <div class="eyebrow">${t("hero_eyebrow")}</div>
       <h1>${heroTitle()}</h1>
       <p>${esc(LBL(HERO,"text"))}</p>
-      <div class="hero-ctas"><a class="btn light" href="#tout">${t("hero_cta")}</a><a class="btn ghost-light" href="${waURL(t("order_hello").replace(":", "."))}" target="_blank" rel="noopener">${I.wa} ${t("hero_cta2")}</a></div>
+      <div class="hero-ctas"><a class="btn light" href="#tout">${t("hero_cta")}</a><a class="btn ghost-light" href="#chambre">${T3("Linge de lit","Bed linen","شراشف وأغطية")}</a></div>
       ${LBL(HERO,"caption")?`<span class="hero2-cap">${esc(LBL(HERO,"caption"))}</span>`:""}
     </div>
   </div></section>`,
@@ -651,11 +688,11 @@ function home(){
     season: () => `${SEASON_HTML}`,
     cats: () => `<section class="sec"><div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">${t("cats_eyebrow")}</div><h2 class="h-sec">${t("cats_h")}</h2></div></div>
-    <div class="cats">${CATS.map(c=>`<a class="cat" href="#${c.id}"><img src="${img(c.img)}" alt="" loading="lazy"><span>${L(c)}<small>${uniq(P.filter(p=>p.cat===c.id)).length} ${t("items")}</small></span></a>`).join("")}</div>
+    <div class="cats cats-rail">${CATS.map(c=>`<a class="cat" href="#${c.id}"><img src="${img(c.img)}" alt="" loading="lazy"><span>${L(c)}<small>${uniq(P.filter(p=>p.cat===c.id)).length} ${t("items")}</small></span></a>`).join("")}</div>
   </div></section>`,
     best: () => `<section class="sec" style="padding-top:0"><div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">${t("best_eyebrow")}</div><h2 class="h-sec">${t("best_h")}</h2></div><a href="#tout">${t("see_all")}</a></div>
-    ${grid(uniq(stars).filter(p=>!SEASON_SHOWN.includes(p.id)).concat(uniq(P).filter(p=>!p.star&&!SEASON_SHOWN.includes(p.id))).slice(0,8))}
+    ${rail(uniq(stars).concat(uniq(P).filter(p=>!p.star)).slice(0,12))}
   </div></section>`,
     why: () => `<section class="sec band"><div class="wrap">
     <div class="eyebrow" style="margin-bottom:24px">${t("why_eyebrow")}</div>
@@ -666,9 +703,13 @@ function home(){
       <div>${I.back}<h3>${t("why4_h")}</h3><p>${t("why4_p")}</p></div>
     </div>
   </div></section>`,
+    collections: () => `<section class="sec spots"><div class="wrap">${CATS.slice(0,3).map(catSpot).join("")}</div></section>`,
+    new: () => { const l = uniq(P.filter(p=>p.active!==false && p.stock!==0)).slice(-8).reverse(); return l.length<4 ? "" : `<section class="sec" style="padding-top:0"><div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">${T3("Nouveautés","New in","جديد")}</div><h2 class="h-sec">${T3("Derniers arrivages","Just arrived","آخر شي وصل")}</h2></div><a href="#tout">${t("see_all")}</a></div>${rail(l)}</div></section>`; },
+    reas: () => reassure(),
     small: () => `<section class="sec"><div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">${t("small_eyebrow")}</div><h2 class="h-sec">${t("small_h")}</h2></div><a href="#affaires">${t("see_all")}</a></div>
-    ${grid(small.slice(0,4))}
+    ${rail(small.slice(0,8))}
   </div></section>`,
     story: () => `<section class="sec story"><div class="wrap">
     <div class="story-img"><img src="${img((S.categories.find(c=>c.id==="bain")||{}).img||S.hero.image1)}" alt="" loading="lazy"></div>
@@ -812,54 +853,61 @@ function listing(id){
 function product(id){
   const p = byId(id); if(!p) return null;
   const vi = 0, v = p.variants[vi];
-  const imgs = [...new Set([...p.variants.map(v=>v.img), ...(p.extraImgs||[])])];
-  const cat = CATS.find(c=>c.id===p.cat);
-  const similar = P.filter(x=>x.cat===p.cat && x.id!==p.id).slice(0,4);
+  const imgs = pImgs(p);
+  const cat = CATS.find(c=>c.id===p.cat) || {id:"tout"};
+  const similar = uniq(P.filter(x=>x.cat===p.cat && x.id!==p.id && (!p.group || x.group!==p.group))).slice(0,10);
+  const pts = String(L(p).short||"").split("·").map(x=>x.trim()).filter(Boolean);
+  const rv = revFor(p.id);
+  const faq = faqList().slice(0,6);
   return `<div class="wrap">
-    <div class="crumbs"><a href="#accueil">Dar Lin Maison</a> / <a href="#${cat.id}">${L(cat)}</a> / ${esc(L(p).name)}</div>
+    <div class="crumbs"><a href="#accueil">${T3("Accueil","Home","الرئيسية")}</a> / <a href="#${cat.id}">${cat.id==="tout"?t("all_products"):L(cat)}</a> / <span>${esc(L(p).name)}</span></div>
     <div class="pp" data-id="${p.id}">
-      <div>
-        <div class="gallery-main"><button type="button" id="zoomBtn" class="zoom" aria-label="${t("zoom")}"><img id="mainImg" src="${img(v.img)}" alt="${esc(L(p).name)} – ${esc(L(v))}"></button></div>
-        ${imgs.length>1?`<div class="thumbs">${imgs.map((n,i)=>`<button type="button" data-img="${n}" aria-pressed="${i===0}" aria-label="Photo ${i+1}"><img src="${img(n)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}
+      <div class="pp-gal">
+        <div class="gal" id="gal">${imgs.map((n,i)=>`<button type="button" class="gs" data-i="${i}" aria-label="${t("zoom")}"><img ${i===0?'id="mainImg"':""} src="${img(n)}" alt="${esc(L(p).name)}${i===0?" – "+esc(L(v)):""}" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async"></button>`).join("")}</div>
+        ${imgs.length>1?`<div class="gal-count" id="galCount">1 / ${imgs.length}</div><div class="thumbs">${imgs.map((n,i)=>`<button type="button" data-img="${n}" data-i="${i}" aria-pressed="${i===0}" aria-label="Photo ${i+1}"><img src="${img(n)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}
       </div>
-      <div>
-        ${p.brand?`<div class="brand">${esc(p.brand)}</div>`:""}
-        <h1 style="margin:6px 0 10px">${esc(L(p).name)}</h1>
-        ${revFor(p.id).length?`<a class="rlink" href="#rv-${p.id}" onclick="event.preventDefault();document.getElementById('rvsec').scrollIntoView({behavior:'smooth'})">${starsHTML(avg(revFor(p.id)))} ${t("rv_count",{n:revFor(p.id).length})}</a>`:""}
-        <div><span class="big-price">${eur(pc(p))}</span>${E.promosFor(p, PROMOS).map(pr=>`<span class="pack">${promoLabel(pr)}</span>`).join("")}</div>${p.stock!=null && p.stock<=3 ? `<p class="stock">${p.stock>0?t("low",{n:p.stock}):t("soldout")}</p>`:""}
+      <div class="pp-info">
+        <div class="pp-eye">${p.star?`<span class="pill">${t("best_eyebrow")}</span>`:""}${p.brand?`<span class="brand">${esc(p.brand)}</span>`:""}</div>
+        <h1>${esc(L(p).name)}</h1>
+        ${rv.length?`<a class="rlink" href="#rvsec" onclick="event.preventDefault();document.getElementById('rvsec').scrollIntoView({behavior:'smooth'})">${starsHTML(avg(rv))} ${t("rv_count",{n:rv.length})}</a>`:""}
+        <div class="pp-price"><span class="big-price">${eur(pc(p))}</span>${E.promosFor(p, PROMOS).map(pr=>`<span class="pack">${promoLabel(pr)}</span>`).join("")}</div>
+        ${p.stock!=null && p.stock<=3 ? `<p class="stock">${p.stock>0?t("low",{n:p.stock}):t("soldout")}</p>`:""}
+        ${pts.length?`<ul class="pts">${pts.map(x=>`<li>${I.check}<span>${esc(x)}</span></li>`).join("")}</ul>`:""}
         ${p.group&&GROUP(p.group).length>1?`<div class="opt-label">${t("size")} : <b>${esc(p.size||"")}</b></div><div class="sizes">${GROUP(p.group).map(s=>`<a class="sz" href="#p-${s.id}" ${s.id===p.id?'aria-current="true"':""}><b>${esc(s.size||L(s).name)}</b><small>${eur(pc(s))}</small></a>`).join("")}</div>`:""}
-        <p style="margin:16px 0 0">${esc(L(p).desc)}</p>
         <div class="opt-label">${t("colour")} : <b id="vName">${esc(L(v))}</b></div>
         <div class="swatches">${p.variants.map((v,i)=>`<button type="button" class="sw" data-v="${i}" aria-pressed="${i===0}" aria-label="${esc(L(v))}" title="${esc(L(v))}"><i style="background:${v.hex}"></i><small>${esc(L(v))}</small></button>`).join("")}</div>
-        <div class="opt-label">${t("qty")}</div>
-        <div class="qty"><button type="button" id="qm" aria-label="-">−</button><output id="qv">1</output><button type="button" id="qp" aria-label="+">+</button></div>
-        <div class="buy">
-          <button class="btn block buy-now" type="button" id="buyNow">${t("buy_now")}</button>
-          <button class="btn ghost block" type="button" id="addBtn">${I.bag.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} ${t("add")}</button>
+        <div class="buyrow">
+          <div class="qty" aria-label="${t("qty")}"><button type="button" id="qm" aria-label="-">−</button><output id="qv">1</output><button type="button" id="qp" aria-label="+">+</button></div>
+          <button class="btn ghost" type="button" id="addBtn">${I.bag.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} ${t("add")}</button>
         </div>
+        <button class="btn block buy-now" type="button" id="buyNow">${t("buy_now")}</button>
         <p class="trustline">${t("trust")}</p>
         <div class="drawer-pay trustpay">${PAYICONS}</div>
         ${(() => { const tg = together(p); return tg ? `<div class="together"><div class="together-h">${t("together")}</div><div class="together-row"><a href="#p-${tg.id}"><img src="${img(v0img(tg))}" alt="" loading="lazy"></a><a class="together-n" href="#p-${tg.id}">${esc(L(tg).name)}</a><button type="button" class="btn small" id="tgAdd" data-id="${tg.id}">${t("add_p",{p:eur(pc(tg))})}</button></div></div>` : ""; })()}
         ${GIFT_FROM?`<p class="giftline">🎁 ${giftPerk()}</p>`:""}
-        <table class="specs"><caption class="sr">${t("details")}</caption><tbody>
-          ${p.brand?`<tr><th scope="row">${t("brand")}</th><td>${esc(p.brand)}</td></tr>`:""}
-          ${(p.specs||[]).map(x=>`<tr><th scope="row">${esc(specLabel(x.label))}</th><td dir="ltr">${esc(x.value)}</td></tr>`).join("")}
-        </tbody></table>
         <div class="acc">
-          <details open><summary>${I.q}${t("acc_ship")}</summary><p>${t("acc_ship_t")}</p></details>
+          <details open><summary>${I.q}${T3("Description","Description","الوصف")}</summary><p>${esc(L(p).desc)}</p></details>
+          ${(p.specs||[]).length||p.brand?`<details><summary>${I.q}${T3("Caractéristiques","Details","المواصفات")}</summary><table class="specs"><caption class="sr">${t("details")}</caption><tbody>
+            ${p.brand?`<tr><th scope="row">${t("brand")}</th><td>${esc(p.brand)}</td></tr>`:""}
+            ${(p.specs||[]).map(x=>`<tr><th scope="row">${esc(specLabel(x.label))}</th><td dir="ltr">${esc(x.value)}</td></tr>`).join("")}
+          </tbody></table></details>`:""}
+          <details><summary>${I.q}${t("acc_ship")}</summary><p>${t("acc_ship_t")}</p></details>
           <details><summary>${I.q}${t("care_h")}</summary><ul>${(CARE[lang][p.cat]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
           ${p.cat==="chambre"?`<details><summary>${I.q}${t("size_h")}</summary><table class="specs">${SIZES[lang]}</table></details>`:""}
           <details><summary>${I.q}${t("acc_pay")}</summary><p>${t("pay_list")}</p><p class="note">${t("pay_after")}</p></details>
         </div>
-
         <p class="note" style="margin-top:14px">${t("photo_note")}</p>
       </div>
     </div>
-    <section class="sec" id="rvsec" style="padding-top:32px"><div class="sec-head"><div><div class="eyebrow">${t("rv_h")}</div><h2 class="h-sec">${revFor(p.id).length?revSummary(revFor(p.id)):t("rv_none")}</h2></div><button type="button" class="btn ghost" data-rvform="${p.id}">${t("rv_write")}</button></div>
-      ${revFor(p.id).length?`<div class="rgrid">${revFor(p.id).map(revCard).join("")}</div>`:""}</section>
-    <div class="sticky-buy" id="stickyBuy" aria-hidden="true"><div><b>${esc(L(p).name)}</b><span>${eur(pc(p))}</span></div><button class="btn" type="button" id="stickyAdd">${t("add")}</button></div>
-    ${similar.length?`<section class="sec" style="padding-top:24px"><div class="sec-head"><h2 class="h-sec">${t("also")}</h2></div>${grid(similar)}</section>`:""}
-  </div>`;
+  </div>
+  ${reassure()}
+  <div class="wrap">
+    <section class="sec" id="rvsec" style="padding-top:48px"><div class="sec-head"><div><div class="eyebrow">${t("rv_h")}</div><h2 class="h-sec">${rv.length?revSummary(rv):t("rv_none")}</h2></div><button type="button" class="btn ghost" data-rvform="${p.id}">${t("rv_write")}</button></div>
+      ${rv.length?`<div class="rgrid">${rv.map(revCard).join("")}</div>`:""}</section>
+    ${faq.length?`<section class="sec pfaq" style="padding-top:0"><div class="sec-head"><div><div class="eyebrow">FAQ</div><h2 class="h-sec">${T3("Questions fréquentes","Frequently asked questions","أسئلة متكررة")}</h2></div></div><div class="acc">${faq.map(([q,a])=>`<details><summary>${I.q}${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></section>`:""}
+    ${similar.length?`<section class="sec" style="padding-top:0"><div class="sec-head"><h2 class="h-sec">${t("also")}</h2><a href="#${cat.id}">${t("see_all")}</a></div>${rail(similar)}</section>`:""}
+  </div>
+  <div class="sticky-buy" id="stickyBuy" aria-hidden="true"><div><b>${esc(L(p).name)}</b><span>${eur(pc(p))}</span></div><button class="btn" type="button" id="stickyAdd">${t("add")}</button></div>`;
 }
 const v0img = p => (p.variants[0]||{}).img;
 const TOGETHER = { chambre:["bain","table"], bain:["table","chambre"], table:["bain","chambre"], rideaux:["chambre","table"] };
@@ -879,9 +927,13 @@ function bindProduct(){
     const msg = `${lang==="ar"?"مرحبا، عندي سؤال عن":lang==="en"?"Hello, I have a question about":"Bonjour, j'ai une question sur"} : ${L(p).name} – ${L(v)}\nhttps://darlinmaison.fr/p/${p.id}`;
     { const w = $("#waBtn"); if(w) w.href = waURL(msg); }
   };
-  const setImg = n => { $("#mainImg").src = img(n); root.querySelectorAll(".thumbs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.img===n))); };
+  const gal = $("#gal"), imgsL = pImgs(p);
+  const mark = i => { root.querySelectorAll(".thumbs button").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.i===i))); const c = $("#galCount"); if(c) c.textContent = (i+1) + " / " + imgsL.length; };
+  const go = i => { const el = gal && gal.children[i]; if(!el) return; gal.scrollTo({left: el.offsetLeft - gal.offsetLeft, behavior:"smooth"}); mark(i); };
+  const setImg = n => go(Math.max(0, imgsL.indexOf(n)));
+  if(gal) gal.addEventListener("scroll", () => { const i = Math.round(Math.abs(gal.scrollLeft) / (gal.clientWidth||1)); mark(Math.min(i, imgsL.length-1)); }, {passive:true});
   root.querySelectorAll(".sw").forEach(b => b.onclick = () => { vi = +b.dataset.v; root.querySelectorAll(".sw").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); setImg(p.variants[vi].img); upd(); });
-  root.querySelectorAll(".thumbs button").forEach(b => b.onclick = () => setImg(b.dataset.img));
+  root.querySelectorAll(".thumbs button").forEach(b => b.onclick = () => go(+b.dataset.i));
   $("#qm").onclick = () => { if(q>1){ q--; upd(); } };
   if(p.stock===0){ ["#addBtn","#stickyAdd"].forEach(s=>{ const b=$(s); if(b){ b.disabled=true; b.textContent=t("soldout"); } }); }
   $("#qp").onclick = () => { if(q<20 && (p.stock==null || q<p.stock)){ q++; upd(); } };
@@ -892,11 +944,11 @@ function bindProduct(){
   $("#stickyAdd").onclick = () => addToCart(p.id, vi, q);
   const sb = $("#stickyBuy"), ab = $("#addBtn");
   if("IntersectionObserver" in window){ const io = new IntersectionObserver(([e]) => sb.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0)); io.observe(ab); }
-  $("#zoomBtn").onclick = () => {
+  root.querySelectorAll(".gs").forEach(b => b.onclick = () => {
     const r = $("#drawerRoot");
-    r.innerHTML = `<div class="lightbox" id="lb" role="dialog" aria-modal="true"><button class="icon-btn" type="button" id="lbClose" aria-label="${t("close")}">${I.close}</button><img src="${$("#mainImg").src}" alt=""></div>`;
+    r.innerHTML = `<div class="lightbox" id="lb" role="dialog" aria-modal="true"><button class="icon-btn" type="button" id="lbClose" aria-label="${t("close")}">${I.close}</button><img src="${b.querySelector("img").src}" alt=""></div>`;
     const close = () => { r.innerHTML = ""; }; $("#lb").onclick = close; document.addEventListener("keydown", function k(e){ if(e.key==="Escape"){ close(); document.removeEventListener("keydown", k); } });
-  };
+  });
   pushRecent(p.id); productLD(p);
   setMeta(`${p.fr.name} – ${p.fr.short}. ${p.fr.desc} ${eur(pc(p))} chez Dar Lin Maison, Amiens.`, absImg(v0img(p)));
   upd();
