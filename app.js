@@ -593,23 +593,28 @@ function footer(){
 }
 
 /* ---------- composants ---------- */
+const saleOf = p => (p.ref && p.ref > p.price) ? { was: E.cents(p.ref), pct: Math.round((1 - p.price / p.ref) * 100), save: E.cents(p.ref) - E.cents(p.price) } : null;
+const packSave = p => { const pr = (PROMOS||[]).find(x => x.active !== false && x.type==="pack" && (x.products||[]).includes(p.id) && x.qty && x.price!=null); if(!pr) return 0; const s = E.cents(p.price) * pr.qty - E.cents(pr.price); return s > 0 ? s : 0; };
+const priceHTML = (p, big) => { const s = saleOf(p); return s ? `<span class="price sale${big?" big-price":""}">${eur(pc(p))}</span><s class="was">${eur(s.was)}</s>` : `<span class="price${big?" big-price":""}">${eur(pc(p))}</span>`; };
 const T3 = (fr,en,ar) => lang==="ar" ? ar : lang==="en" ? en : fr;
 const pImgs = p => [...new Set([...p.variants.map(v=>v.img), ...(p.extraImgs||[])])].filter(Boolean);
 function card(p){
   const v0 = p.variants[0];
   const pr = E.promosFor(p, PROMOS)[0];
-  const tag = pr ? `<span class="tag promo">${esc(LBL(pr,"label"))}</span>` : (p.star ? `<span class="tag">${t("best_eyebrow")}</span>` : "");
+  const sl = saleOf(p), ps = packSave(p);
+  const tag = sl ? `<span class="tag promo">${T3("Économisez ","Save ","وفّر ")}${eur(sl.save)}</span>` : pr ? `<span class="tag promo">${esc(LBL(pr,"label"))}</span>` : (p.star ? `<span class="tag">${t("best_eyebrow")}</span>` : "");
   const low = p.stock!=null && p.stock>0 && p.stock<=3 ? `<span class="tag low">${t("low",{n:p.stock})}</span>` : (p.stock===0 ? `<span class="tag low">${t("soldout")}</span>` : "");
   const alt = pImgs(p)[1];
   const grp = p.group && GROUP(p.group).length>1;
   const multi = p.variants.length>1 || grp;
-  const price = grp && new Set(GROUP(p.group).map(x=>x.price)).size>1 ? t("from",{p:eur(pc(GROUP(p.group)[0]))}) : eur(pc(p));
+  const price = grp && new Set(GROUP(p.group).map(x=>x.price)).size>1 ? `<span class="price">${t("from",{p:eur(pc(GROUP(p.group)[0]))})}</span>` : priceHTML(p);
   const name = esc(L(p).name);
   return `<div class="pc">
     <a class="pc-img${alt?" has2":""}" href="#p-${p.id}" aria-label="${name}"><img class="i1" src="${img(v0.img)}" alt="${name}" loading="lazy" decoding="async">${alt?`<img class="i2" src="${img(alt)}" alt="" loading="lazy" decoding="async" aria-hidden="true">`:""}${tag}${low}</a>
     <a class="pc-t" href="#p-${p.id}"><h3>${name}</h3></a>
     <div class="sub">${esc(L(p).short)}</div>
-    <div class="row"><span class="price">${price}</span>${grp?`<small class="nsz">${t("sizes_n",{n:GROUP(p.group).length})}</small>`:""}${p.variants.length>1?`<span class="dots">${p.variants.slice(0,5).map(v=>`<span class="dot" style="background:${v.hex}" title="${esc(L(v))}"></span>`).join("")}${p.variants.length>5?`<small class="more">+${p.variants.length-5}</small>`:""}</span>`:""}</div>
+    ${ps&&pr?`<div class="pc-save">${esc(LBL(pr,"label"))} · ${T3("économisez ","save ","وفّر ")}${eur(ps)}</div>`:""}
+    <div class="row"><span class="prices">${price}</span>${grp?`<small class="nsz">${t("sizes_n",{n:GROUP(p.group).length})}</small>`:""}${p.variants.length>1?`<span class="dots">${p.variants.slice(0,5).map(v=>`<span class="dot" style="background:${v.hex}" title="${esc(L(v))}"></span>`).join("")}${p.variants.length>5?`<small class="more">+${p.variants.length-5}</small>`:""}</span>`:""}</div>
     <button type="button" class="pc-add" data-qa="${p.id}"${p.stock===0?" disabled":""}>${p.stock===0?t("soldout"):multi?T3("Choisir","Choose","اختار"):T3("+ Ajouter","+ Add","+ زيد")}</button>
   </div>`;
 }
@@ -646,7 +651,7 @@ const reassure = () => `<section class="reas" aria-label="${T3("Nos engagements"
 
 /* ---------- vues ---------- */
 const CPAGES = (Array.isArray(SITE.pages) ? SITE.pages : []).filter(x => x.on !== false && x.slug);
-const HOME_DEFAULT = ["hero","trust","cats","best","season","collections","new","small","reviews","story","seo","join"];
+const HOME_DEFAULT = ["hero","cats","intro","duo","best","reviews","seo"];
 const HERO = Object.assign({}, S.hero, Object.fromEntries(Object.entries(SITE.hero || {}).filter(([k,v]) => v)));
 const heroTitle = () => { const own = SITE.hero && (SITE.hero["title_"+lang] || SITE.hero.title_fr); return own ? mdInline(own).replace(/\n/g,"<br>") : LBL(S.hero,"title"); };
 const okHref = h => /^#[a-z0-9-]{1,80}$/.test(h) || /^https:\/\/[^\s"'<>]{3,300}$/.test(h);
@@ -691,7 +696,7 @@ function home(){
     <div class="cats cats-rail">${CATS.map(c=>`<a class="cat" href="#${c.id}"><img src="${img(c.img)}" alt="" loading="lazy"><span>${L(c)}<small>${uniq(P.filter(p=>p.cat===c.id)).length} ${t("items")}</small></span></a>`).join("")}</div>
   </div></section>`,
     best: () => `<section class="sec" style="padding-top:0"><div class="wrap">
-    <div class="sec-head"><div><div class="eyebrow">${t("best_eyebrow")}</div><h2 class="h-sec">${t("best_h")}</h2></div><a href="#best">${t("see_all")}</a></div>
+    <div class="sec-head"><div><h2 class="h-sec">${T3("Nos best-sellers","Our best sellers","الأكثر مبيعاً")}</h2></div><a class="btn" href="#best">${T3("Découvrir","Discover","اكتشف")}</a></div>
     ${rail(uniq(stars).concat(uniq(P).filter(p=>!p.star)).slice(0,12))}
   </div></section>`,
     why: () => `<section class="sec band"><div class="wrap">
@@ -703,6 +708,15 @@ function home(){
       <div>${I.back}<h3>${t("why4_h")}</h3><p>${t("why4_p")}</p></div>
     </div>
   </div></section>`,
+    intro: () => { const c = CATS.find(x=>x.id==="chambre") || CATS[0]; const l = uniq(P.filter(p=>p.cat===c.id && p.active!==false)); const br = [...new Set(P.filter(p=>p.active!==false).map(p=>p.brand).filter(Boolean))].slice(0,4);
+      return `<section class="sec sy-intro"><div class="wrap"><h2 class="sy-big">${T3("Le linge de maison de grandes marques, à petits prix","Brand-name home linen at small prices","بياضات بيت من ماركات معروفة وبأسعار صغيرة")}</h2>
+      <div class="sy-feat"><a class="sy-img" href="#${c.id}"><img src="${img(c.img)}" alt="${esc(L(c))}" loading="lazy"></a><div class="sy-txt">
+        <h3>${T3("Notre sélection chambre","Our bedroom selection","تشكيلة غرفة النوم")}</h3>
+        <p>${T3(`Couettes, couvertures, parures et draps-housses${br.length?` de marques comme ${br.join(", ")}`:""} : ${l.length} articles neufs, dans leur emballage d'origine, livrés gratuitement partout en France.`,`Duvets, blankets, bed sets and fitted sheets${br.length?` from brands like ${br.join(", ")}`:""}: ${l.length} brand-new items in their original packaging, delivered free all over France.`,`لحافات وبطانيات وأطقم شراشف${br.length?` من ماركات متل ${br.join("، ")}`:""}: ${l.length} قطعة جديدة بغلافها الأصلي، والتوصيل مجاني لكل فرنسا.`)}</p>
+        <a class="btn" href="#${c.id}">${T3("Découvrir","Discover","اكتشف")}</a></div></div></div></section>`; },
+    duo: () => { const act = uniq(P.filter(p=>p.active!==false && p.stock!==0)); const nw = act[act.length-1]; const bs = act.find(p=>p.star && p!==nw) || act[0];
+      const blk = (p, eye, i) => p ? `<div class="sy-feat${i?" flip":""}"><a class="sy-img" href="#p-${p.id}"><img src="${img(pImgs(p)[0])}" alt="${esc(L(p).name)}" loading="lazy"></a><div class="sy-txt"><div class="eyebrow">${eye}</div><h3>${esc(L(p).name)}</h3><p>${esc(L(p).desc)}</p><div class="sy-price">${priceHTML(p)}</div><a class="btn" href="#p-${p.id}">${T3("Découvrir","Discover","اكتشف")}</a></div></div>` : "";
+      return `<section class="sec sy-duo"><div class="wrap">${blk(nw, T3("Nouveauté","New in","جديد"), 0)}${blk(bs, T3("Notre best-seller","Our best seller","الأكثر مبيعاً"), 1)}</div></section>`; },
     collections: () => `<section class="sec spots"><div class="wrap">${CATS.slice(0,3).map(catSpot).join("")}</div></section>`,
     new: () => { const l = uniq(P.filter(p=>p.active!==false && p.stock!==0)).slice(-8).reverse(); return l.length<4 ? "" : `<section class="sec" style="padding-top:0"><div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">${T3("Nouveautés","New in","جديد")}</div><h2 class="h-sec">${T3("Derniers arrivages","Just arrived","آخر شي وصل")}</h2></div><a href="#tout">${t("see_all")}</a></div>${rail(l)}</div></section>`; },
@@ -878,7 +892,8 @@ function product(id){
         <div class="pp-eye">${p.star?`<span class="pill">${t("best_eyebrow")}</span>`:""}${p.brand?`<span class="brand">${esc(p.brand)}</span>`:""}</div>
         <h1>${esc(L(p).name)}</h1>
         ${rv.length?`<a class="rlink" href="#rvsec" onclick="event.preventDefault();document.getElementById('rvsec').scrollIntoView({behavior:'smooth'})">${starsHTML(avg(rv))} ${t("rv_count",{n:rv.length})}</a>`:""}
-        <div class="pp-price"><span class="big-price">${eur(pc(p))}</span>${E.promosFor(p, PROMOS).map(pr=>`<span class="pack">${promoLabel(pr)}</span>`).join("")}</div>
+        <div class="pp-price">${priceHTML(p, true)}${saleOf(p)?`<span class="pct">−${saleOf(p).pct} %</span>`:""}${E.promosFor(p, PROMOS).map(pr=>`<span class="pack">${promoLabel(pr)}${packSave(p)&&pr.type==="pack"?` · ${T3("économisez ","save ","وفّر ")}${eur(packSave(p))}`:""}</span>`).join("")}</div>
+        ${saleOf(p)?`<p class="note refnote">${T3("Prix barré : prix le plus bas pratiqué sur ce site au cours des 30 jours précédant la baisse.","Struck-through price: lowest price charged on this site in the 30 days before the reduction.","السعر المشطوب: أقل سعر انباع فيه عالموقع خلال ٣٠ يوم قبل التخفيض.")}</p>`:""}
         ${p.stock!=null && p.stock<=3 ? `<p class="stock">${p.stock>0?t("low",{n:p.stock}):t("soldout")}</p>`:""}
         ${pts.length?`<ul class="pts">${pts.map(x=>`<li>${I.check}<span>${esc(x)}</span></li>`).join("")}</ul>`:""}
         ${p.group&&GROUP(p.group).length>1?`<div class="opt-label">${t("size")} : <b>${esc(p.size||"")}</b></div><div class="sizes">${GROUP(p.group).map(s=>`<a class="sz" href="#p-${s.id}" ${s.id===p.id?'aria-current="true"':""}><b>${esc(s.size||L(s).name)}</b><small>${eur(pc(s))}</small></a>`).join("")}</div>`:""}
