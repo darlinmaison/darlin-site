@@ -104,9 +104,10 @@ const factory = function () {
       }
     }
 
-    const mode = o.mode === "home" ? "home" : o.mode === "relay" ? "relay" : "market";
+    const mode = ["home","relay","colissimo"].includes(o.mode) ? o.mode : "market";
     let delivery = 0;
     if (mode === "home") delivery = net >= cents(shop.freeDeliveryFrom) ? 0 : cents(shop.deliveryFee);
+    if (mode === "colissimo") delivery = shop.colissimoFreeFrom && net >= cents(shop.colissimoFreeFrom) ? 0 : cents(shop.colissimoFee != null ? shop.colissimoFee : 11.9);
     if (mode === "relay") delivery = shop.relayFreeFrom && net >= cents(shop.relayFreeFrom) ? 0 : cents(shop.relayFee != null ? shop.relayFee : 5.9);
     return { lines, sub, discounts, net, delivery, total: net + delivery, code: codeResult, mode };
   }
