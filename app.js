@@ -28,7 +28,7 @@ const T = {
     why_eyebrow:"Pourquoi Dar Lin Maison",
     why1_h:"Grandes marques", why1_p:"Gérard Pasquier, Amphora, Hygie : du linge de qualité, neuf et emballé.",
     why2_h:"Petits prix", why2_p:"Des prix justes toute l'année, et des lots pour les articles du quotidien.",
-    why3_h:"Livraison offerte", why3_p:"Partout en France en point relais, ou à domicile sur Amiens.",
+    why3_h:"Livraison offerte", why3_p:"Partout en France en point relais Mondial Relay.",
     why4_h:"14 jours pour changer d'avis", why4_p:"Article neuf dans son emballage ? On l'échange ou on vous rembourse.",
     mk_eyebrow:"On se voit au marché", mk_day:"Dimanche", mk_h:"Marché d'Amiens Nord", mk_p:"Retrouvez tout le stand Dar Lin Maison chaque dimanche matin. Commandez en ligne, on vous met votre colis de côté : vous passez, vous payez, vous repartez.",
     mk_list1:"Commandez avant samedi 20 h", mk_list2:"Votre commande vous attend au stand", mk_list3:"Paiement sur place",
@@ -41,7 +41,7 @@ const T = {
     faq:"Questions fréquentes", livraison:"Livraison", retours:"Retours & échanges", about:"Qui sommes-nous", contact_us:"Nous contacter",
     mentions:"Mentions légales", cgv:"Conditions générales de vente", privacy:"Confidentialité",
     add:"Ajouter au panier", added:"Ajouté au panier", wa_order:"Commander sur WhatsApp", colour:"Coloris", qty:"Quantité",
-    perk1:"Livraison offerte partout en France", perk2:"Livraison à domicile sur Amiens : {fee}, offerte dès {free}", perk3:"Retour ou échange sous 14 jours", perk4:"Article neuf, emballage d'origine",
+    perk1:"Livraison offerte partout en France", perk2:"Colissimo à domicile partout en France", perk3:"Retour ou échange sous 14 jours", perk4:"Article neuf, emballage d'origine",
     details:"Détails", also:"Vous aimerez aussi", brand:"Marque",
     pack:"Lot de {n} : {p}",
     all:"Tout", sort:"Trier", sort_pop:"Recommandés", sort_up:"Prix croissant", sort_down:"Prix décroissant",
@@ -61,7 +61,7 @@ const T = {
     low:"Plus que {n} en stock", co_pickup:"Retrait au marché", soldout:"Épuisé", stock_err:"Un article de votre panier n'est plus disponible en quantité suffisante. Réduisez la quantité puis réessayez.", code:"Code promo", apply:"Appliquer", code_ok:"Code appliqué ✓", code_bad:"Ce code n'existe pas ou n'est plus valable.", code_min:"Ce code est valable dès {m} d'achat.",
     pay_card:"Payer maintenant par carte", pay_card_s:"Carte bancaire, Apple Pay ou Google Pay · paiement sécurisé SumUp", pay_cash:"Payer à la remise", pay_now:"Payer par carte",
     pay_after:"Paiement sécurisé par SumUp : Dar Lin Maison ne voit jamais vos données bancaires.", pay_loading:"Préparation du paiement…", pay_error:"Le paiement n'a pas pu démarrer. Réessayez ou commandez sur WhatsApp.",
-    buy_now:"Acheter maintenant", ask_q:"Une question sur ce produit ? Écrivez-nous", trust:"Livraison offerte · Retour sous 14 jours · Paiement sécurisé", together:"Souvent acheté ensemble", add_p:"Ajouter · {p}", acc_ship:"Livraison et retours", acc_ship_t:"Livraison offerte partout en France en point relais Mondial Relay (3 à 5 jours ouvrés), ou à domicile sur Amiens sous 48 h. Vous avez 14 jours après réception pour retourner un article neuf, non lavé, dans son emballage.", acc_pay:"Paiement sécurisé", order_ok_h:"Commande bien reçue !", order_ok_p:"Votre commande n° {ref} est enregistrée. Nous vous contactons rapidement pour confirmer la livraison.", paid_ok_p:"Paiement reçu, commande n° {ref}. Nous préparons votre colis et vous tenons informé(e).", co_confirm:"Valider ma commande", co_after2:"Vous payez à la livraison. Nous confirmons votre commande rapidement.", order_err:"La commande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.", thanks_h:"Merci pour votre commande !", thanks_p:"Votre paiement est bien reçu (réf. {ref}). Envoyez-nous la commande sur WhatsApp pour convenir de la livraison.", thanks_wa:"Envoyer ma commande sur WhatsApp",
+    buy_now:"Acheter maintenant", ask_q:"Une question sur ce produit ? Écrivez-nous", trust:"Livraison offerte · Retour sous 14 jours · Paiement sécurisé", together:"Souvent acheté ensemble", add_p:"Ajouter · {p}", acc_ship:"Livraison et retours", acc_ship_t:"Livraison offerte partout en France en point relais Mondial Relay (3 à 5 jours ouvrés), ou à domicile avec Colissimo. Vous avez 14 jours après réception pour retourner un article neuf, non lavé, dans son emballage.", acc_pay:"Paiement sécurisé", order_ok_h:"Commande bien reçue !", order_ok_p:"Votre commande n° {ref} est enregistrée. Nous vous contactons rapidement pour confirmer la livraison.", paid_ok_p:"Paiement reçu, commande n° {ref}. Nous préparons votre colis et vous tenons informé(e).", co_confirm:"Valider ma commande", co_after2:"Vous payez à la livraison. Nous confirmons votre commande rapidement.", order_err:"La commande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.", thanks_h:"Merci pour votre commande !", thanks_p:"Votre paiement est bien reçu (réf. {ref}). Envoyez-nous la commande sur WhatsApp pour convenir de la livraison.", thanks_wa:"Envoyer ma commande sur WhatsApp",
     legal_ar:""
   },
   en: {
@@ -78,7 +78,7 @@ const T = {
     why_eyebrow:"Why Dar Lin Maison",
     why1_h:"Trusted brands", why1_p:"Gérard Pasquier, Amphora, Hygie: quality home linen, brand new and in its packaging.",
     why2_h:"Small prices", why2_p:"Fair prices all year round, and bundle deals on everyday items.",
-    why3_h:"Free delivery", why3_p:"All over France to a pickup point, or to your door in Amiens.",
+    why3_h:"Free delivery", why3_p:"All over France to a Mondial Relay pickup point.",
     why4_h:"14 days to change your mind", why4_p:"Item new and still packed? We exchange it or refund you.",
     mk_eyebrow:"See you at the market", mk_day:"Sunday", mk_h:"Amiens Nord market", mk_p:"Find the whole Dar Lin Maison stall every Sunday morning. Order online and we set your parcel aside: you drop by, pay and go.",
     mk_list1:"Order before Saturday 8 pm", mk_list2:"Your order waits for you at the stall", mk_list3:"Pay on the spot",
@@ -91,7 +91,7 @@ const T = {
     faq:"FAQ", livraison:"Delivery", retours:"Returns & exchanges", about:"About us", contact_us:"Contact us",
     mentions:"Legal notice", cgv:"Terms of sale", privacy:"Privacy",
     add:"Add to cart", added:"Added to cart", wa_order:"Order on WhatsApp", colour:"Colour", qty:"Quantity",
-    perk1:"Free delivery all over France", perk2:"Home delivery in Amiens: {fee}, free from {free}", perk3:"Return or exchange within 14 days", perk4:"Brand new, original packaging",
+    perk1:"Free delivery all over France", perk2:"Colissimo home delivery all over France", perk3:"Return or exchange within 14 days", perk4:"Brand new, original packaging",
     details:"Details", also:"You may also like", brand:"Brand",
     pack:"Bundle of {n}: {p}",
     all:"All", sort:"Sort", sort_pop:"Recommended", sort_up:"Price: low to high", sort_down:"Price: high to low",
@@ -111,7 +111,7 @@ const T = {
     low:"Only {n} left", co_pickup:"Market pickup", soldout:"Sold out", stock_err:"An item in your basket is no longer available in that quantity. Please reduce the quantity and try again.", code:"Promo code", apply:"Apply", code_ok:"Code applied ✓", code_bad:"This code doesn't exist or has expired.", code_min:"This code is valid from {m}.",
     pay_card:"Pay now by card", pay_card_s:"Bank card, Apple Pay or Google Pay · secure payment by SumUp", pay_cash:"Pay on delivery", pay_now:"Pay by card",
     pay_after:"Secure payment by SumUp: Dar Lin Maison never sees your card details.", pay_loading:"Preparing payment…", pay_error:"Payment could not start. Try again or order on WhatsApp.",
-    buy_now:"Buy now", ask_q:"A question about this product? Message us", trust:"Free delivery · 14-day returns · Secure payment", together:"Frequently bought together", add_p:"Add · {p}", acc_ship:"Delivery and returns", acc_ship_t:"Free delivery all over France to a Mondial Relay pickup point (3 to 5 working days), or to your door in Amiens within 48 h. You have 14 days after delivery to return an unused, unwashed item in its packaging.", acc_pay:"Secure payment", order_ok_h:"Order received!", order_ok_p:"Your order no. {ref} is saved. We will contact you shortly to confirm delivery.", paid_ok_p:"Payment received, order no. {ref}. We are preparing your parcel and will keep you posted.", co_confirm:"Place my order", co_after2:"You pay on delivery. We confirm your order quickly.", order_err:"The order could not be sent. Check your connection and try again.", thanks_h:"Thank you for your order!", thanks_p:"We've received your payment (ref. {ref}). Send us the order on WhatsApp to arrange delivery.", thanks_wa:"Send my order on WhatsApp",
+    buy_now:"Buy now", ask_q:"A question about this product? Message us", trust:"Free delivery · 14-day returns · Secure payment", together:"Frequently bought together", add_p:"Add · {p}", acc_ship:"Delivery and returns", acc_ship_t:"Free delivery all over France to a Mondial Relay pickup point (3 to 5 working days), or to your door with Colissimo. You have 14 days after delivery to return an unused, unwashed item in its packaging.", acc_pay:"Secure payment", order_ok_h:"Order received!", order_ok_p:"Your order no. {ref} is saved. We will contact you shortly to confirm delivery.", paid_ok_p:"Payment received, order no. {ref}. We are preparing your parcel and will keep you posted.", co_confirm:"Place my order", co_after2:"You pay on delivery. We confirm your order quickly.", order_err:"The order could not be sent. Check your connection and try again.", thanks_h:"Thank you for your order!", thanks_p:"We've received your payment (ref. {ref}). Send us the order on WhatsApp to arrange delivery.", thanks_wa:"Send my order on WhatsApp",
     legal_ar:"These legal texts are in French, the official language of contracts in France."
   },
   ar: {
@@ -128,7 +128,7 @@ const T = {
     why_eyebrow:"ليش دار لين ميزون",
     why1_h:"ماركات معروفة", why1_p:"Gérard Pasquier وAmphora وHygie: مفروشات بجودة عالية، جديدة وبكرتونتها.",
     why2_h:"أسعار صغيرة", why2_p:"أسعار منيحة طول السنة، وعروض بالجملة لأغراض كل يوم.",
-    why3_h:"توصيل مجاني", why3_p:"لكل فرنسا لنقطة استلام، أو للبيت بأميان.",
+    why3_h:"توصيل مجاني", why3_p:"لكل فرنسا لنقطة استلام Mondial Relay.",
     why4_h:"١٤ يوم لتغيّر رأيك", why4_p:"المنتج جديد وبكرتونته؟ منبدّله أو منرجّعلك مصاريك.",
     mk_eyebrow:"منشوفك بالسوق", mk_day:"الأحد", mk_h:"سوق أميان الشمالية", mk_p:"لاقي كل بسطة دار لين ميزون كل أحد الصبح. اطلب أونلاين ومنخبّيلك طلبك: بتمرق، بتدفع، وبتاخده.",
     mk_list1:"اطلب قبل السبت الساعة ٨ المسا", mk_list2:"طلبك بيستناك عالبسطة", mk_list3:"الدفع بالسوق",
@@ -141,7 +141,7 @@ const T = {
     faq:"أسئلة متكررة", livraison:"التوصيل", retours:"الإرجاع والتبديل", about:"مين نحنا", contact_us:"تواصل معنا",
     mentions:"البيانات القانونية", cgv:"شروط البيع", privacy:"الخصوصية",
     add:"زيد عالسلة", added:"انضاف عالسلة", wa_order:"اطلب على واتساب", colour:"اللون", qty:"الكمية",
-    perk1:"توصيل مجاني لكل فرنسا", perk2:"توصيل للبيت بأميان: {fee}، ومجاني من {free}", perk3:"إرجاع أو تبديل خلال ١٤ يوم", perk4:"منتج جديد بكرتونته الأصلية",
+    perk1:"توصيل مجاني لكل فرنسا", perk2:"Colissimo للبيت بكل فرنسا", perk3:"إرجاع أو تبديل خلال ١٤ يوم", perk4:"منتج جديد بكرتونته الأصلية",
     details:"التفاصيل", also:"ممكن يعجبك كمان", brand:"الماركة",
     pack:"عرض {n} قطع: {p}",
     all:"الكل", sort:"رتّب", sort_pop:"الأكثر طلباً", sort_up:"السعر من الأقل", sort_down:"السعر من الأعلى",
@@ -161,7 +161,7 @@ const T = {
     low:"باقي {n} بس", co_pickup:"استلام من السوق", soldout:"خلصت", stock_err:"في قطعة بالسلة ما بقى منها هالكمية. نقّص الكمية وجرّب مرة تانية.", code:"كود الخصم", apply:"طبّق", code_ok:"انطبق الكود ✓", code_bad:"هالكود مش موجود أو انتهى.", code_min:"هالكود بيمشي من {m} وطالع.",
     pay_card:"ادفع هلق بالبطاقة", pay_card_s:"بطاقة بنكية، Apple Pay أو Google Pay · دفع آمن عبر SumUp", pay_cash:"ادفع وقت الاستلام", pay_now:"ادفع بالبطاقة",
     pay_after:"الدفع آمن عبر SumUp: دار لين ميزون ما بتشوف معلومات بطاقتك أبداً.", pay_loading:"عم نجهّز الدفع…", pay_error:"ما زبط الدفع. جرّب مرة تانية أو اطلب على واتساب.",
-    buy_now:"اشتري هلق", ask_q:"عندك سؤال عن هالمنتج؟ راسلنا", trust:"توصيل مجاني · إرجاع خلال ١٤ يوم · دفع آمن", together:"بينشروا مع بعض", add_p:"زيد · {p}", acc_ship:"التوصيل والإرجاع", acc_ship_t:"التوصيل مجاني لكل فرنسا لنقطة استلام Mondial Relay (٣ لـ ٥ أيام عمل)، أو للبيت بأميان خلال ٤٨ ساعة. عندك ١٤ يوم بعد الاستلام لترجّع القطعة جديدة وما انغسلت وبكيسها.", acc_pay:"دفع آمن", order_ok_h:"وصلنا طلبك!", order_ok_p:"طلبك رقم {ref} انسجّل. منتواصل معك قريباً لنأكد التوصيل.", paid_ok_p:"وصلنا الدفع، طلب رقم {ref}. عم نجهّز طردك ومنخبّرك.", co_confirm:"أكّد طلبي", co_after2:"بتدفع وقت التوصيل. منأكد طلبك بسرعة.", order_err:"ما قدرنا نبعت الطلب. تأكد من الإنترنت وجرّب مرة تانية.", thanks_h:"شكراً على طلبك!", thanks_p:"وصلنا الدفع (رقم {ref}). ابعتلنا الطلب على واتساب لنتفق على التوصيل.", thanks_wa:"ابعت طلبي على واتساب",
+    buy_now:"اشتري هلق", ask_q:"عندك سؤال عن هالمنتج؟ راسلنا", trust:"توصيل مجاني · إرجاع خلال ١٤ يوم · دفع آمن", together:"بينشروا مع بعض", add_p:"زيد · {p}", acc_ship:"التوصيل والإرجاع", acc_ship_t:"التوصيل مجاني لكل فرنسا لنقطة استلام Mondial Relay (٣ لـ ٥ أيام عمل)، أو للبيت مع Colissimo. عندك ١٤ يوم بعد الاستلام لترجّع القطعة جديدة وما انغسلت وبكيسها.", acc_pay:"دفع آمن", order_ok_h:"وصلنا طلبك!", order_ok_p:"طلبك رقم {ref} انسجّل. منتواصل معك قريباً لنأكد التوصيل.", paid_ok_p:"وصلنا الدفع، طلب رقم {ref}. عم نجهّز طردك ومنخبّرك.", co_confirm:"أكّد طلبي", co_after2:"بتدفع وقت التوصيل. منأكد طلبك بسرعة.", order_err:"ما قدرنا نبعت الطلب. تأكد من الإنترنت وجرّب مرة تانية.", thanks_h:"شكراً على طلبك!", thanks_p:"وصلنا الدفع (رقم {ref}). ابعتلنا الطلب على واتساب لنتفق على التوصيل.", thanks_wa:"ابعت طلبي على واتساب",
     legal_ar:"النص القانوني مكتوب بالفرنسية لأنه هي اللغة الرسمية للعقد بفرنسا."
   }
 };Object.assign(T.fr, {chat_wa:"Nous écrire par e-mail", rv_note:"Nous publions tous les avis réels, positifs comme négatifs, sans les modifier.", pay_error:"Le paiement n'a pas pu démarrer. Réessayez dans un instant.", co_relay_addr:"Votre point relais", co_relay_s:"Offert · choisissez votre point relais sur la carte · livré en 3 à 5 jours", co_colis:"Colissimo à domicile (toute la France)", co_colis_s:"{fee} · livré dans votre boîte aux lettres en 2 jours ouvrables après expédition", co_home:"Livraison à domicile (Amiens et alentours)", co_home_s:"Offerte · livrée par nos soins sous 48 h ouvrées"});
@@ -192,7 +192,7 @@ const X = {
     rv_h:"Ce que disent nos clients", rv_none:"Soyez le premier à donner votre avis !", rv_count:"{n} avis", rv_verified:"Achat vérifié", rv_write:"Donner mon avis",
     rv_form_h:"Votre avis sur Dar Lin Maison", rv_name:"Prénom (et initiale du nom)", rv_city:"Ville (facultatif)", rv_prod:"Produit acheté (facultatif)", rv_text:"Votre avis", rv_send:"Envoyer mon avis",
     rv_note:"Votre avis nous est envoyé sur WhatsApp. Nous publions tous les avis réels, positifs comme négatifs, sans les modifier.", rv_rate:"Votre note", rv_all:"Tous les avis", rv_google:"Avis Google",
-    ship_left:"Plus que {m} pour la livraison offerte 🚚", ship_ok:"Livraison offerte : point relais partout en France, ou à domicile sur Amiens ✓",
+    ship_left:"Plus que {m} pour la livraison offerte 🚚", ship_ok:"Livraison offerte en point relais partout en France ✓",
     upsell:"Petit plus pour votre panier", add_s:"Ajouter", recent:"Vus récemment",
     eta:"Commandez aujourd'hui : livré à Amiens d'ici le {d}, ou à retirer dimanche au marché.",
     story_eyebrow:"Notre histoire", story_h:"Du marché d'Amiens à votre maison",
@@ -215,7 +215,7 @@ const X = {
     rv_h:"What our customers say", rv_none:"Be the first to leave a review!", rv_count:"{n} reviews", rv_verified:"Verified purchase", rv_write:"Write a review",
     rv_form_h:"Your review of Dar Lin Maison", rv_name:"First name (and last initial)", rv_city:"Town (optional)", rv_prod:"Product bought (optional)", rv_text:"Your review", rv_send:"Send my review",
     rv_note:"Your review is sent to us on WhatsApp. We publish every genuine review, positive or negative, without editing it.", rv_rate:"Your rating", rv_all:"All reviews", rv_google:"Google reviews",
-    ship_left:"Only {m} more for free delivery 🚚", ship_ok:"Free delivery: pickup point anywhere in France, or to your door in Amiens ✓",
+    ship_left:"Only {m} more for free delivery 🚚", ship_ok:"Free delivery to a pickup point anywhere in France ✓",
     upsell:"A little extra for your cart", add_s:"Add", recent:"Recently viewed",
     eta:"Order today: delivered in Amiens by {d}, or collect it on Sunday at the market.",
     story_eyebrow:"Our story", story_h:"From the Amiens market to your home",
@@ -238,7 +238,7 @@ const X = {
     rv_h:"شو بيقولوا زباينّا", rv_none:"كون أول واحد بيكتب رأيه!", rv_count:"{n} تقييم", rv_verified:"شراء مؤكد", rv_write:"اكتب رأيك",
     rv_form_h:"رأيك بدار لين ميزون", rv_name:"الاسم (وأول حرف من الكنية)", rv_city:"المدينة (اختياري)", rv_prod:"شو اشتريت؟ (اختياري)", rv_text:"رأيك", rv_send:"ابعت رأيي",
     rv_note:"رأيك بيوصلنا على واتساب. منحط كل التقييمات الحقيقية، الحلوة والسيئة، بدون ما نغيّر فيها.", rv_rate:"تقييمك", rv_all:"كل التقييمات", rv_google:"تقييمات غوغل",
-    ship_left:"باقي {m} وبيصير التوصيل مجاني 🚚", ship_ok:"التوصيل صار مجاني: لنقطة استلام بكل فرنسا، أو للبيت بأميان ✓",
+    ship_left:"باقي {m} وبيصير التوصيل مجاني 🚚", ship_ok:"التوصيل صار مجاني لنقطة استلام بكل فرنسا ✓",
     upsell:"شي صغير بيكمّل سلتك", add_s:"زيد", recent:"شفتهن مؤخراً",
     eta:"اطلب اليوم: بيوصلك بأميان لحد {d}، أو استلمه الأحد من السوق.",
     story_eyebrow:"قصتنا", story_h:"من سوق أميان لبيتك",
@@ -292,13 +292,13 @@ const Y = {
 for(const k in Y) Object.assign(T[k], Y[k]);
 const FREE_SHIP = C.deliveryFee === 0 && E.cents(SHOP.relayFee || 0) === 0;
 if(FREE_SHIP){ C.relayFee = 0;
-  Object.assign(T.fr, { tr1_h:"Livraison offerte", tr1_p:"Partout en France, en point relais", perk2:"Livraison offerte : point relais partout en France ou à domicile sur Amiens",
+  Object.assign(T.fr, { tr1_h:"Livraison offerte", tr1_p:"Partout en France, en point relais", perk2:"Livraison offerte en point relais partout en France",
     co_home_s:"Offerte · sous 48 h ouvrées", co_relay_s:"Offert · expédié sous 48 h, livré en 3 à 5 jours",
     ship_relay:"<b>Livraison offerte partout en France</b> en point relais · reçue entre le {a} et le {b}", ship_home:"<b>Amiens</b> · livraison offerte à domicile d'ici le {d}", ship_ok:"🚚 Livraison offerte partout en France" });
-  Object.assign(T.en, { tr1_h:"Free delivery", tr1_p:"All over France, to a pickup point", perk2:"Free delivery: pickup point anywhere in France or to your door in Amiens",
+  Object.assign(T.en, { tr1_h:"Free delivery", tr1_p:"All over France, to a pickup point", perk2:"Free delivery to a pickup point anywhere in France",
     co_home_s:"Free · within 48 working hours", co_relay_s:"Free · shipped within 48 h, delivered in 3–5 days",
     ship_relay:"<b>Free delivery all over France</b> to a pickup point · arrives between {a} and {b}", ship_home:"<b>Amiens</b> · free home delivery by {d}", ship_ok:"🚚 Free delivery all over France" });
-  Object.assign(T.ar, { tr1_h:"توصيل مجاني", tr1_p:"لكل فرنسا، لنقطة استلام", perk2:"توصيل مجاني: لنقطة استلام بكل فرنسا أو للبيت بأميان",
+  Object.assign(T.ar, { tr1_h:"توصيل مجاني", tr1_p:"لكل فرنسا، لنقطة استلام", perk2:"توصيل مجاني لنقطة استلام بكل فرنسا",
     co_home_s:"مجاني · خلال ٤٨ ساعة عمل", co_relay_s:"مجاني · منبعته خلال ٤٨ ساعة وبيوصل بـ ٣ لـ ٥ أيام",
     ship_relay:"<b>توصيل مجاني لكل فرنسا</b> لنقطة استلام · بيوصل بين {a} و{b}", ship_home:"<b>أميان</b> · توصيل مجاني للبيت لحد {d}", ship_ok:"🚚 توصيل مجاني لكل فرنسا" });
 }
@@ -340,7 +340,7 @@ const SIZES = {
 };
 /* questions fréquentes : page FAQ + assistant */
 const FAQ = {
-  fr:[["Comment se passe la livraison ?","Nous livrons nous-mêmes à Amiens et dans les communes voisines, sous 48 h ouvrées. Frais : {fee}, offerts dès {free}. Ailleurs en France : envoi en point relais Mondial Relay, livré en 3 à 5 jours."],
+  fr:[["Comment se passe la livraison ?","Partout en France : en point relais Mondial Relay (offert, livré en 3 à 5 jours ouvrés, vous choisissez votre point sur la carte) ou à domicile avec Colissimo. Nous expédions sous 48 h ouvrées et vous recevez le numéro de suivi."],
       ["Comment payer ?","En ligne par carte bancaire, Apple Pay ou Google Pay (paiement sécurisé SumUp), ou à la remise de la commande en espèces ou par carte."],
       ["Les produits sont-ils neufs ?","Oui. Tous nos articles sont neufs, dans leur emballage d'origine de marque (Gérard Pasquier, Amphora, Hygie…)."],
       ["Quelle taille de drap housse choisir ?","Mesurez votre matelas : 140×190 pour un lit 2 places classique, 160×200 pour un King, 180×200 pour un XL King. Nos draps housse ont un bonnet de 25 cm, idéal pour les matelas épais."],
@@ -348,7 +348,7 @@ const FAQ = {
       ["Où vous trouver ?","Chaque dimanche matin au marché d'Amiens Nord (Le Colvert)."],
       ["Avez-vous un code promo ?","Oui : MERCI10 donne -10 % dès 20 € d'achat. Des lots (2 serviettes pour 5 €, 3 torchons pour 5 €…) s'appliquent automatiquement au panier."],
       ["Parlez-vous arabe ?","Oui ! نعم، منحكي عربي. Écrivez-nous dans la langue que vous préférez."]],
-  en:[["How does delivery work?","We deliver ourselves in Amiens and nearby towns within 48 working hours. Fee: {fee}, free from {free}. Elsewhere in France: Mondial Relay pickup point, delivered in 3–5 days."],
+  en:[["How does delivery work?","All over France: to a Mondial Relay pickup point (free, 3–5 working days, you choose your point on the map) or to your door with Colissimo. We ship within 48 working hours and send you the tracking number."],
       ["How can I pay?","Online by bank card, Apple Pay or Google Pay (secure SumUp payment), or on delivery in cash or by card."],
       ["Are the products new?","Yes. All our items are brand new, in their original branded packaging (Gérard Pasquier, Amphora, Hygie…)."],
       ["Which fitted sheet size should I choose?","Measure your mattress: 140×190 for a standard double, 160×200 for a King, 180×200 for an XL King. Our fitted sheets have a 25 cm pocket, ideal for thick mattresses."],
@@ -356,8 +356,8 @@ const FAQ = {
       ["Where can I find you?","Every Sunday morning at the Amiens Nord market (Le Colvert)."],
       ["Do you have a promo code?","Yes: MERCI10 gives 10% off from €20. Bundles (2 towels for €5, 3 tea towels for €5…) apply automatically in the cart."],
       ["Do you speak other languages?","Yes! French, English and Arabic. Write to us in the language you prefer."]],
-  ar:[["كيف بيصير التوصيل؟","منوصّل بنفسنا بأميان والضيع اللي حولها خلال ٤٨ ساعة عمل. التوصيل {fee}، ومجاني من {free}. ولباقي فرنسا: منبعته لنقطة استلام Mondial Relay وبيوصل بـ ٣ لـ ٥ أيام."],
-      ["كيف بدفع؟","أونلاين بالبطاقة البنكية أو Apple Pay أو Google Pay (دفع آمن عبر SumUp)، أو وقت التوصيل للبيت بأميان كاش أو بطاقة."],
+  ar:[["كيف بيصير التوصيل؟","لكل فرنسا: لنقطة استلام Mondial Relay (مجاني، ٣ لـ ٥ أيام عمل، وبتختار نقطتك عالخريطة) أو للبيت مع Colissimo. منبعت خلال ٤٨ ساعة عمل وبيوصلك رقم التتبّع."],
+      ["كيف بدفع؟","أونلاين بالبطاقة البنكية أو Apple Pay أو Google Pay (دفع آمن عبر SumUp)."],
       ["البضاعة جديدة؟","أكيد. كل منتجاتنا جديدة وبكرتونتها الأصلية من الماركة (Gérard Pasquier، Amphora، Hygie…)."],
       ["أي مقاس شرشف مطاط آخد؟","قيس فرشتك: 140×190 للتخت المزدوج العادي، 160×200 للكينغ، 180×200 للـ XL كينغ. الشراشف عنا جيبها ٢٥ سم، منيحة للفرشات السميكة."],
       ["فيني رجّع شي؟","أكيد، عندك ١٤ يوم لتبدّله أو تسترجع مصاريك، إذا كان جديد وبكرتونته."],
@@ -829,7 +829,7 @@ function seoBlock(){
     <p><b>Linge de bain :</b> serviettes de toilette 50×90 et draps de bain en coton, doux et absorbants, dans de nombreuses couleurs.</p>
     <p><b>Linge de table et cuisine :</b> nappes rectangulaires et rondes, nappes enduites faciles à nettoyer, torchons en coton et lavettes microfibre.</p>
     <p><b>Rideaux et voilages :</b> rideaux jacquard occultants et voilages légers pour habiller vos fenêtres à petit prix.</p>
-    <p>Paiement sécurisé par carte bancaire, Apple Pay ou Google Pay, retour ou échange sous 14 jours et service client par e-mail. Livraison offerte partout en France, et à domicile sur Amiens.</p>
+    <p>Paiement sécurisé par carte bancaire, Apple Pay ou Google Pay, retour ou échange sous 14 jours et service client par e-mail. Livraison offerte partout en France en point relais.</p>
   </details></div></section>`;
 }
 function marketBlock(){
@@ -1031,45 +1031,49 @@ function drawDrawer(){
 
 /* ---------- commande ---------- */
 let co = Object.assign({mode:"relay", pay:"card", name:"", phone:"", email:"", addr:"", note:""}, store.get("dl_co", {}));
-if(co.mode==="market") co.mode = "relay";
+if(co.mode!=="relay" && co.mode!=="colissimo") co.mode = "relay";
+if(co.pay==="cash") co.pay = "card";
 function checkout(){
   if(!cart.length) return `<div class="wrap"><div class="page-head"><h1>${t("co_h")}</h1></div><div class="empty"><p>${t("cart_empty")}</p><a class="btn" href="#tout">${t("continue")}</a></div></div>`;
-  return `<div class="wrap"><div class="page-head"><h1>${t("co_h")}</h1></div>
-  <form class="co" id="coForm" novalidate>
-    <div>
-      <div class="panel"><h2 style="font-size:1.6rem; margin-bottom:14px">${t("co_mode")}</h2>
-        <label class="choice"><input type="radio" name="mode" value="relay" ${co.mode==="relay"?"checked":""}><div><b>${t("co_relay")}</b><span>${t("co_relay_s",{fee:eur(C.relayFee), free:eur(C.relayFreeFrom)})}</span></div></label>
-        <div class="relaybox" id="relayBox" ${co.mode==="relay"?"":"hidden"}>${relayBoxHTML()}</div>
-        <label class="choice"><input type="radio" name="mode" value="colissimo" ${co.mode==="colissimo"?"checked":""}><div><b>${t("co_colis")}</b><span>${t("co_colis_s",{fee:eur(C.colissimoFee)})}</span></div></label>
-        <label class="choice"><input type="radio" name="mode" value="home" ${co.mode==="home"?"checked":""}><div><b>${t("co_home")}</b><span>${t("co_home_s",{fee:eur(C.deliveryFee), free:eur(C.freeDeliveryFrom)})}</span></div></label>
-      </div>
-      <div class="panel" style="margin-top:16px"><h2 style="font-size:1.6rem; margin-bottom:14px">${t("co_you")}</h2>
-        <div class="field"><label for="f-name">${t("co_name")}</label><input id="f-name" name="name" required autocomplete="name" placeholder=" " value="${esc(co.name)}"></div>
-        <div class="field"><label for="f-phone">${t("co_phone")}</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +().-]{9,}" placeholder=" " value="${esc(co.phone)}" dir="ltr"></div>
-        <div class="field"><label for="f-email">${t("co_email")}</label><input id="f-email" name="email" type="email" autocomplete="email" placeholder=" " value="${esc(co.email||"")}" dir="ltr"></div>
-        <div class="field" id="addrField" ${co.mode==="relay"||co.mode==="market"?"hidden":""}><label for="f-addr" id="addrLabel">${t("co_addr")}</label><textarea id="f-addr" name="addr" rows="2" autocomplete="street-address" placeholder=" ">${esc(co.addr)}</textarea></div>
-        <div class="field"><label for="f-note">${t("co_note")}</label><textarea id="f-note" name="note" rows="2">${esc(co.note)}</textarea></div>
-      </div>
-      <div class="panel" style="margin-top:16px"><h2 style="font-size:1.6rem; margin-bottom:10px">${t("co_pay")}</h2>
-        ${C.cardPayment ? `
-        <label class="choice"><input type="radio" name="pay" value="card" ${co.pay!=="cash"?"checked":""}><div><b>${t("pay_card")}</b><span>${t("pay_card_s")}</span></div></label>
-        <label class="choice" id="payCash" ${co.mode!=="home"?"hidden":""}><input type="radio" name="pay" value="cash" ${co.pay==="cash"&&co.mode==="home"?"checked":""}><div><b>${t("pay_cash")}</b><span>${t("co_pay_txt")}</span></div></label>` :
-        `<p style="margin:0 0 12px">${t("co_pay_txt")}</p><div class="pay-soon">${I.card.replace('<svg','<svg style="width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6"')}<span>${t("co_card_soon")}</span></div>`}
-      </div>
-    </div>
-    <div><div class="panel" style="position:sticky; top:calc(env(safe-area-inset-top,0px) + 90px)">
-      <div id="coLines"></div>
-      <div class="code-row"><label class="sr" for="f-code">${t("code")}</label><input id="f-code" name="code" placeholder="${t("code")}" value="${esc(promoCode)}" autocomplete="off" autocapitalize="characters"><button class="btn ghost" type="button" id="codeBtn">${t("apply")}</button></div>
-      <p class="note" id="codeMsg" hidden></p>
-      <div id="coSum" style="display:flex; flex-direction:column; gap:8px; margin-top:14px"></div>
-      <label style="display:flex; gap:10px; align-items:start; margin:16px 0; font-size:.88rem"><input type="checkbox" id="f-cgv" style="margin-top:5px; accent-color:var(--accent)"><span>${t("co_agree")} <a href="#cgv">${t("cgv")}</a></span></label>
+  const r0 = calc(co.mode), shipFee = m => { const v = calc(m).delivery; return v ? eur(v) : T3("GRATUIT","FREE","مجاني"); };
+  return `<div class="ck">
+  <button type="button" class="ck-sumtoggle" id="ckToggle" aria-expanded="false"><span>${I.bag.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} <u>${T3("Afficher le récapitulatif de la commande","Show order summary","اعرض ملخّص الطلب")}</u> <i class="chev">▾</i></span><b id="ckTopTotal">${eur(r0.total)}</b></button>
+  <form class="ck-grid" id="coForm" novalidate>
+    <div class="ck-main">
+      <section class="ck-sec"><h2>${T3("Contact","Contact","التواصل")}</h2>
+        <div class="field"><label for="f-email">${T3("E-mail","Email","الإيميل")}</label><input id="f-email" name="email" type="email" required autocomplete="email" placeholder=" " value="${esc(co.email||"")}" dir="ltr"></div>
+        <div class="field"><label for="f-phone">${T3("Téléphone (pour le suivi du colis)","Phone (for parcel tracking)","التلفون (لتتبّع الطرد)")}</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +().-]{9,}" placeholder=" " value="${esc(co.phone)}" dir="ltr"></div>
+      </section>
+      <section class="ck-sec"><h2>${T3("Livraison","Delivery","التوصيل")}</h2>
+        <div class="field"><label for="f-name">${T3("Prénom et nom","First and last name","الاسم والكنية")}</label><input id="f-name" name="name" required autocomplete="name" placeholder=" " value="${esc(co.name)}"></div>
+        <div class="field" id="addrField" ${co.mode==="relay"?"hidden":""}><label for="f-addr" id="addrLabel">${T3("Adresse complète (rue, code postal, ville)","Full address (street, postcode, town)","العنوان الكامل (الشارع، الرمز البريدي، المدينة)")}</label><textarea id="f-addr" name="addr" rows="2" autocomplete="street-address" placeholder=" ">${esc(co.addr)}</textarea></div>
+      </section>
+      <section class="ck-sec"><h2>${T3("Mode d'expédition","Shipping method","طريقة الشحن")}</h2>
+        <div class="ck-ship">
+          <label class="ck-opt"><input type="radio" name="mode" value="relay" ${co.mode==="relay"?"checked":""}><span class="ck-o"><b>${T3("Point Relais Mondial Relay","Mondial Relay pickup point","نقطة استلام Mondial Relay")}</b><small>${T3("Livré en 3 à 5 jours ouvrés · choisissez votre point sur la carte","Delivered in 3–5 working days · pick your point on the map","بيوصل خلال ٣–٥ أيام عمل · اختار نقطتك عالخريطة")}</small></span><em>${shipFee("relay")}</em></label>
+          <div class="relaybox" id="relayBox" ${co.mode==="relay"?"":"hidden"}>${relayBoxHTML()}</div>
+          <label class="ck-opt"><input type="radio" name="mode" value="colissimo" ${co.mode==="colissimo"?"checked":""}><span class="ck-o"><b>${T3("Colissimo à domicile","Colissimo home delivery","Colissimo للبيت")}</b><small>${T3("Dans votre boîte aux lettres, 2 jours ouvrés après expédition","In your letterbox, 2 working days after dispatch","بصندوق البريد، خلال يومين عمل بعد الإرسال")}</small></span><em>${shipFee("colissimo")}</em></label>
+        </div>
+      </section>
+      <section class="ck-sec"><h2>${T3("Paiement","Payment","الدفع")}</h2><p class="ck-sub">${T3("Toutes les transactions sont sécurisées et chiffrées.","All transactions are secure and encrypted.","كل عمليات الدفع آمنة ومشفّرة.")}</p>
+        ${C.cardPayment ? `<div class="ck-pay"><label class="ck-opt on"><input type="radio" name="pay" value="card" checked><span class="ck-o"><b>${T3("Carte bancaire","Credit card","بطاقة بنكية")}</b><small>${T3("CB, Visa, Mastercard, Apple Pay, Google Pay","CB, Visa, Mastercard, Apple Pay, Google Pay","CB، Visa، Mastercard، Apple Pay، Google Pay")}</small></span><span class="drawer-pay ck-icons">${PAYICONS}</span></label>
+          <div class="ck-paynote">${I.card.replace('<svg','<svg style="width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.2"')}<p>${T3("Après avoir cliqué sur « Payer maintenant », vous saisirez votre carte dans la fenêtre sécurisée de notre prestataire SumUp.","After clicking “Pay now”, you'll enter your card in the secure window of our provider SumUp.","بعد ما تكبس «ادفع هلق»، بتكتب بطاقتك بنافذة الدفع الآمنة تبع SumUp.")}</p></div></div>` : `<p class="ck-sub">${t("co_pay_txt")}</p>`}
+        <div id="sumupBox" hidden style="margin-top:14px"><div id="sumup-card"></div></div>
+      </section>
+      <section class="ck-sec ck-note-sec"><div class="field"><label for="f-note">${t("co_note")}</label><textarea id="f-note" name="note" rows="2">${esc(co.note)}</textarea></div></section>
+      <label class="ck-cgv"><input type="checkbox" id="f-cgv"><span>${t("co_agree")} <a href="#cgv">${t("cgv")}</a></span></label>
       <p class="note" id="coErr" hidden style="color:var(--warn)">${t("co_fill")}</p>
-      <button class="btn block" type="submit" id="payBtn" ${C.cardPayment && co.pay!=="cash" ? "" : "hidden"}>${I.card.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} ${t("pay_now")}</button>
-      <button class="btn block" type="submit" id="waSend" ${C.cardPayment && co.pay!=="cash" ? "hidden" : ""}>${t("co_confirm")}</button>
-      <div class="drawer-pay" style="margin-top:12px">${PAYICONS}</div>
-      <p class="note" style="margin:10px 0 0" id="coAfter">${C.cardPayment && co.pay!=="cash" ? t("pay_after") : t("co_after2")}</p>
-      <div id="sumupBox" hidden style="margin-top:14px"><div id="sumup-card"></div></div>
-    </div></div>
+      <button class="btn block ck-paybtn" type="submit" id="payBtn" ${C.cardPayment ? "" : "hidden"}>${T3("Payer maintenant","Pay now","ادفع هلق")}</button>
+      <button class="btn block ck-paybtn" type="submit" id="waSend" ${C.cardPayment ? "hidden" : ""}>${t("co_confirm")}</button>
+      <p class="note ck-after" id="coAfter">${t("pay_after")}</p>
+      <nav class="ck-legal"><a href="#retours">${T3("Remboursements","Refunds","الاسترجاع")}</a><a href="#livraison">${T3("Expédition","Shipping","الشحن")}</a><a href="#confidentialite">${T3("Confidentialité","Privacy","الخصوصية")}</a><a href="#cgv">${T3("Conditions de vente","Terms of sale","شروط البيع")}</a></nav>
+    </div>
+    <aside class="ck-side" id="ckSide">
+      <div id="coLines"></div>
+      <div class="code-row"><label class="sr" for="f-code">${t("code")}</label><input id="f-code" name="code" placeholder="${T3("Code de réduction","Discount code","كود الخصم")}" value="${esc(promoCode)}" autocomplete="off" autocapitalize="characters"><button class="btn ghost" type="button" id="codeBtn">${t("apply")}</button></div>
+      <p class="note" id="codeMsg" hidden></p>
+      <div id="coSum" class="ck-sum"></div>
+    </aside>
   </form></div>`;
 }
 function orderMessage(){
@@ -1161,18 +1165,23 @@ async function openRelayPicker(){
     });
   }catch(e){ const z = $("#Zone_Widget"); if(z) z.innerHTML = `<p class="note" style="padding:20px">${T3("La carte n'a pas pu se charger. Vérifiez votre connexion puis réessayez.","The map could not load. Check your connection and try again.","ما قدرت تتحمّل الخريطة. شوف الإنترنت وجرّب مرة تانية.")}</p>`; }
 }
+function ckLines(){
+  return cart.map((l,i)=>{ const p = byId(l.id); if(!p) return ""; const v = p.variants[l.v] || p.variants[0];
+    return `<div class="ck-line"><span class="ck-th"><img src="${img(v.img)}" alt=""><i>${l.q}</i></span><div><b>${esc(L(p).name)}</b><small>${esc(L(v))}</small><span class="ck-q"><button type="button" data-dec="${i}" aria-label="-">−</button><button type="button" data-inc="${i}" aria-label="+">+</button><button type="button" class="rm" data-rm="${i}">${t("remove")}</button></span></div><span class="ck-p">${eur(lineTotal(l))}</span></div>`; }).join("");
+}
 function bindCheckout(){
   const f = $("#coForm"); if(!f) return;
   const redraw = () => {
     const r = calc(co.mode);
-    $("#coLines").innerHTML = cartLines(); bindLines($("#coLines"), () => { if(!cart.length) route(); else redraw(); });
-    $("#coSum").innerHTML = sumRows(r, true);
+    $("#coLines").innerHTML = ckLines(); bindLines($("#coLines"), () => { if(!cart.length) route(); else redraw(); });
+    $("#coSum").innerHTML = `<div class="sum"><span>${t("subtotal")}</span><span>${eur(r.sub)}</span></div>${r.discounts.map(d=>`<div class="sum ok"><span>${promoLabel(d)}</span><span>−${eur(d.amount)}</span></div>`).join("")}<div class="sum"><span>${T3("Expédition","Shipping","الشحن")}</span><span>${r.delivery?eur(r.delivery):T3("GRATUIT","FREE","مجاني")}</span></div>${giftOK(r)?`<div class="sum ok"><span>🎁 ${t("gift_line")} : ${esc(giftName())}</span><span>${t("co_free")}</span></div>`:""}<div class="sum ck-total"><span>${t("co_total")}</span><span><small>EUR</small> ${eur(r.total)}</span></div>`;
+    const tt = $("#ckTopTotal"); if(tt) tt.textContent = eur(r.total);
     const m = $("#codeMsg");
     if(r.code){ m.hidden = false; m.style.color = r.code.ok ? "var(--ok)" : "var(--warn)"; m.textContent = r.code.ok ? t("code_ok") : (r.code.reason==="min" ? t("code_min",{m:eur(r.code.min)}) : t("code_bad")); } else m.hidden = true;
   };
   f.addEventListener("input", e => {
     const el = e.target;
-    if(el.name==="mode"){ co.mode = el.value; $("#addrField").hidden = co.mode==="relay"; $("#relayBox").hidden = co.mode!=="relay"; const pc = $("#payCash"); if(pc){ pc.hidden = co.mode!=="home"; if(co.mode!=="home" && co.pay==="cash"){ co.pay = "card"; const r = document.querySelector('input[name=pay][value=card]'); if(r) r.checked = true; $("#payBtn").hidden = false; $("#waSend").hidden = true; $("#coAfter").textContent = t("pay_after"); } } if(co.mode==="relay" && !co.relay) openRelayPicker(); redraw(); }
+    if(el.name==="mode"){ co.mode = el.value; $("#addrField").hidden = co.mode==="relay"; $("#relayBox").hidden = co.mode!=="relay"; if(co.mode==="relay" && !co.relay) openRelayPicker(); redraw(); }
     else if(el.name==="pay"){ co.pay = el.value; const card = co.pay!=="cash"; $("#payBtn").hidden = !card; $("#waSend").hidden = card; $("#coAfter").textContent = card ? t("pay_after") : t("co_after2"); }
     else if(el.name==="code"){ return; }
     else if(el.name in co){ co[el.name] = el.value; }
@@ -1180,7 +1189,7 @@ function bindCheckout(){
   });
   f.addEventListener("submit", e => {
     e.preventDefault();
-    const need = [$("#f-name"), $("#f-phone")]; if(co.mode==="home" || co.mode==="colissimo") need.push($("#f-addr"));
+    const need = [$("#f-email"), $("#f-name"), $("#f-phone")]; if(co.mode==="colissimo") need.push($("#f-addr"));
     if(co.mode==="relay" && !co.relay){ $("#relayBox").classList.add("err"); toast(T3("Choisissez votre point relais sur la carte","Choose your pickup point on the map","اختار نقطة الاستلام عالخريطة")); openRelayPicker(); return; }
     let ok = true;
     need.forEach(el => { const bad = !el.value.trim() || (el.validity && !el.validity.valid); el.style.borderColor = bad ? "var(--warn)" : ""; if(bad) ok = false; });
@@ -1190,6 +1199,7 @@ function bindCheckout(){
     sendOrder();
   });
   f.addEventListener("click", e => { if(e.target.closest("[data-relay]")){ e.preventDefault(); openRelayPicker(); } });
+  const tg = $("#ckToggle"); if(tg) tg.onclick = () => { const o = !$("#ckSide").classList.contains("open"); $("#ckSide").classList.toggle("open", o); tg.setAttribute("aria-expanded", String(o)); tg.querySelector("u").textContent = o ? T3("Masquer le récapitulatif de la commande","Hide order summary","خبّي ملخّص الطلب") : T3("Afficher le récapitulatif de la commande","Show order summary","اعرض ملخّص الطلب"); };
   $("#codeBtn").onclick = () => { promoCode = $("#f-code").value.trim().toUpperCase(); store.set("dl_code", promoCode); redraw(); };
   $("#f-code").addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); $("#codeBtn").click(); } });
   redraw();
@@ -1207,7 +1217,7 @@ const PAGES = {
     <p>Notre idée est simple : tout le monde mérite des draps qui sentent bon le propre, des serviettes épaisses et une jolie nappe pour recevoir, sans y laisser son budget.</p>
     <p>Une question, une taille introuvable ? Écrivez-nous à <b>${C.email}</b> ou appelez le <b dir="ltr">${C.phoneDisplay}</b> : on répond vite, en français ou en arabe.</p>`),
   "livraison": () => textPage(t("livraison"), `
-    <h2>Livraison à domicile sur Amiens</h2><p>Nous livrons nous-mêmes à Amiens et dans les communes voisines, sous 48 heures ouvrées après confirmation. ${feeFr(C.deliveryFee, C.freeDeliveryFrom)} Nous vous appelons pour convenir du créneau.</p>
+    <h2>Colissimo à domicile</h2><p>Votre colis est déposé dans votre boîte aux lettres, partout en France métropolitaine, en 2 jours ouvrés après expédition. Frais : ${eur(C.colissimoFee)}. Vous recevez le numéro de suivi dès l'envoi.</p>
     <h2>Partout en France : point relais Mondial Relay</h2><p>Choisissez « Point relais » à la commande, puis votre point relais directement sur la carte. Expédition sous 48 heures ouvrées, livraison en 3 à 5 jours. ${feeFr(C.relayFee, C.relayFreeFrom)} Vous recevez le numéro de suivi dès l'envoi.</p>`),
   "retours": () => textPage(t("retours"), `
     <p>Vous avez <b>14 jours</b> à compter de la réception pour changer d'avis, sans avoir à vous justifier (droit de rétractation, article L221-18 du Code de la consommation).</p>
@@ -1228,8 +1238,8 @@ const PAGES = {
     <h2>3. Produits</h2><p>Linge de maison neuf, présenté avec photos et caractéristiques principales. Les couleurs peuvent légèrement varier selon l'écran. Offre valable dans la limite des stocks disponibles.</p>
     <h2>4. Prix</h2><p>Prix en euros, toutes taxes comprises, hors frais de livraison éventuels indiqués avant la validation. Les offres par lot (ex. 3 torchons pour 5 €) s'appliquent automatiquement au panier.</p>
     <h2>5. Commande</h2><p>Le client sélectionne ses articles, choisit le mode de réception, renseigne ses coordonnées et accepte les présentes CGV, puis valide sa commande sur le site. Le contrat est conclu à la confirmation écrite de Dar Lin Maison (disponibilité et total), envoyée par e-mail ou SMS.</p>
-    <h2>6. Paiement</h2><p>Paiement en ligne par carte bancaire, Apple Pay ou Google Pay, traité de façon sécurisée par SumUp (Dar Lin Maison n'a jamais accès à vos données bancaires), ou paiement à la livraison à domicile sur Amiens, en espèces ou carte bancaire.</p>
-    <h2>7. Réception</h2><p>Livraison à domicile à Amiens et environs sous 48 h ouvrées (${C.deliveryFee ? eur(C.deliveryFee) + ", offerte dès " + eur(C.freeDeliveryFrom) : "offerte"}), ou envoi en point relais Mondial Relay en France métropolitaine (${C.relayFee ? eur(C.relayFee) + ", offert dès " + eur(C.relayFreeFrom) : "offert"} ; expédition sous 48 h ouvrées, livraison en 3 à 5 jours). Le risque de perte est transféré au client à la remise du colis.</p>
+    <h2>6. Paiement</h2><p>Paiement en ligne par carte bancaire, Apple Pay ou Google Pay, traité de façon sécurisée par SumUp (Dar Lin Maison n'a jamais accès à vos données bancaires).</p>
+    <h2>7. Réception</h2><p>Envoi en point relais Mondial Relay en France métropolitaine (${C.relayFee ? eur(C.relayFee) : "offert"} ; expédition sous 48 h ouvrées, livraison en 3 à 5 jours), ou livraison à domicile par Colissimo (${eur(C.colissimoFee)} ; 2 jours ouvrés après expédition). Le risque de perte est transféré au client à la remise du colis.</p>
     <h2>8. Droit de rétractation</h2><p>Le client dispose de 14 jours à compter de la réception pour se rétracter sans motif (art. L221-18 du Code de la consommation), en informant Dar Lin Maison par e-mail. Les articles sont retournés neufs, non lavés et dans leur emballage d'origine. Le remboursement intervient sous 14 jours par le même moyen de paiement.</p>
     <h2>9. Garanties</h2><p>Les produits bénéficient de la garantie légale de conformité (art. L217-3 et suivants du Code de la consommation) pendant 2 ans à compter de la délivrance, et de la garantie des vices cachés (art. 1641 et suivants du Code civil).</p>
     <h2>10. Médiation</h2><p>En cas de litige non résolu, le client peut recourir gratuitement au médiateur de la consommation : ${TODO("nom et site du médiateur à compléter après adhésion")}. Plateforme européenne de règlement des litiges : ec.europa.eu/consumers/odr.</p>
@@ -1267,7 +1277,7 @@ function route(){
   const pm = !location.hash && location.pathname.match(/^\/p\/([a-z0-9-]+)$/);
   const h = pm ? "p-" + pm[1] : (location.hash || "#accueil").slice(1) || "accueil";
   const v = $("#view"); let html = null;
-  document.body.classList.toggle("buying", h.startsWith("p-") || h==="commande");
+  document.body.classList.toggle("buying", h.startsWith("p-") || h==="commande"); document.body.classList.toggle("ckout", h==="commande");
   const rvOpen = h==="avis" || h.startsWith("avis-");
   if(h==="accueil" || rvOpen) html = home();
   else if(CPAGES.find(x=>x.slug===h)){ const cp = CPAGES.find(x=>x.slug===h); html = `<div class="wrap prose"><div class="page-head" style="padding-inline:0"><h1>${esc(LBL(cp,"title"))}</h1></div>${md(LBL(cp,"body"))}</div>`; }
@@ -1286,7 +1296,7 @@ function route(){
   const sel = $("#sortSel"); if(sel) sel.onchange = () => { store.set("dl_sort", sel.value); route(); };
   const ist = $("#inStock"); if(ist) ist.onchange = () => { store.set("dl_instock", ist.checked); const y = scrollY; route(); scrollTo(0,y); };
   const p = h.startsWith("p-") && byId(h.slice(2));
-  if(!p){ productLD(null); setMeta("Dar Lin Maison, linge de maison à Amiens : parures de draps, draps housse, serviettes, nappes et rideaux de marque à petits prix. Livraison sur Amiens, retrait au marché, paiement sécurisé.", "https://darlinmaison.fr/amb-hero.jpg"); }
+  if(!p){ productLD(null); setMeta("Dar Lin Maison, linge de maison à Amiens : parures de draps, draps housse, serviettes, nappes et rideaux de marque à petits prix. Livraison offerte partout en France, paiement sécurisé.", "https://darlinmaison.fr/amb-hero.jpg"); }
   document.title = p ? `${p.fr.name} – Dar Lin Maison` : (TITLES[h] || "Dar Lin Maison – Linge de maison à Amiens");
   window.scrollTo(0,0);
   if(rvOpen){ const pid = h.startsWith("avis-") ? h.slice(5) : ""; setTimeout(() => openReviewForm(byId(pid) ? pid : ""), 50); }

@@ -796,3 +796,67 @@ body, button, input, select, textarea, h1, h2, h3, h4, .h-sec, .btn, .nav a, .ey
 #Zone_Widget input{color:#111 !important; background:#fff !important; font-size:16px !important}
 #Zone_Widget button, #Zone_Widget .MRW-BtGo{color:#fff}
 .relay-body{background:var(--card)}
+
+/* ===== v27 : page de paiement façon checkout Shopify / Soya ===== */
+body.ckout .topbar, body.ckout .nav, body.ckout #searchBtn, body.ckout #acctBtn, body.ckout .langs, body.ckout .burger, body.ckout footer, body.ckout .reas, body.ckout .chat{display:none !important}
+body.ckout .hdr{border-bottom:1px solid var(--line)}
+.ck{max-width:1100px; margin:0 auto}
+.ck-grid{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); min-height:70vh}
+.ck-main{padding:36px 44px 56px 20px; max-width:620px; justify-self:end; width:100%}
+.ck-side{background:var(--surface); border-inline-start:1px solid var(--line); padding:36px 20px 40px 40px}
+.ck-sec{margin-bottom:28px}
+.ck-sec h2{font-size:1.3rem !important; font-weight:600; margin:0 0 14px}
+.ck-sub{margin:-6px 0 12px; font-size:.88rem; color:var(--muted)}
+.ck .field label{font-size:.82rem}
+.ck .field input, .ck .field textarea{border-radius:8px; padding:13px 14px; background:var(--card); font-size:16px}
+.ck-ship, .ck-pay{border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card)}
+.ck-opt{display:grid; grid-template-columns:20px 1fr auto; gap:12px; align-items:center; padding:16px; cursor:pointer; border-bottom:1px solid var(--line); margin:0}
+.ck-opt:last-child{border-bottom:0}
+.ck-opt:has(input:checked), .ck-opt.on{background:var(--surface); box-shadow:inset 0 0 0 1px var(--ink); border-radius:10px}
+.ck-opt input{accent-color:var(--ink); width:18px; height:18px; margin:0}
+.ck-o b{display:block; font-weight:500; font-size:.95rem}
+.ck-o small{display:block; font-size:.82rem; color:var(--muted); margin-top:2px}
+.ck-opt em{font-style:normal; font-weight:600; font-size:.9rem}
+.ck-ship .relaybox{padding:0 16px 14px; margin:0}
+.ck-icons{margin:0 !important; gap:4px}
+.ck-icons svg, .ck-icons img{height:20px}
+.ck-paynote{display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:22px 24px; background:var(--bg); color:var(--muted); font-size:.88rem}
+.ck-paynote p{margin:0; max-width:40ch}
+.ck-note-sec{margin-bottom:12px}
+.ck-cgv{display:flex; gap:10px; align-items:flex-start; margin:6px 0 16px; font-size:.88rem}
+.ck-cgv input{margin-top:3px; width:18px; height:18px; accent-color:var(--ink)}
+.ck-paybtn{min-height:58px; font-size:1.05rem; font-weight:600; border-radius:10px; background:var(--ink); border-color:var(--ink); color:var(--bg)}
+.ck-after{margin:10px 0 0; font-size:.8rem}
+.ck-legal{display:flex; flex-wrap:wrap; gap:16px; margin-top:28px; padding-top:16px; border-top:1px solid var(--line); font-size:.8rem}
+.ck-legal a{color:var(--muted)}
+.ck-line{display:grid; grid-template-columns:64px 1fr auto; gap:14px; align-items:center; margin-bottom:16px}
+.ck-th{position:relative; width:64px; height:64px; border-radius:8px; border:1px solid var(--line); background:#fff}
+.ck-th img{width:100%; height:100%; object-fit:cover; border-radius:8px}
+.ck-th i{position:absolute; top:-8px; inset-inline-end:-8px; min-width:22px; height:22px; border-radius:11px; background:var(--muted); color:#fff; font-style:normal; font-size:.75rem; font-weight:600; display:grid; place-items:center; padding:0 6px}
+.ck-line b{display:block; font-weight:500; font-size:.9rem; line-height:1.3}
+.ck-line small{display:block; font-size:.8rem; color:var(--muted)}
+.ck-q{display:flex; gap:6px; align-items:center; margin-top:4px}
+.ck-q button{border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; width:26px; height:26px; line-height:1; cursor:pointer}
+.ck-q .rm{border:0; background:none; width:auto; text-decoration:underline; font-size:.78rem; color:var(--muted)}
+.ck-p{font-weight:500; font-size:.92rem}
+.ck-side .code-row{margin:8px 0 18px}
+.ck-side .code-row input{border-radius:8px; text-transform:none; padding:12px 14px; background:var(--card)}
+.ck-side .code-row .btn{border-radius:8px}
+.ck-sum{display:flex; flex-direction:column; gap:10px; font-size:.92rem}
+.ck-sum .sum{display:flex; justify-content:space-between; gap:10px}
+.ck-total{font-size:1.25rem; font-weight:700; margin-top:6px}
+.ck-total small{font-size:.75rem; color:var(--muted); font-weight:400; margin-inline-end:4px}
+.ck-sumtoggle{display:none}
+@media (max-width:860px){
+  .ck-grid{grid-template-columns:1fr}
+  .ck-main{padding:22px 20px 40px; max-width:none; justify-self:stretch; order:2}
+  .ck-side{order:1; display:none; border-inline-start:0; border-bottom:1px solid var(--line); padding:20px}
+  .ck-side.open{display:block}
+  .ck-sumtoggle{display:flex; width:100%; justify-content:space-between; align-items:center; gap:10px; padding:16px 20px; background:var(--surface); border:0; border-bottom:1px solid var(--line); color:var(--ink); font:inherit; font-size:.9rem; cursor:pointer}
+  .ck-sumtoggle span{display:flex; align-items:center; gap:8px}
+  .ck-sumtoggle svg{width:20px; height:20px}
+  .ck-sumtoggle u{text-decoration:none; color:var(--ink)}
+  .ck-sumtoggle b{font-size:1.05rem}
+  .ck-sumtoggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .ck-opt{grid-template-columns:20px 1fr; } .ck-opt em, .ck-icons{grid-column:2}
+}
