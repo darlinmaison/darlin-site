@@ -24,9 +24,9 @@
   "surface": "#EFEBE6",
   "text": "#181A29",
   "fontTitles": "Instrument Serif",
-  "fontText": "Instrument Sans",
+  "fontText": "Roboto",
   "fontArabic": "Amiri",
-  "radius": 2,
+  "radius": 12,
   "spacing": 72
  },
  "hero": {
