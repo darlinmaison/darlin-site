@@ -516,7 +516,7 @@ function shell(){
   const own = Array.isArray(SITE.nav) && SITE.nav.length ? SITE.nav.filter(n => n.on !== false && okHref(n.href||"")) : null;
   const nav = [...(SEASON ? [{href:"#saison", label:SEASON.emoji+" "+SL(SEASON.eyebrow), cls:"nav-season"}] : []),
     ...(own ? own.map(n => ({href:n.href, label:esc(LBL(n,"label")), ext:ext(n.href)}))
-      : [...CATS.map(c => ({href:"#"+c.id, label:esc(T[lang]["nav_"+c.id] || L(c))})), {href:"#affaires", label:t("nav_affaires")}, {href:"#marche", label:t("nav_marche")}])];
+      : [...CATS.map(c => ({href:"#"+c.id, label:esc(T[lang]["nav_"+c.id] || L(c))})), {href:"#best", label:T3("Best-sellers","Best sellers","الأكثر مبيعاً")}])];
   const TOP = (SITE.topbar && (SITE.topbar[lang]||[]).length ? SITE.topbar : S.topbar) || {};
   app.innerHTML = `
   <div class="topbar"><div class="wrap">${(TOP[lang]||TOP.fr||[]).map((x,i)=>`<span class="tb${i===0?" on":""}">${esc(x)}</span>`).join("<span class=\"tbsep\">·</span>")}</div></div>
@@ -573,7 +573,7 @@ function bindChat(){
   $("#chatClose").onclick = () => open(false);
 }
 function footer(){
-  return `<footer><div class="wrap">
+  return `${reassure()}<footer><div class="wrap">
     <div class="fgrid">
       <div><a class="logo" href="#accueil" style="margin-bottom:14px">${LOGO.replace(/var\(--accent\)/g,"#F4ECE1")}<span><b style="color:#F4ECE1">Dar Lin Maison</b><small>LINGE DE MAISON</small></span></a><p style="margin:14px 0 0; font-size:.92rem; max-width:34ch">${t("f_about")}</p></div>
       <div><h4>${t("f_shop")}</h4><ul>${CATS.map(c=>`<li><a href="#${c.id}">${L(c)}</a></li>`).join("")}<li><a href="#affaires">${t("nav_affaires")}</a></li></ul></div>
@@ -646,7 +646,7 @@ const reassure = () => `<section class="reas" aria-label="${T3("Nos engagements"
 
 /* ---------- vues ---------- */
 const CPAGES = (Array.isArray(SITE.pages) ? SITE.pages : []).filter(x => x.on !== false && x.slug);
-const HOME_DEFAULT = ["hero","trust","cats","best","season","collections","new","small","reviews","story","reas","seo","join"];
+const HOME_DEFAULT = ["hero","trust","cats","best","season","collections","new","small","reviews","story","seo","join"];
 const HERO = Object.assign({}, S.hero, Object.fromEntries(Object.entries(SITE.hero || {}).filter(([k,v]) => v)));
 const heroTitle = () => { const own = SITE.hero && (SITE.hero["title_"+lang] || SITE.hero.title_fr); return own ? mdInline(own).replace(/\n/g,"<br>") : LBL(S.hero,"title"); };
 const okHref = h => /^#[a-z0-9-]{1,80}$/.test(h) || /^https:\/\/[^\s"'<>]{3,300}$/.test(h);
@@ -691,7 +691,7 @@ function home(){
     <div class="cats cats-rail">${CATS.map(c=>`<a class="cat" href="#${c.id}"><img src="${img(c.img)}" alt="" loading="lazy"><span>${L(c)}<small>${uniq(P.filter(p=>p.cat===c.id)).length} ${t("items")}</small></span></a>`).join("")}</div>
   </div></section>`,
     best: () => `<section class="sec" style="padding-top:0"><div class="wrap">
-    <div class="sec-head"><div><div class="eyebrow">${t("best_eyebrow")}</div><h2 class="h-sec">${t("best_h")}</h2></div><a href="#tout">${t("see_all")}</a></div>
+    <div class="sec-head"><div><div class="eyebrow">${t("best_eyebrow")}</div><h2 class="h-sec">${t("best_h")}</h2></div><a href="#best">${t("see_all")}</a></div>
     ${rail(uniq(stars).concat(uniq(P).filter(p=>!p.star)).slice(0,12))}
   </div></section>`,
     why: () => `<section class="sec band"><div class="wrap">
@@ -830,13 +830,18 @@ function listing(id){
   if(id==="saison") id = "cadeaux";
   if(id==="cadeaux"){ return `<div class="wrap"><div class="page-head"><div class="eyebrow">🎄 ${t("xmas_eyebrow")}</div><h1>${t("xmas_title")}</h1><p class="lede">${t("xmas_p")}</p>${GIFT_FROM?`<p class="xgift">🎁 ${giftPerk()}</p>`:""}</div>
     ${XMAS.slice().reverse().map(([k,f]) => { const l = P.filter(f).sort((a,b)=>(b.star?1:0)-(a.star?1:0)); return l.length ? `<section class="sec" style="padding-top:8px"><div class="sec-head"><h2 class="h-sec">${t(k)}</h2></div>${grid(l)}</section>` : ""; }).join("")}</div>`; }
-  if(id==="affaires"){ title = t("nav_affaires"); desc = t("affaires_p"); list = P.filter(p=>p.price<=5); }
+  if(id==="best"){ title = T3("Nos best-sellers","Best sellers","الأكثر مبيعاً"); list = P.filter(p=>p.star); }
+  else if(id==="affaires"){ title = t("nav_affaires"); desc = t("affaires_p"); list = P.filter(p=>p.price<=5); }
   else if(id==="tout"){ title = t("all_products"); list = P.slice(); }
   else { const c = CATS.find(c=>c.id===id); title = L(c); list = P.filter(p=>p.cat===id); }
   const sort = store.get("dl_sort", "pop");
   if(sort==="up") list.sort((a,b)=>a.price-b.price);
   if(sort==="down") list.sort((a,b)=>b.price-a.price);
   if(sort==="pop") list.sort((a,b)=>(b.star?1:0)-(a.star?1:0));
+  if(sort==="new"){ const ix = new Map(P.map((p,i)=>[p.id,i])); list.sort((a,b)=>ix.get(b.id)-ix.get(a.id)); }
+  if(sort==="az") list.sort((a,b)=>L(a).name.localeCompare(L(b).name,"fr"));
+  if(sort==="za") list.sort((a,b)=>L(b).name.localeCompare(L(a).name,"fr"));
+  const inStock = store.get("dl_instock", false); if(inStock) list = list.filter(p=>p.stock!==0);
   return `<div class="wrap">
     <div class="page-head"><div class="eyebrow">Dar Lin Maison</div><h1>${esc(title)}</h1>${desc?`<p class="lede">${desc}</p>`:""}</div>
     <div class="toolbar">
@@ -844,8 +849,12 @@ function listing(id){
       <label><span class="sr">${t("sort")}</span><select id="sortSel">
         <option value="pop" ${sort==="pop"?"selected":""}>${t("sort_pop")}</option>
         <option value="up" ${sort==="up"?"selected":""}>${t("sort_up")}</option>
-        <option value="down" ${sort==="down"?"selected":""}>${t("sort_down")}</option></select></label>
+        <option value="down" ${sort==="down"?"selected":""}>${t("sort_down")}</option>
+        <option value="new" ${sort==="new"?"selected":""}>${T3("Nouveautés","Newest","الأجدد")}</option>
+        <option value="az" ${sort==="az"?"selected":""}>${T3("Alphabétique, A-Z","Alphabetical, A-Z","أبجدي، أ-ي")}</option>
+        <option value="za" ${sort==="za"?"selected":""}>${T3("Alphabétique, Z-A","Alphabetical, Z-A","أبجدي، ي-أ")}</option></select></label>
     </div>
+    <div class="lbar"><label class="lstock"><input type="checkbox" id="inStock" ${inStock?"checked":""}> ${T3("En stock uniquement","In stock only","المتوفر بس")}</label><span>${T3(`${uniq(list).length} produits`,`${uniq(list).length} products`,`${uniq(list).length} منتج`)}</span></div>
     ${grid(list)}
   </div>`;
 }
@@ -899,7 +908,6 @@ function product(id){
       </div>
     </div>
   </div>
-  ${reassure()}
   <div class="wrap">
     <section class="sec" id="rvsec" style="padding-top:48px"><div class="sec-head"><div><div class="eyebrow">${t("rv_h")}</div><h2 class="h-sec">${rv.length?revSummary(rv):t("rv_none")}</h2></div><button type="button" class="btn ghost" data-rvform="${p.id}">${t("rv_write")}</button></div>
       ${rv.length?`<div class="rgrid">${rv.map(revCard).join("")}</div>`:""}</section>
@@ -956,7 +964,7 @@ function bindProduct(){
 /* ---------- tiroir panier ---------- */
 function openDrawer(){
   const r = $("#drawerRoot");
-  r.innerHTML = `<div class="drawer-bg" id="dbg"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="${t("cart")}">
+  r.innerHTML = `<div class="drawer-bg" id="dbg"></div><aside class="drawer dsoya" role="dialog" aria-modal="true" aria-label="${t("cart")}">
     <div class="drawer-h"><h2>${t("cart")} <span class="dcount" id="dcount"></span></h2><button class="icon-btn" id="dclose" type="button" aria-label="Fermer">${I.close}</button></div>
     <div class="drawer-b" id="dbody"></div><div class="drawer-f" id="dfoot"></div></aside>`;
   $("#dbg").onclick = closeDrawer; $("#dclose").onclick = closeDrawer;
@@ -965,6 +973,12 @@ function openDrawer(){
 }
 function escClose(e){ if(e.key==="Escape") closeDrawer(); }
 function closeDrawer(){ $("#drawerRoot").innerHTML = ""; document.removeEventListener("keydown", escClose); }
+function drawerLines(){
+  return cart.map((l,i)=>{ const p = byId(l.id); if(!p) return ""; const v = p.variants[l.v] || p.variants[0];
+    return `<div class="dl"><a href="#p-${p.id}" class="dl-img"><img src="${img(v.img)}" alt=""></a><div class="dl-i"><a class="dl-n" href="#p-${p.id}">${esc(L(p).name)}</a>
+      <div class="dl-p">${eur(lineTotal(l))}</div><div class="dl-v">${esc(L(v))}${p.size?` / ${esc(p.size)}`:""}</div>
+      <div class="dl-q"><div class="qty"><button type="button" data-dec="${i}" aria-label="-">−</button><output>${l.q}</output><button type="button" data-inc="${i}" aria-label="+">+</button></div><button class="rm" type="button" data-rm="${i}">${t("remove")}</button></div></div></div>`; }).join("");
+}
 function cartLines(compact){
   return cart.map((l,i)=>{ const p = byId(l.id); if(!p) return ""; const v = p.variants[l.v] || p.variants[0];
     return `<div class="line"><img src="${img(v.img)}" alt=""><div><h4>${esc(L(p).name)}</h4><div class="v">${esc(L(v))}</div>
@@ -982,20 +996,18 @@ function drawDrawer(){
   if(!cart.length){ b.innerHTML = `<div class="empty"><p>${t("cart_empty")}</p><a class="btn ghost" href="#tout" id="dgo">${t("continue")}</a></div>`; f.innerHTML = ""; $("#dgo").onclick = closeDrawer; return; }
   const r = calc();
   const left = C.freeDeliveryFrom - r.net, pct = FREE_SHIP ? 100 : Math.max(0, Math.min(100, Math.round(r.net / C.freeDeliveryFrom * 100)));
-  let ship = `<div class="dship"><p>${FREE_SHIP || left<=0 ? T3("Livraison offerte partout en France · <b>OFFERTE</b>","Delivery all over France · <b>FREE</b>","التوصيل لكل فرنسا · <b>مجاني</b>") : t("ship_left",{m:eur(left)})}</p><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  let ship = `<div class="dship"><p>${FREE_SHIP || left<=0 ? T3("Livraison en point relais en 3 à 5 jours <b>OFFERTE</b>","Pickup-point delivery in 3–5 days <b>FREE</b>","توصيل لنقطة استلام خلال ٣–٥ أيام <b>مجاني</b>") : t("ship_left",{m:eur(left)})}</p><div class="bar"><i style="width:${pct}%"></i></div></div>`;
   if(GIFT_EVERY){ ship += `<p class="dgift">${t("gift_ok",{g:esc(giftName())})}</p>`; } else if(GIFT_FROM){ const gl = GIFT_FROM - r.net; ship += `<p class="dgift">${gl>0 ? t("gift_left",{m:eur(gl)}) : t("gift_ok",{g:esc(giftName())})}</p>`; }
   const inCart = new Set(cart.map(l=>l.id));
   const ups = uniq(P.filter(p=>!inCart.has(p.id) && p.stock!==0 && p.active!==false && p.variants.length===1 && !(p.group && GROUP(p.group).length>1))).sort((a,b)=>a.price-b.price).slice(0,6);
-  b.innerHTML = ship + cartLines() + (ups.length?`<div class="dup"><h3>${T3("Complétez votre commande","Complete your order","كمّل طلبك")}</h3><div class="dup-rail">${ups.map(p=>`<div class="dup-c"><img src="${img(v0img(p))}" alt="" loading="lazy"><div><b>${esc(L(p).name)}</b><span>${eur(pc(p))}</span><button type="button" class="dup-add" data-up="${p.id}">${T3("+ Ajouter","+ Add","+ زيد")}</button></div></div>`).join("")}</div></div>`:"");
+  b.innerHTML = ship + drawerLines() + (ups.length?`<div class="dup"><h3>${T3("Complétez votre linge de maison !","Complete your home linen!","كمّل طقمك!")}</h3><div class="dup-rail">${ups.map(p=>`<div class="dup-c"><img src="${img(v0img(p))}" alt="" loading="lazy"><div><b>${esc(L(p).name)}</b><span>${eur(pc(p))}</span><button type="button" class="dup-add" data-up="${p.id}">${T3("+ Ajouter","+ Add","+ زيد")}</button></div></div>`).join("")}</div></div>`:"");
   bindLines(b, drawDrawer);
   b.querySelectorAll("[data-up]").forEach(x => x.onclick = () => { const ex = cart.find(l=>l.id===x.dataset.up && l.v===0); if(ex) ex.q++; else cart.push({id:x.dataset.up, v:0, q:1}); saveCart(); drawDrawer(); renderBadge(); });
   f.innerHTML = `${r.discounts.map(d=>`<div class="sum ok small"><span>${promoLabel(d)}</span><span>−${eur(d.amount)}</span></div>`).join("")}
-    <div class="sum total dtot"><span>${t("co_total")}</span><span>${eur(r.net)}</span></div>
-    <p class="dnote">${T3("Retour sous 14 jours · Paiement 100 % sécurisé","14-day returns · 100% secure payment","إرجاع خلال ١٤ يوم · دفع آمن ١٠٠٪")}</p>
-    <a class="btn block dgo" href="#commande" id="dco"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${T3("Commander","Checkout","كمّل الطلب")}</a>
-    <div class="drawer-pay">${PAYICONS}</div>
-    <button class="dcont" type="button" id="dcont">${t("continue")}</button>`;
-  $("#dco").onclick = closeDrawer; $("#dcont").onclick = closeDrawer;
+    <div class="sum total dtot"><span>${t("co_total")}</span><span>${(r.net/100).toFixed(2).replace(".",",")} €</span></div>
+    <p class="dnote">${T3("Retour sous 14 jours | Paiement 100 % sécurisé","14-day returns | 100% secure payment","إرجاع خلال ١٤ يوم | دفع آمن ١٠٠٪")}</p>
+    <a class="btn block dgo" href="#commande" id="dco"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${T3("Continuer","Continue","كمّل")}</a>`;
+  $("#dco").onclick = closeDrawer;
 }
 
 /* ---------- commande ---------- */
@@ -1194,7 +1206,7 @@ let tt;
 function toast(msg){ const r = $("#toastRoot"); r.innerHTML = `<div class="toast">${esc(msg)}</div>`; clearTimeout(tt); tt = setTimeout(()=>{ r.innerHTML=""; }, 2200); }
 
 /* ---------- routeur ---------- */
-const TITLES = {accueil:"Dar Lin Maison – Linge de maison à Amiens", cadeaux:"Idées cadeaux de Noël – Dar Lin Maison"};
+const TITLES = {best:"Nos best-sellers – Dar Lin Maison", accueil:"Dar Lin Maison – Linge de maison à Amiens", cadeaux:"Idées cadeaux de Noël – Dar Lin Maison"};
 function route(){
   const pm = !location.hash && location.pathname.match(/^\/p\/([a-z0-9-]+)$/);
   const h = pm ? "p-" + pm[1] : (location.hash || "#accueil").slice(1) || "accueil";
@@ -1203,7 +1215,7 @@ function route(){
   const rvOpen = h==="avis" || h.startsWith("avis-");
   if(h==="accueil" || rvOpen) html = home();
   else if(CPAGES.find(x=>x.slug===h)){ const cp = CPAGES.find(x=>x.slug===h); html = `<div class="wrap prose"><div class="page-head" style="padding-inline:0"><h1>${esc(LBL(cp,"title"))}</h1></div>${md(LBL(cp,"body"))}</div>`; }
-  else if(["affaires","tout","cadeaux","saison"].includes(h) || CATS.some(c=>c.id===h)) html = listing(h);
+  else if(["affaires","tout","cadeaux","saison","best"].includes(h) || CATS.some(c=>c.id===h)) html = listing(h);
   else if(h.startsWith("p-")) html = product(h.slice(2));
   else if(h==="commande") html = checkout();
   else if(PAGES[h]) html = PAGES[h]();
@@ -1216,6 +1228,7 @@ function route(){
   bindProduct(); bindCheckout();
   document.querySelectorAll("[data-rvform]").forEach(b => b.onclick = () => openReviewForm(b.dataset.rvform));
   const sel = $("#sortSel"); if(sel) sel.onchange = () => { store.set("dl_sort", sel.value); route(); };
+  const ist = $("#inStock"); if(ist) ist.onchange = () => { store.set("dl_instock", ist.checked); const y = scrollY; route(); scrollTo(0,y); };
   const p = h.startsWith("p-") && byId(h.slice(2));
   if(!p){ productLD(null); setMeta("Dar Lin Maison, linge de maison à Amiens : parures de draps, draps housse, serviettes, nappes et rideaux de marque à petits prix. Livraison sur Amiens, retrait au marché, paiement sécurisé.", "https://darlinmaison.fr/amb-hero.jpg"); }
   document.title = p ? `${p.fr.name} – Dar Lin Maison` : (TITLES[h] || "Dar Lin Maison – Linge de maison à Amiens");
