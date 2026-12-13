@@ -904,3 +904,7 @@ body.ckout .hdr{border-bottom:1px solid var(--line)}
 .rp-c, .rp-t{min-width:0}
 .rp-t b, .rp-t small{overflow-wrap:anywhere}
 @media (max-width:760px){ .rp{grid-template-columns:minmax(0,1fr)} .rp-me span{display:none} .rp-me{padding:0 12px} }
+html.rp-open, html.rp-open body{overflow:hidden; overscroll-behavior:none}
+.rp .rp-map{background:#e9eef2}
+@media (max-width:760px){ .rp{position:fixed; top:0; left:0; right:0; bottom:auto; height:100vh; height:100dvh; inset-inline:0} .rp-h{padding-top:calc(8px + env(safe-area-inset-top))} }
+.rp .leaflet-control-attribution{font-size:10px}

@@ -1175,7 +1175,8 @@ async function openRelayPicker(){
     <div class="rp-map" id="rpmap"></div>
     <div class="rp-list" id="rplist"><p class="rp-empty">${T3("Tapez votre adresse ou votre code postal pour voir les points relais autour de vous.","Type your address or postcode to see pickup points near you.","اكتب عنوانك أو الرمز البريدي لتشوف نقاط الاستلام حواليك.")}</p></div>
     <div class="rp-f"><button type="button" class="btn block" id="rok" disabled>${T3("Choisir ce point relais","Choose this pickup point","اختار هالنقطة")}</button></div></div>`;
-  const close = () => { if(map){ map.remove(); map = null; } root.innerHTML = ""; };
+  document.documentElement.classList.add("rp-open");
+  const close = () => { if(map){ map.remove(); map = null; } root.innerHTML = ""; document.documentElement.classList.remove("rp-open"); };
   $("#rbg").onclick = close; $("#rclose").onclick = close;
   $("#rok").onclick = () => { if(!picked) return; co.relay = picked; store.set("dl_co", co); const b = $("#relayBox"); if(b){ b.innerHTML = relayBoxHTML(); b.classList.remove("err"); } close(); };
   const list = $("#rplist");
@@ -1211,8 +1212,8 @@ async function openRelayPicker(){
   try{
     loadCSS("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css");
     if(!window.L) await loadJS("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js");
-    map = window.L.map("rpmap", {zoomControl:false, attributionControl:true}).setView([46.6, 2.4], 5); map.attributionControl.setPrefix(false);
-    window.L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {maxZoom:19, subdomains:"abcd", attribution:"© OpenStreetMap © CARTO"}).addTo(map);
+    map = window.L.map("rpmap", {zoomControl:false, attributionControl:true}).setView([49.894, 2.296], 12); map.attributionControl.setPrefix(false);
+    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
     window.L.control.zoom({position:"bottomright"}).addTo(map);
   }catch(e){ $("#rpmap").innerHTML = ""; }
   // recherche avec suggestions d'adresses
