@@ -1156,7 +1156,7 @@ const loadJS = src => new Promise((ok, ko) => { if(document.querySelector(`scrip
 const loadCSS = href => { if(!document.querySelector(`link[href="${href}"]`)){ const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l); } };
 const mrSearch = (q) => new Promise((ok, ko) => {
   const cb = "__mr" + Date.now() + Math.floor(Math.random()*1e4), sc = document.createElement("script");
-  const p = new URLSearchParams({method: cb, Brand: C.mrBrand, Country: "FR", PostCode: q.cp || "", ColLivMod: "24R", Weight: "", NbResults: "20", SearchDelay: "", SearchFar: "75", ClientContainerId: "x", VacationBefore: "", VacationAfter: "", Service: "", Latitude: q.lat != null ? String(q.lat) : "", Longitude: q.lng != null ? String(q.lng) : "", City: "", WidgetLanguage: "FR"});
+  const p = new URLSearchParams({method: cb, Brand: C.mrBrand, Country: "FR", PostCode: q.cp || "", ColLivMod: "24R", Weight: "", NbResults: "15", SearchDelay: "", SearchFar: "75", ClientContainerId: "x", VacationBefore: "", VacationAfter: "", Service: "", Latitude: q.lat != null ? String(q.lat) : "", Longitude: q.lng != null ? String(q.lng) : "", City: "", WidgetLanguage: "FR"});
   const done = () => { delete window[cb]; sc.remove(); };
   window[cb] = d => { done(); ok((d && d.PRList) || []); };
   sc.onerror = () => { done(); ko(new Error("mr")); };
