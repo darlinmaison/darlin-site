@@ -1057,11 +1057,11 @@ function checkout(){
       </section>
       <section class="ck-sec"><h2>${T3("Paiement","Payment","الدفع")}</h2><p class="ck-sub">${T3("Toutes les transactions sont sécurisées et chiffrées.","All transactions are secure and encrypted.","كل عمليات الدفع آمنة ومشفّرة.")}</p>
         ${C.cardPayment ? `<div class="ck-pay"><label class="ck-opt on"><input type="radio" name="pay" value="card" checked><span class="ck-o"><b>${T3("Carte bancaire","Credit card","بطاقة بنكية")}</b><small>${T3("CB, Visa, Mastercard, Apple Pay, Google Pay","CB, Visa, Mastercard, Apple Pay, Google Pay","CB، Visa، Mastercard، Apple Pay، Google Pay")}</small></span><span class="drawer-pay ck-icons">${PAYICONS}</span></label>
-          <div class="ck-paynote">${I.card.replace('<svg','<svg style="width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.2"')}<p>${T3("Après avoir cliqué sur « Payer maintenant », vous saisirez votre carte dans la fenêtre sécurisée de notre prestataire SumUp.","After clicking “Pay now”, you'll enter your card in the secure window of our provider SumUp.","بعد ما تكبس «ادفع هلق»، بتكتب بطاقتك بنافذة الدفع الآمنة تبع SumUp.")}</p></div></div>` : `<p class="ck-sub">${t("co_pay_txt")}</p>`}
+          <div class="ck-paynote">${I.card.replace('<svg','<svg style="width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.2"')}<p>${T3("Après avoir cliqué sur « Payer maintenant », vous serez redirigé vers la page de paiement sécurisée SumUp pour payer par carte, Apple Pay ou Google Pay, puis ramené automatiquement sur notre site.","After clicking “Pay now”, you'll be taken to SumUp's secure payment page to pay by card, Apple Pay or Google Pay, then brought back to our site automatically.","بعد ما تكبس «ادفع هلق»، بتنتقل لصفحة الدفع الآمنة تبع SumUp لتدفع بالبطاقة أو Apple Pay أو Google Pay، وبعدين بترجع لحالك عموقعنا.")}</p></div></div>` : `<p class="ck-sub">${t("co_pay_txt")}</p>`}
         <div id="sumupBox" hidden style="margin-top:14px"><div id="sumup-card"></div></div>
       </section>
-      <section class="ck-sec ck-note-sec"><div class="field"><label for="f-note">${t("co_note")}</label><textarea id="f-note" name="note" rows="2">${esc(co.note)}</textarea></div></section>
-      <label class="ck-cgv"><input type="checkbox" id="f-cgv"><span>${t("co_agree")} <a href="#cgv">${t("cgv")}</a></span></label>
+      <details class="ck-notebox" ${co.note?"open":""}><summary>${T3("Ajouter un message (facultatif)","Add a message (optional)","زيد رسالة (اختياري)")}</summary><div class="field"><label class="sr" for="f-note">${t("co_note")}</label><textarea id="f-note" name="note" rows="2">${esc(co.note)}</textarea></div></details>
+      <p class="ck-cgvtxt">${T3("En cliquant sur « Payer maintenant », vous passez une commande avec obligation de paiement et acceptez nos ","By clicking “Pay now”, you place an order with an obligation to pay and accept our ","بكبستك على «ادفع هلق» بتأكّد طلب مع التزام بالدفع وبتقبل ")}<a href="#cgv">${T3("conditions générales de vente","terms of sale","شروط البيع")}</a>.</p>
       <p class="note" id="coErr" hidden style="color:var(--warn)">${t("co_fill")}</p>
       <button class="btn block ck-paybtn" type="submit" id="payBtn" ${C.cardPayment ? "" : "hidden"}>${T3("Payer maintenant","Pay now","ادفع هلق")}</button>
       <button class="btn block ck-paybtn" type="submit" id="waSend" ${C.cardPayment ? "hidden" : ""}>${t("co_confirm")}</button>
@@ -1110,6 +1110,7 @@ async function startCardPayment(){
       body: JSON.stringify({cart, mode: co.mode, code: promoCode, customer: {name: co.name, phone: co.phone, email: co.email, addr: shipAddr(), note: co.note}, lang})});
     const data = await res.json();
     if(!res.ok || !data.checkoutId) throw new Error(data.error || "checkout");
+    if(data.url){ store.set("dl_pay", {id: data.checkoutId, ref: data.reference, t: Date.now()}); btn.textContent = T3("Redirection vers le paiement sécurisé…","Opening secure payment…","عم نفتح صفحة الدفع الآمنة…"); location.href = data.url; return; }
     await loadSumUp();
     $("#sumupBox").hidden = false; btn.hidden = true;
     window.SumUpCard.mount({ id: "sumup-card", checkoutId: data.checkoutId, locale: lang==="fr" ? "fr-FR" : "en-GB", currency: "EUR", amount: (data.total/100).toFixed(2),
@@ -1126,6 +1127,18 @@ function loadSumUp(){
   return new Promise((ok, ko) => { if(window.SumUpCard) return ok();
     const sc = document.createElement("script"); sc.src = "https://gateway.sumup.com/gateway/ecom/card/v2/sdk.js"; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
 }
+async function payReturn(){
+  const qs = new URLSearchParams(location.search); const pend = store.get("dl_pay", null);
+  if(!qs.has("paiement") && !qs.has("checkout_id")) return;
+  const id = qs.get("checkout_id") || (pend && pend.id); const ref = qs.get("paiement") || (pend && pend.ref) || "";
+  history.replaceState(null, "", location.pathname + "#commande");
+  if(!id) return route();
+  $("#view").innerHTML = `<div class="wrap"><div class="page-head"><h1>${T3("Vérification du paiement…","Checking payment…","عم نتأكد من الدفع…")}</h1></div></div>`;
+  let st = {};
+  for(let i=0; i<6; i++){ st = await fetch("/api/status?id=" + encodeURIComponent(id)).then(r => r.json()).catch(() => ({})); if(st.status === "PAID" || st.status === "FAILED") break; await new Promise(r => setTimeout(r, 1500)); }
+  if(st.status === "PAID"){ store.set("dl_pay", null); paidRef = ref; orderDone(ref, true); }
+  else { route(); toast(T3("Le paiement n'a pas abouti. Votre panier est conservé : vous pouvez réessayer.","The payment did not go through. Your cart is saved: you can try again.","الدفع ما تمّ. سلتك محفوظة وفيك تجرّب مرة تانية.")); }
+}
 function orderDone(ref, paid){
   cart = []; saveCart(); promoCode = ""; store.set("dl_code", "");
   $("#view").innerHTML = `<div class="wrap"><div class="page-head"><div class="eyebrow">Dar Lin Maison</div><h1>${paid ? t("thanks_h") : t("order_ok_h")}</h1><p class="lede">${t(paid ? "paid_ok_p" : "order_ok_p",{ref:esc(ref)})}</p></div>
@@ -1141,29 +1154,78 @@ function relayBoxHTML(){
 }
 const loadJS = src => new Promise((ok, ko) => { if(document.querySelector(`script[src="${src}"]`)) return ok(); const x = document.createElement("script"); x.src = src; x.onload = ok; x.onerror = ko; document.head.appendChild(x); });
 const loadCSS = href => { if(!document.querySelector(`link[href="${href}"]`)){ const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l); } };
+const mrSearch = (q) => new Promise((ok, ko) => {
+  const cb = "__mr" + Date.now() + Math.floor(Math.random()*1e4), sc = document.createElement("script");
+  const p = new URLSearchParams({method: cb, Brand: C.mrBrand, Country: "FR", PostCode: q.cp || "", ColLivMod: "24R", Weight: "", NbResults: "20", SearchDelay: "", SearchFar: "75", ClientContainerId: "x", VacationBefore: "", VacationAfter: "", Service: "", Latitude: q.lat != null ? String(q.lat) : "", Longitude: q.lng != null ? String(q.lng) : "", City: "", WidgetLanguage: "FR"});
+  const done = () => { delete window[cb]; sc.remove(); };
+  window[cb] = d => { done(); ok((d && d.PRList) || []); };
+  sc.onerror = () => { done(); ko(new Error("mr")); };
+  sc.src = "https://widget.mondialrelay.com/parcelshop-picker/v4_0/services/parcelshop-picker.svc/SearchPR?" + p.toString();
+  document.head.appendChild(sc); setTimeout(() => { if(window[cb]){ done(); ko(new Error("timeout")); } }, 10000);
+});
+const geoSearch = q => fetch("https://api-adresse.data.gouv.fr/search/?limit=5&q=" + encodeURIComponent(q)).then(r => r.json()).then(d => (d.features||[]).map(f => ({label: f.properties.label, lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], cp: f.properties.postcode})));
+const kmTxt = m => m < 1000 ? Math.round(m/10)*10 + " m" : (m/1000).toFixed(1).replace(".", ",") + " km";
+const todayHours = html => { try{ const day = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()]; const m = String(html||"").match(new RegExp("<th>" + day + "</th>((?:<td>[^<]*</td>)+)")); if(!m) return ""; const h = [...m[1].matchAll(/<td>([^<]*)<\/td>/g)].map(x=>x[1]).filter(x=>x && x!=="-").map(x=>x.replace(/h/g, ":")); return h.length ? T3("Aujourd'hui : ","Today: ","اليوم: ") + h.join(", ") : T3("Fermé aujourd'hui","Closed today","مسكّر اليوم"); }catch(e){ return ""; } };
 async function openRelayPicker(){
-  const root = $("#drawerRoot"); let picked = null;
-  root.innerHTML = `<div class="drawer-bg" id="rbg"></div><div class="relay-modal" role="dialog" aria-modal="true" aria-label="${T3("Choisir un point relais","Choose a pickup point","اختار نقطة استلام")}">
-    <div class="drawer-h"><h2>${T3("Choisir mon point relais","Choose my pickup point","اختار نقطة الاستلام")}</h2><button class="icon-btn" type="button" id="rclose" aria-label="${t("close")}">${I.close}</button></div>
-    <div class="relay-body"><div id="Zone_Widget"><p class="note" style="padding:20px">${T3("Chargement de la carte…","Loading the map…","عم تتحمّل الخريطة…")}</p></div><input type="hidden" id="Target_Widget"></div>
-    <div class="relay-foot"><button type="button" class="btn block" id="rok" disabled>${T3("Choisir ce point relais","Choose this pickup point","اختار هالنقطة")}</button></div></div>`;
-  const close = () => { root.innerHTML = ""; };
+  const root = $("#drawerRoot"); let picked = null, map = null, markers = [], pts = [], center = null;
+  root.innerHTML = `<div class="drawer-bg" id="rbg"></div><div class="rp" role="dialog" aria-modal="true" aria-label="${T3("Choisir un point relais","Choose a pickup point","اختار نقطة استلام")}">
+    <div class="rp-h"><button class="icon-btn" type="button" id="rclose" aria-label="${t("close")}">${I.close}</button><b>${T3("Point relais","Pickup point","نقطة الاستلام")}</b><span></span></div>
+    <div class="rp-s"><div class="rp-in">${I.search||""}<input id="rpq" type="search" autocomplete="off" placeholder="${T3("Adresse, code postal ou ville","Address, postcode or town","العنوان أو الرمز البريدي أو المدينة")}" enterkeyhint="search"></div>
+      <button type="button" class="rp-me" id="rpme" aria-label="${T3("Autour de moi","Near me","حواليّ")}">${I.pin}<span>${T3("Autour de moi","Near me","حواليّ")}</span></button><div class="rp-sug" id="rpsug" hidden></div></div>
+    <div class="rp-map" id="rpmap"></div>
+    <div class="rp-list" id="rplist"><p class="rp-empty">${T3("Tapez votre adresse ou votre code postal pour voir les points relais autour de vous.","Type your address or postcode to see pickup points near you.","اكتب عنوانك أو الرمز البريدي لتشوف نقاط الاستلام حواليك.")}</p></div>
+    <div class="rp-f"><button type="button" class="btn block" id="rok" disabled>${T3("Choisir ce point relais","Choose this pickup point","اختار هالنقطة")}</button></div></div>`;
+  const close = () => { if(map){ map.remove(); map = null; } root.innerHTML = ""; };
   $("#rbg").onclick = close; $("#rclose").onclick = close;
   $("#rok").onclick = () => { if(!picked) return; co.relay = picked; store.set("dl_co", co); const b = $("#relayBox"); if(b){ b.innerHTML = relayBoxHTML(); b.classList.remove("err"); } close(); };
+  const list = $("#rplist");
+  const select = (i, fromMap) => {
+    const p = pts[i]; if(!p) return;
+    picked = {id: p.ID, name: p.Nom, addr: [p.Adresse1, p.Adresse2].filter(Boolean).join(" "), cp: p.CP, city: p.Ville};
+    list.querySelectorAll(".rp-c").forEach((c, k) => c.classList.toggle("on", k===i));
+    markers.forEach((m, k) => m.setIcon(pinIcon(k, k===i)));
+    const ok = $("#rok"); ok.disabled = false; ok.textContent = T3("Choisir ","Choose ","اختار ") + p.Nom;
+    if(map) map.panTo([p._lat, p._lng]);
+    if(fromMap){ const c = list.children[i]; if(c) c.scrollIntoView({block:"nearest", behavior:"smooth"}); }
+  };
+  const pinIcon = (k, on) => window.L.divIcon({className:"", html:`<span class="rp-pin${on?" on":""}"><i>${k+1}</i></span>`, iconSize:[30,38], iconAnchor:[15,36]});
+  const show = async q => {
+    list.innerHTML = `<p class="rp-empty">${T3("Recherche des points relais…","Looking for pickup points…","عم ندوّر على نقاط الاستلام…")}</p>`;
+    try{
+      const r = await mrSearch(q);
+      center = q.lat != null ? [q.lat, q.lng] : null;
+      pts = r.map(p => ({...p, _lat: parseFloat(String(p.Lat).replace(",", ".")), _lng: parseFloat(String(p.Long).replace(",", "."))})).filter(p => isFinite(p._lat) && isFinite(p._lng));
+      if(!center && pts[0]) center = [pts[0]._lat, pts[0]._lng];
+      const dist = p => center && map ? map.distance(center, [p._lat, p._lng]) : 0;
+      if(!pts.length){ list.innerHTML = `<p class="rp-empty">${T3("Aucun point relais trouvé ici. Essayez une autre adresse.","No pickup point found here. Try another address.","ما لقينا نقاط هون. جرّب عنوان تاني.")}</p>`; return; }
+      markers.forEach(m => m.remove()); markers = [];
+      pts.forEach((p, k) => { const m = window.L.marker([p._lat, p._lng], {icon: pinIcon(k, false)}).addTo(map); m.on("click", () => select(k, true)); markers.push(m); });
+      map.fitBounds(window.L.latLngBounds(pts.slice(0, 8).map(p => [p._lat, p._lng]).concat(center ? [center] : [])), {padding:[30,30], maxZoom:16});
+      list.innerHTML = pts.map((p, k) => `<button type="button" class="rp-c" data-k="${k}"><span class="rp-n">${k+1}</span><span class="rp-t"><b>${esc(p.Nom)}</b><small>${esc([p.Adresse1,p.Adresse2].filter(Boolean).join(" "))}, ${esc(p.CP)} ${esc(p.Ville)}</small><small class="rp-h2">${esc(todayHours(p.HoursHtmlTable))}</small></span><em>${center ? kmTxt(dist(p)) : ""}</em></button>`).join("");
+      list.querySelectorAll(".rp-c").forEach(c => c.onclick = () => select(+c.dataset.k, false));
+      list.scrollTop = 0;
+    }catch(e){ list.innerHTML = `<p class="rp-empty">${T3("La recherche n'a pas fonctionné. Vérifiez votre connexion puis réessayez.","Search failed. Check your connection and try again.","البحث ما زبط. شوف الإنترنت وجرّب مرة تانية.")}</p>`; }
+  };
   try{
     loadCSS("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css");
-    if(!window.jQuery) await loadJS("https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js");
     if(!window.L) await loadJS("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js");
-    await loadJS("https://widget.mondialrelay.com/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js");
-    const cp = (String(co.addr||"").match(/\b\d{5}\b/)||[])[0] || "";
-    $("#Zone_Widget").innerHTML = "";
-    { const z = $("#Zone_Widget"); const hideDemo = () => { const w = document.createTreeWalker(z, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())){ if(/démonstration|demonstration|environnement de production/i.test(n.nodeValue)){ const el = n.parentElement; if(el && el !== z){ el.style.display = "none"; if(el.parentElement && el.parentElement !== z && el.parentElement.textContent.trim() === el.textContent.trim()) el.parentElement.style.display = "none"; } } } }; hideDemo(); new MutationObserver(hideDemo).observe(z, {childList:true, subtree:true, characterData:true}); }
-    window.jQuery("#Zone_Widget").MR_ParcelShopPicker({
-      Target: "#Target_Widget", Brand: C.mrBrand, Country: "FR", PostCode: cp, ColLivMod: "24R", NbResults: "7",
-      Responsive: true, ShowResultsOnMap: true, AllowedCountries: "FR",
-      OnParcelShopSelected: d => { picked = { id: d.ID, name: d.Nom, addr: [d.Adresse1, d.Adresse2].filter(Boolean).join(" "), cp: d.CP, city: d.Ville }; const b = $("#rok"); if(b){ b.disabled = false; b.textContent = T3("Choisir : ","Choose: ","اختار: ") + d.Nom; } }
-    });
-  }catch(e){ const z = $("#Zone_Widget"); if(z) z.innerHTML = `<p class="note" style="padding:20px">${T3("La carte n'a pas pu se charger. Vérifiez votre connexion puis réessayez.","The map could not load. Check your connection and try again.","ما قدرت تتحمّل الخريطة. شوف الإنترنت وجرّب مرة تانية.")}</p>`; }
+    map = window.L.map("rpmap", {zoomControl:false, attributionControl:true}).setView([46.6, 2.4], 5); map.attributionControl.setPrefix(false);
+    window.L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {maxZoom:19, subdomains:"abcd", attribution:"© OpenStreetMap © CARTO"}).addTo(map);
+    window.L.control.zoom({position:"bottomright"}).addTo(map);
+  }catch(e){ $("#rpmap").innerHTML = ""; }
+  // recherche avec suggestions d'adresses
+  const inp = $("#rpq"), sug = $("#rpsug"); let tm = 0;
+  inp.addEventListener("input", () => { clearTimeout(tm); const v = inp.value.trim(); if(v.length < 3){ sug.hidden = true; return; }
+    tm = setTimeout(async () => { const r = await geoSearch(v).catch(() => []); if(!r.length){ sug.hidden = true; return; }
+      sug.innerHTML = r.map((x,k) => `<button type="button" data-k="${k}">${esc(x.label)}</button>`).join(""); sug.hidden = false;
+      sug.querySelectorAll("button").forEach(b => b.onclick = () => { const x = r[+b.dataset.k]; inp.value = x.label; sug.hidden = true; inp.blur(); show({lat:x.lat, lng:x.lng, cp:x.cp}); }); }, 250); });
+  inp.addEventListener("keydown", async e => { if(e.key!=="Enter") return; e.preventDefault(); sug.hidden = true; inp.blur(); const v = inp.value.trim(); if(/^\d{5}$/.test(v)) return show({cp:v}); const r = await geoSearch(v).catch(() => []); if(r[0]) show({lat:r[0].lat, lng:r[0].lng, cp:r[0].cp}); });
+  $("#rpme").onclick = () => { if(!navigator.geolocation) return; $("#rpme").disabled = true;
+    navigator.geolocation.getCurrentPosition(p => { $("#rpme").disabled = false; inp.value = T3("Ma position","My location","موقعي"); show({lat:p.coords.latitude, lng:p.coords.longitude}); }, () => { $("#rpme").disabled = false; toast(T3("Position indisponible : tapez votre adresse.","Location unavailable: type your address.","ما قدرنا نعرف موقعك، اكتب عنوانك.")); }, {timeout:8000}); };
+  // départ : adresse ou code postal déjà connus
+  const known = String(co.addr||"").trim(), cp = (known.match(/\b\d{5}\b/)||[])[0];
+  if(known.length > 5){ inp.value = known.replace(/\n/g, " "); const r = await geoSearch(known).catch(() => []); if(r[0]) show({lat:r[0].lat, lng:r[0].lng, cp:r[0].cp}); else if(cp) show({cp}); }
+  else setTimeout(() => inp.focus(), 250);
 }
 function ckLines(){
   return cart.map((l,i)=>{ const p = byId(l.id); if(!p) return ""; const v = p.variants[l.v] || p.variants[0];
@@ -1193,7 +1255,7 @@ function bindCheckout(){
     if(co.mode==="relay" && !co.relay){ $("#relayBox").classList.add("err"); toast(T3("Choisissez votre point relais sur la carte","Choose your pickup point on the map","اختار نقطة الاستلام عالخريطة")); openRelayPicker(); return; }
     let ok = true;
     need.forEach(el => { const bad = !el.value.trim() || (el.validity && !el.validity.valid); el.style.borderColor = bad ? "var(--warn)" : ""; if(bad) ok = false; });
-    const cg = $("#f-cgv"); if(!cg.checked){ ok = false; cg.parentElement.style.color = "var(--warn)"; } else cg.parentElement.style.color = "";
+
     $("#coErr").hidden = ok; if(!ok) return;
     if(C.cardPayment && co.pay!=="cash") return startCardPayment();
     sendOrder();
@@ -1343,5 +1405,5 @@ function nlInit(){
   }
 }
 window.addEventListener("hashchange", () => { const q = $("#q"); if(q) q.value = ""; route(); });
-shell(); route(); nlInit();
+shell(); route(); nlInit(); payReturn();
 };

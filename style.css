@@ -860,3 +860,47 @@ body.ckout .hdr{border-bottom:1px solid var(--line)}
   .ck-sumtoggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
   .ck-opt{grid-template-columns:20px 1fr; } .ck-opt em, .ck-icons{grid-column:2}
 }
+.ck-cgvtxt{font-size:.8rem; color:var(--muted); margin:4px 0 14px; line-height:1.5}
+.ck-cgvtxt a{color:var(--ink)}
+.ck-notebox{margin:0 0 18px; font-size:.9rem}
+.ck-notebox summary{cursor:pointer; color:var(--ink); text-decoration:underline; list-style:none; margin-bottom:10px}
+.ck-notebox summary::-webkit-details-marker{display:none}
+/* v28 : choix du point relais façon Vinted (carte + liste) */
+.rp{position:fixed; z-index:95; inset:24px; max-width:1000px; margin:auto; background:var(--card); color:var(--ink); border-radius:16px; display:grid; grid-template-rows:auto auto 1fr auto; grid-template-columns:1fr 380px; grid-template-areas:"h h" "s s" "map list" "f f"; overflow:hidden; box-shadow:0 30px 80px -20px rgba(20,12,6,.5)}
+.rp-h{grid-area:h; display:grid; grid-template-columns:44px 1fr 44px; align-items:center; padding:8px 10px; border-bottom:1px solid var(--line)}
+.rp-h b{text-align:center; font-size:1.05rem; font-weight:600}
+.rp-s{grid-area:s; position:relative; display:flex; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line)}
+.rp-in{flex:1; display:flex; align-items:center; gap:8px; background:var(--surface); border-radius:10px; padding:0 12px}
+.rp-in svg{width:18px; height:18px; fill:none; stroke:var(--muted); stroke-width:1.8; flex:none}
+.rp-in input{flex:1; min-width:0; border:0; background:none; color:var(--ink); font:inherit; font-size:16px; padding:12px 0; outline:none}
+.rp-me{display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:0 12px; font:inherit; font-size:.85rem; font-weight:500; cursor:pointer; white-space:nowrap}
+.rp-me svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8}
+.rp-sug{position:absolute; z-index:1000; top:100%; inset-inline:14px; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 30px -10px rgba(0,0,0,.3); overflow:hidden}
+.rp-sug button{display:block; width:100%; text-align:start; padding:12px 14px; border:0; border-bottom:1px solid var(--line); background:none; color:var(--ink); font:inherit; font-size:.92rem; cursor:pointer}
+.rp-sug button:last-child{border-bottom:0}
+.rp-map{grid-area:map; min-height:280px; background:#e9eef2}
+.rp-list{grid-area:list; overflow:auto; border-inline-start:1px solid var(--line)}
+.rp-empty{padding:22px 18px; color:var(--muted); font-size:.92rem; margin:0}
+.rp-c{display:grid; grid-template-columns:28px 1fr auto; gap:12px; align-items:start; width:100%; text-align:start; padding:14px 16px; border:0; border-bottom:1px solid var(--line); background:none; color:var(--ink); font:inherit; cursor:pointer}
+.rp-c.on{background:var(--surface); box-shadow:inset 3px 0 0 var(--ink)}
+.rp-n{width:26px; height:26px; border-radius:50%; background:var(--ink); color:var(--bg); display:grid; place-items:center; font-size:.78rem; font-weight:700}
+.rp-t b{display:block; font-weight:600; font-size:.92rem; line-height:1.3}
+.rp-t small{display:block; color:var(--muted); font-size:.8rem; margin-top:2px}
+.rp-t .rp-h2{color:var(--ok, #2E7D4F)}
+.rp-c em{font-style:normal; font-size:.8rem; color:var(--muted); white-space:nowrap}
+.rp-f{grid-area:f; padding:12px 14px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line)}
+.rp-f .btn{min-height:54px; border-radius:10px; background:var(--ink); border-color:var(--ink); color:var(--bg); font-weight:600}
+.rp-f .btn[disabled]{opacity:.4}
+.rp-pin{display:grid; place-items:center; width:30px; height:30px; border-radius:50% 50% 50% 4px; transform:rotate(-45deg); background:#fff; border:2px solid #1d1d1f; color:#1d1d1f; font:700 12px/1 Roboto, sans-serif; box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.rp-pin.on{background:#1d1d1f; color:#fff; transform:rotate(-45deg) scale(1.15)}
+.rp-pin{ } .rp-pin::after{content:none}
+.leaflet-div-icon{background:none; border:0}
+@media (max-width:760px){
+  .rp{inset:0; border-radius:0; grid-template-columns:1fr; grid-template-rows:auto auto 40vh 1fr auto; grid-template-areas:"h" "s" "map" "list" "f"}
+  .rp-list{border-inline-start:0; border-top:1px solid var(--line)}
+}
+.rp-pin i{transform:rotate(45deg); font-style:normal}
+.rp-in{min-width:0}
+.rp-c, .rp-t{min-width:0}
+.rp-t b, .rp-t small{overflow-wrap:anywhere}
+@media (max-width:760px){ .rp{grid-template-columns:minmax(0,1fr)} .rp-me span{display:none} .rp-me{padding:0 12px} }
