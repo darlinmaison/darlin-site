@@ -15,8 +15,9 @@
   "gift_fr": "lavette microfibre",
   "gift_en": "microfibre cloth",
   "gift_ar": "ممسحة مايكروفايبر",
-  "colissimoFee": 0,
-  "mrBrand": "BDTEST  "
+  "colissimoFee": 11.9,
+  "mrBrand": "BDTEST  ",
+  "colissimoFreeFrom": 30
  },
  "theme": {
   "primary": "#181A29",

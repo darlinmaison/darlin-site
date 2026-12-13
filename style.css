@@ -908,3 +908,80 @@ html.rp-open, html.rp-open body{overflow:hidden; overscroll-behavior:none}
 .rp .rp-map{background:#e9eef2}
 @media (max-width:760px){ .rp{position:fixed; top:0; left:0; right:0; bottom:auto; height:100vh; height:100dvh; inset-inline:0} .rp-h{padding-top:calc(8px + env(safe-area-inset-top))} }
 .rp .leaflet-control-attribution{font-size:10px}
+
+/* ===== v33 : page d'accueil et fiches calquées sur Soya (structure), identité Dar Lin ===== */
+/* hero centré comme Soya */
+.hero2 .wrap{justify-content:center}
+.hero2-txt{margin:0 auto; text-align:center; max-width:860px; display:flex; flex-direction:column; align-items:center}
+.hero2-txt .eyebrow{letter-spacing:.28em; text-transform:uppercase; font-size:.82rem}
+.hero2 h1{font-family:var(--f-display) !important; font-weight:400 !important; font-size:clamp(2.4rem,6vw,4.4rem) !important}
+.hero-ctas{justify-content:center}
+.hero-ctas .btn.light{background:var(--secondary,#B5552F); border-color:var(--secondary,#B5552F); color:#fff; padding:14px 34px; font-weight:600}
+/* bandeau des marques (comme la bande des médias Soya) */
+.sy-brands{background:var(--ink); color:var(--bg)}
+.sy-brands .wrap{display:flex; justify-content:space-around; align-items:center; flex-wrap:wrap; gap:18px 36px; padding-block:34px}
+.sy-brands span{font-family:var(--f-display) !important; font-size:1.3rem; letter-spacing:.04em; opacity:.92; white-space:nowrap}
+/* blocs image + carte grise */
+.sy-intro .sy-big{display:none}
+.sy-feat{grid-template-columns:1fr 1fr; gap:24px; align-items:stretch}
+.sy-img{aspect-ratio:auto; min-height:420px; border:0; border-radius:12px}
+.sy-duo .sy-img img{object-fit:cover}
+.sy-txt{background:var(--surface); border-radius:12px; padding:clamp(28px,6vw,72px); display:flex; flex-direction:column; justify-content:center}
+.sy-eye{font-weight:700; font-size:.9rem; margin-bottom:8px}
+.sy-txt h3{font-size:clamp(1.5rem,2.6vw,2rem); font-weight:500; margin:6px 0 18px}
+.sy-txt p{color:var(--ink); opacity:.85}
+.sy-txt .btn{align-self:flex-start; padding:16px 38px; font-weight:600}
+.sy-duo .wrap{gap:24px}
+.sy-intro{padding-bottom:0}
+@media (max-width:860px){ .sy-feat{grid-template-columns:1fr; gap:12px} .sy-img{min-height:280px} }
+/* best-sellers : lien Découvrir + barre de progression */
+.sy-more{display:inline-flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; font-weight:500}
+.sy-more i{display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--surface); font-style:normal}
+.rail-ctl{display:flex; align-items:center; gap:14px; margin-top:26px}
+.rail-bar{flex:1; height:2px; background:var(--line); border-radius:2px; overflow:hidden}
+.rail-bar i{display:block; height:100%; width:25%; background:var(--ink); transition:margin .15s}
+.rail-ctl .rail-btn{position:static; display:grid; width:48px; height:48px; box-shadow:none; background:var(--card)}
+.rail-ctl .rail-btn.next{background:var(--card); border-color:var(--ink)}
+/* cartes produits sobres comme Soya */
+.pc{background:none; border:0; box-shadow:none; padding:0}
+.pc-img{border-radius:12px; border:0; background:var(--surface)}
+.pc-t h3{font-weight:700; font-size:.92rem; margin-top:12px}
+.pc .sub{display:none}
+.pc .price{color:var(--accent2, #4B6CB7); font-weight:500}
+.pc .price.sale{color:var(--secondary,#B5552F)}
+.pc-add{display:none}
+.tag{border-radius:999px; background:var(--ink); color:var(--bg); padding:4px 10px; font-weight:600}
+.tag.promo{background:var(--secondary,#B5552F); color:#fff}
+.dots .dot{width:16px; height:16px; border:1px solid var(--line)}
+/* réassurance : icône + libellé */
+.reas{background:none; border:0}
+.reas .wrap{padding-block:46px}
+.reas small{display:none}
+.reas b{font-size:.95rem; font-weight:600}
+/* fiche produit */
+@media (min-width:861px){
+  .pp-gal{display:grid; grid-template-columns:72px 1fr; gap:16px; align-items:start}
+  .pp-gal .gal{grid-column:2; grid-row:1}
+  .pp-gal .thumbs{grid-column:1; grid-row:1; display:flex; flex-direction:column; gap:10px; margin:0; max-height:560px; overflow:auto}
+  .pp-gal .thumbs button{width:64px; height:64px}
+  .gal-count{display:none}
+}
+.pts li{gap:12px}
+.pts svg{display:none}
+.pts li::before{content:""; flex:none; width:6px; height:6px; border-radius:50%; background:var(--ink); margin-top:9px}
+.bundle{margin:22px 0 4px; display:flex; flex-direction:column; gap:12px}
+.bundle-h{display:flex; align-items:center; gap:12px; font-weight:700; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em}
+.bundle-h::before, .bundle-h::after{content:""; flex:1; height:1px; background:var(--line)}
+.bopt{position:relative; display:grid; grid-template-columns:22px 1fr auto; gap:14px; align-items:center; width:100%; padding:16px 18px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; text-align:start; cursor:pointer}
+.bopt.on{border:2px solid var(--ink); padding:15px 17px}
+.bopt i{width:20px; height:20px; border-radius:50%; border:1.5px solid var(--muted)}
+.bopt.on i{border:6px solid var(--ink)}
+.bopt b{display:block; font-weight:600; font-size:.98rem}
+.bopt small{display:block; font-size:.82rem; color:var(--muted)}
+.bopt em{font-style:normal; font-weight:700; text-align:end; display:flex; flex-direction:column}
+.bopt em s{font-weight:400; font-size:.8rem; color:var(--warn,#c0392b)}
+.bopt u{position:absolute; top:-11px; inset-inline-end:14px; text-decoration:none; background:var(--ink); color:var(--bg); font-size:.72rem; font-weight:700; padding:3px 10px; border-radius:6px}
+.pp-info #addBtn{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+.pp-info .trustline{text-align:center; color:var(--accent2,#4B6CB7); font-size:.9rem}
+.pp-info .trustpay{justify-content:center}
+.sy-duo{padding-top:24px}

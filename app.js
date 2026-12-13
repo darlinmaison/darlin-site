@@ -3,7 +3,7 @@ window.DL_BOOT = function(DATA){
 const S = DATA.settings, SHOP = S.shop, E = window.DLEngine, SITE = DATA.site || {};
 const P = DATA.products.filter(p => p.active !== false), CATS = S.categories, PROMOS = DATA.promos || [], REV = (DATA.reviews || []).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 const C = { relayFee: E.cents(SHOP.relayFee != null ? SHOP.relayFee : 5.9), relayFreeFrom: E.cents(SHOP.relayFreeFrom || 60), whatsapp: SHOP.whatsapp, phoneDisplay: SHOP.phoneDisplay, email: SHOP.email, instagram: SHOP.instagram, facebook: SHOP.facebook,
-  deliveryFee: E.cents(SHOP.deliveryFee), freeDeliveryFrom: E.cents(SHOP.freeDeliveryFrom), cardPayment: !!SHOP.cardPayment , colissimoFee: E.cents(SHOP.colissimoFee != null ? SHOP.colissimoFee : 11.9), mrBrand: String(SHOP.mrBrand || "BDTEST  ")};
+  deliveryFee: E.cents(SHOP.deliveryFee), freeDeliveryFrom: E.cents(SHOP.freeDeliveryFrom), cardPayment: !!SHOP.cardPayment , colissimoFee: E.cents(SHOP.colissimoFee != null ? SHOP.colissimoFee : 11.9), mrBrand: String(SHOP.mrBrand || "BDTEST  "), colissimoFreeFrom: E.cents(SHOP.colissimoFreeFrom || 30)};
 const pc = p => E.cents(p.price);
 const $ = (s, el=document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -625,7 +625,8 @@ function card(p){
 const grid = list => `<div class="grid">${uniq(list).map(card).join("")}</div>`;
 let RAIL_N = 0;
 const rail = list => { const l = uniq(list); if(!l.length) return ""; const id = "rail" + (++RAIL_N);
-  return `<div class="rail-wrap"><button type="button" class="rail-btn prev" data-rail="${id}" data-dir="-1" aria-label="${T3("Précédent","Previous","السابق")}">‹</button><div class="rail" id="${id}">${l.map(card).join("")}</div><button type="button" class="rail-btn next" data-rail="${id}" data-dir="1" aria-label="${T3("Suivant","Next","التالي")}">›</button></div>`; };
+  return `<div class="rail-wrap"><div class="rail" id="${id}">${l.map(card).join("")}</div><div class="rail-ctl"><div class="rail-bar"><i data-bar="${id}"></i></div><button type="button" class="rail-btn prev" data-rail="${id}" data-dir="-1" aria-label="${T3("Précédent","Previous","السابق")}">‹</button><button type="button" class="rail-btn next" data-rail="${id}" data-dir="1" aria-label="${T3("Suivant","Next","التالي")}">›</button></div></div>`; };
+document.addEventListener("scroll", e => { const r = e.target; if(!r.classList || !r.classList.contains("rail")) return; const b = document.querySelector(`[data-bar="${r.id}"]`); if(!b) return; const max = r.scrollWidth - r.clientWidth; const w = Math.max(12, r.clientWidth / r.scrollWidth * 100); b.style.width = w + "%"; b.style.marginInlineStart = (max > 0 ? Math.abs(r.scrollLeft) / max * (100 - w) : 0) + "%"; }, true);
 document.addEventListener("click", e => {
   const qa = e.target.closest("[data-qa]");
   if(qa){ e.preventDefault(); const p = byId(qa.dataset.qa); if(!p || p.stock===0) return;
@@ -655,7 +656,7 @@ const reassure = () => `<section class="reas" aria-label="${T3("Nos engagements"
 
 /* ---------- vues ---------- */
 const CPAGES = (Array.isArray(SITE.pages) ? SITE.pages : []).filter(x => x.on !== false && x.slug);
-const HOME_DEFAULT = ["hero","cats","intro","duo","best","reviews","seo"];
+const HOME_DEFAULT = ["hero","brands","intro","duo","best","cats","reviews","seo"];
 const HERO = Object.assign({}, S.hero, Object.fromEntries(Object.entries(SITE.hero || {}).filter(([k,v]) => v)));
 const heroTitle = () => { const own = SITE.hero && (SITE.hero["title_"+lang] || SITE.hero.title_fr); return own ? mdInline(own).replace(/\n/g,"<br>") : LBL(S.hero,"title"); };
 const okHref = h => /^#[a-z0-9-]{1,80}$/.test(h) || /^https:\/\/[^\s"'<>]{3,300}$/.test(h);
@@ -700,7 +701,7 @@ function home(){
     <div class="cats cats-rail">${CATS.map(c=>`<a class="cat" href="#${c.id}"><img src="${img(c.img)}" alt="" loading="lazy"><span>${L(c)}<small>${uniq(P.filter(p=>p.cat===c.id)).length} ${t("items")}</small></span></a>`).join("")}</div>
   </div></section>`,
     best: () => `<section class="sec" style="padding-top:0"><div class="wrap">
-    <div class="sec-head"><div><h2 class="h-sec">${T3("Nos best-sellers","Our best sellers","الأكثر مبيعاً")}</h2></div><a class="btn" href="#best">${T3("Découvrir","Discover","اكتشف")}</a></div>
+    <div class="sec-head"><div><h2 class="h-sec">${T3("Nos best-sellers","Our best sellers","الأكثر مبيعاً")}</h2></div><a class="sy-more" href="#best">${T3("Découvrir","Discover","اكتشف")} <i>›</i></a></div>
     ${rail(uniq(stars).concat(uniq(P).filter(p=>!p.star)).slice(0,12))}
   </div></section>`,
     why: () => `<section class="sec band"><div class="wrap">
@@ -712,14 +713,15 @@ function home(){
       <div>${I.back}<h3>${t("why4_h")}</h3><p>${t("why4_p")}</p></div>
     </div>
   </div></section>`,
+    brands: () => { const br = [...new Set(P.map(p=>p.brand).filter(Boolean))]; return br.length < 2 ? "" : `<section class="sy-brands" aria-label="${T3("Nos marques","Our brands","ماركاتنا")}"><div class="wrap">${br.slice(0,6).map(b=>`<span>${esc(b)}</span>`).join("")}</div></section>`; },
     intro: () => { const c = CATS.find(x=>x.id==="chambre") || CATS[0]; const l = uniq(P.filter(p=>p.cat===c.id && p.active!==false)); const br = [...new Set(P.filter(p=>p.active!==false).map(p=>p.brand).filter(Boolean))].slice(0,4);
       return `<section class="sec sy-intro"><div class="wrap"><h2 class="sy-big">${T3("Le linge de maison de grandes marques, à petits prix","Brand-name home linen at small prices","بياضات بيت من ماركات معروفة وبأسعار صغيرة")}</h2>
       <div class="sy-feat"><a class="sy-img" href="#${c.id}"><img src="${img(c.img)}" alt="${esc(L(c))}" loading="lazy"></a><div class="sy-txt">
-        <h3>${T3("Notre sélection chambre","Our bedroom selection","تشكيلة غرفة النوم")}</h3>
+        <div class="sy-eye">${T3("Linge de lit de grandes marques","Brand-name bed linen","بياضات سرير من ماركات معروفة")}</div><h3>${T3("Notre sélection chambre","Our bedroom selection","تشكيلة غرفة النوم")}</h3>
         <p>${T3(`Couettes, couvertures, parures et draps-housses${br.length?` de marques comme ${br.join(", ")}`:""} : ${l.length} articles neufs, dans leur emballage d'origine, livrés gratuitement partout en France.`,`Duvets, blankets, bed sets and fitted sheets${br.length?` from brands like ${br.join(", ")}`:""}: ${l.length} brand-new items in their original packaging, delivered free all over France.`,`لحافات وبطانيات وأطقم شراشف${br.length?` من ماركات متل ${br.join("، ")}`:""}: ${l.length} قطعة جديدة بغلافها الأصلي، والتوصيل مجاني لكل فرنسا.`)}</p>
         <a class="btn" href="#${c.id}">${T3("Découvrir","Discover","اكتشف")}</a></div></div></div></section>`; },
     duo: () => { const act = uniq(P.filter(p=>p.active!==false && p.stock!==0)); const nw = act[act.length-1]; const bs = act.find(p=>p.star && p!==nw) || act[0];
-      const blk = (p, eye, i) => p ? `<div class="sy-feat${i?" flip":""}"><a class="sy-img" href="#p-${p.id}"><img src="${img(pImgs(p)[0])}" alt="${esc(L(p).name)}" loading="lazy"></a><div class="sy-txt"><div class="eyebrow">${eye}</div><h3>${esc(L(p).name)}</h3><p>${esc(L(p).desc)}</p><div class="sy-price">${priceHTML(p)}</div><a class="btn" href="#p-${p.id}">${T3("Découvrir","Discover","اكتشف")}</a></div></div>` : "";
+      const blk = (p, eye, i) => p ? `<div class="sy-feat${i?" flip":""}"><a class="sy-img" href="#p-${p.id}"><img src="${img(pImgs(p)[0])}" alt="${esc(L(p).name)}" loading="lazy"></a><div class="sy-txt"><div class="sy-eye">${eye}</div><h3>${esc(L(p).name)}</h3><p>${esc(L(p).desc)}</p><div class="sy-price">${priceHTML(p)}</div><a class="btn" href="#p-${p.id}">${T3("Découvrir","Discover","اكتشف")}</a></div></div>` : "";
       return `<section class="sec sy-duo"><div class="wrap">${blk(nw, T3("Nouveauté","New in","جديد"), 0)}${blk(bs, T3("Notre best-seller","Our best seller","الأكثر مبيعاً"), 1)}</div></section>`; },
     collections: () => `<section class="sec spots"><div class="wrap">${CATS.slice(0,3).map(catSpot).join("")}</div></section>`,
     new: () => { const l = uniq(P.filter(p=>p.active!==false && p.stock!==0)).slice(-8).reverse(); return l.length<4 ? "" : `<section class="sec" style="padding-top:0"><div class="wrap">
@@ -903,6 +905,10 @@ function product(id){
         ${p.group&&GROUP(p.group).length>1?`<div class="opt-label">${t("size")} : <b>${esc(p.size||"")}</b></div><div class="sizes">${GROUP(p.group).map(s=>`<a class="sz" href="#p-${s.id}" ${s.id===p.id?'aria-current="true"':""}><b>${esc(s.size||L(s).name)}</b><small>${eur(pc(s))}</small></a>`).join("")}</div>`:""}
         <div class="opt-label">${t("colour")} : <b id="vName">${esc(L(v))}</b></div>
         <div class="swatches">${p.variants.map((v,i)=>`<button type="button" class="sw" data-v="${i}" aria-pressed="${i===0}" aria-label="${esc(L(v))}" title="${esc(L(v))}"><i style="background:${v.hex}"></i><small>${esc(L(v))}</small></button>`).join("")}</div>
+        ${(() => { const pr = (PROMOS||[]).find(x => x.active !== false && x.type==="pack" && (x.products||[]).includes(p.id) && x.qty > 1 && x.price != null); if(!pr) return ""; const one = pc(p), packP = E.cents(pr.price), full = one * pr.qty;
+          return `<div class="bundle" role="radiogroup" aria-label="${t("qty")}"><div class="bundle-h"><span>${esc(LBL(pr,"label"))}</span></div>
+            <button type="button" class="bopt on" data-q="1" role="radio" aria-checked="true"><i></i><span><b>1 × ${esc(L(p).name)}</b><small>${T3("Livraison offerte","Free delivery","توصيل مجاني")}</small></span><em>${eur(one)}</em></button>
+            <button type="button" class="bopt" data-q="${pr.qty}" role="radio" aria-checked="false"><i></i><span><b>${pr.qty} × ${esc(L(p).name)}</b><small>${T3("Économisez ","Save ","وفّر ")}${eur(full - packP)}</small></span><em>${eur(packP)}<s>${eur(full)}</s></em><u>${T3("Lot","Bundle","عرض")}</u></button></div>`; })()}
         <div class="buyrow">
           <div class="qty" aria-label="${t("qty")}"><button type="button" id="qm" aria-label="-">−</button><output id="qv">1</output><button type="button" id="qp" aria-label="+">+</button></div>
           <button class="btn ghost" type="button" id="addBtn">${I.bag.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} ${t("add")}</button>
@@ -960,9 +966,11 @@ function bindProduct(){
   if(gal) gal.addEventListener("scroll", () => { const i = Math.round(Math.abs(gal.scrollLeft) / (gal.clientWidth||1)); mark(Math.min(i, imgsL.length-1)); }, {passive:true});
   root.querySelectorAll(".sw").forEach(b => b.onclick = () => { vi = +b.dataset.v; root.querySelectorAll(".sw").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); setImg(p.variants[vi].img); upd(); });
   root.querySelectorAll(".thumbs button").forEach(b => b.onclick = () => go(+b.dataset.i));
-  $("#qm").onclick = () => { if(q>1){ q--; upd(); } };
+  $("#qm").onclick = () => { if(q>1){ q--; upd(); syncB(); } };
   if(p.stock===0){ ["#addBtn","#stickyAdd"].forEach(s=>{ const b=$(s); if(b){ b.disabled=true; b.textContent=t("soldout"); } }); }
-  $("#qp").onclick = () => { if(q<20 && (p.stock==null || q<p.stock)){ q++; upd(); } };
+  $("#qp").onclick = () => { if(q<20 && (p.stock==null || q<p.stock)){ q++; upd(); syncB(); } };
+  const syncB = () => root.querySelectorAll(".bopt").forEach(b => { const on = +b.dataset.q === q; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
+  root.querySelectorAll(".bopt").forEach(b => b.onclick = () => { const nq = +b.dataset.q; if(p.stock!=null && nq > p.stock) return; q = nq; upd(); syncB(); });
   $("#addBtn").onclick = () => addToCart(p.id, vi, q);
   $("#buyNow").onclick = () => { if(addToCart(p.id, vi, q, true)) location.hash = "#commande"; };
   if($("#tgAdd")) $("#tgAdd").onclick = e => { const id = e.currentTarget.dataset.id; addToCart(id, 0, 1); };
@@ -1052,7 +1060,7 @@ function checkout(){
         <div class="ck-ship">
           <label class="ck-opt"><input type="radio" name="mode" value="relay" ${co.mode==="relay"?"checked":""}><span class="ck-o"><b>${T3("Point Relais Mondial Relay","Mondial Relay pickup point","نقطة استلام Mondial Relay")}</b><small>${T3("Livré en 3 à 5 jours ouvrés · choisissez votre point sur la carte","Delivered in 3–5 working days · pick your point on the map","بيوصل خلال ٣–٥ أيام عمل · اختار نقطتك عالخريطة")}</small></span><em>${shipFee("relay")}</em></label>
           <div class="relaybox" id="relayBox" ${co.mode==="relay"?"":"hidden"}>${relayBoxHTML()}</div>
-          <label class="ck-opt"><input type="radio" name="mode" value="colissimo" ${co.mode==="colissimo"?"checked":""}><span class="ck-o"><b>${T3("Colissimo à domicile","Colissimo home delivery","Colissimo للبيت")}</b><small>${T3("Dans votre boîte aux lettres, 2 jours ouvrés après expédition","In your letterbox, 2 working days after dispatch","بصندوق البريد، خلال يومين عمل بعد الإرسال")}</small></span><em>${shipFee("colissimo")}</em></label>
+          <label class="ck-opt"><input type="radio" name="mode" value="colissimo" ${co.mode==="colissimo"?"checked":""}><span class="ck-o"><b>${T3("Colissimo à domicile","Colissimo home delivery","Colissimo للبيت")}</b><small>${T3("Dans votre boîte aux lettres, 2 jours ouvrés après expédition","In your letterbox, 2 working days after dispatch","بصندوق البريد، خلال يومين عمل بعد الإرسال")} · ${T3("offert dès ","free from ","مجاني من ")}${eur(C.colissimoFreeFrom)}</small></span><em>${shipFee("colissimo")}</em></label>
         </div>
       </section>
       <section class="ck-sec"><h2>${T3("Paiement","Payment","الدفع")}</h2><p class="ck-sub">${T3("Toutes les transactions sont sécurisées et chiffrées.","All transactions are secure and encrypted.","كل عمليات الدفع آمنة ومشفّرة.")}</p>
@@ -1241,6 +1249,7 @@ function bindCheckout(){
     $("#coLines").innerHTML = ckLines(); bindLines($("#coLines"), () => { if(!cart.length) route(); else redraw(); });
     $("#coSum").innerHTML = `<div class="sum"><span>${t("subtotal")}</span><span>${eur(r.sub)}</span></div>${r.discounts.map(d=>`<div class="sum ok"><span>${promoLabel(d)}</span><span>−${eur(d.amount)}</span></div>`).join("")}<div class="sum"><span>${T3("Expédition","Shipping","الشحن")}</span><span>${r.delivery?eur(r.delivery):T3("GRATUIT","FREE","مجاني")}</span></div>${giftOK(r)?`<div class="sum ok"><span>🎁 ${t("gift_line")} : ${esc(giftName())}</span><span>${t("co_free")}</span></div>`:""}<div class="sum ck-total"><span>${t("co_total")}</span><span><small>EUR</small> ${eur(r.total)}</span></div>`;
     const tt = $("#ckTopTotal"); if(tt) tt.textContent = eur(r.total);
+    document.querySelectorAll(".ck-opt input[name=mode]").forEach(inp => { const em = inp.closest(".ck-opt").querySelector("em"); if(em){ const d = calc(inp.value).delivery; em.textContent = d ? eur(d) : T3("GRATUIT","FREE","مجاني"); } });
     const m = $("#codeMsg");
     if(r.code){ m.hidden = false; m.style.color = r.code.ok ? "var(--ok)" : "var(--warn)"; m.textContent = r.code.ok ? t("code_ok") : (r.code.reason==="min" ? t("code_min",{m:eur(r.code.min)}) : t("code_bad")); } else m.hidden = true;
   };
@@ -1282,7 +1291,7 @@ const PAGES = {
     <p>Notre idée est simple : tout le monde mérite des draps qui sentent bon le propre, des serviettes épaisses et une jolie nappe pour recevoir, sans y laisser son budget.</p>
     <p>Une question, une taille introuvable ? Écrivez-nous à <b>${C.email}</b> ou appelez le <b dir="ltr">${C.phoneDisplay}</b> : on répond vite, en français ou en arabe.</p>`),
   "livraison": () => textPage(t("livraison"), `
-    <h2>Colissimo à domicile</h2><p>Votre colis est déposé dans votre boîte aux lettres, partout en France métropolitaine, en 2 jours ouvrés après expédition. Frais : ${C.colissimoFee ? eur(C.colissimoFee) : "offerts"}. Vous recevez le numéro de suivi dès l'envoi.</p>
+    <h2>Colissimo à domicile</h2><p>Votre colis est déposé dans votre boîte aux lettres, partout en France métropolitaine, en 2 jours ouvrés après expédition. Frais : ${eur(C.colissimoFee)}, offerts dès ${eur(C.colissimoFreeFrom)} d'achats. Vous recevez le numéro de suivi dès l'envoi.</p>
     <h2>Partout en France : point relais Mondial Relay</h2><p>Choisissez « Point relais » à la commande, puis votre point relais directement sur la carte. Expédition sous 48 heures ouvrées, livraison en 3 à 5 jours. ${feeFr(C.relayFee, C.relayFreeFrom)} Vous recevez le numéro de suivi dès l'envoi.</p>`),
   "retours": () => textPage(t("retours"), `
     <p>Vous avez <b>14 jours</b> à compter de la réception pour changer d'avis, sans avoir à vous justifier (droit de rétractation, article L221-18 du Code de la consommation).</p>
@@ -1304,7 +1313,7 @@ const PAGES = {
     <h2>4. Prix</h2><p>Prix en euros, toutes taxes comprises, hors frais de livraison éventuels indiqués avant la validation. Les offres par lot (ex. 3 torchons pour 5 €) s'appliquent automatiquement au panier.</p>
     <h2>5. Commande</h2><p>Le client sélectionne ses articles, choisit le mode de réception, renseigne ses coordonnées et accepte les présentes CGV, puis valide sa commande sur le site. Le contrat est conclu à la confirmation écrite de Dar Lin Maison (disponibilité et total), envoyée par e-mail ou SMS.</p>
     <h2>6. Paiement</h2><p>Paiement en ligne par carte bancaire, Apple Pay ou Google Pay, traité de façon sécurisée par SumUp (Dar Lin Maison n'a jamais accès à vos données bancaires).</p>
-    <h2>7. Réception</h2><p>Envoi en point relais Mondial Relay en France métropolitaine (${C.relayFee ? eur(C.relayFee) : "offert"} ; expédition sous 48 h ouvrées, livraison en 3 à 5 jours), ou livraison à domicile par Colissimo (${C.colissimoFee ? eur(C.colissimoFee) : "offerte"} ; 2 jours ouvrés après expédition). Le risque de perte est transféré au client à la remise du colis.</p>
+    <h2>7. Réception</h2><p>Envoi en point relais Mondial Relay en France métropolitaine (${C.relayFee ? eur(C.relayFee) : "offert"} ; expédition sous 48 h ouvrées, livraison en 3 à 5 jours), ou livraison à domicile par Colissimo (${eur(C.colissimoFee)}, offerte dès ${eur(C.colissimoFreeFrom)} ; 2 jours ouvrés après expédition). Le risque de perte est transféré au client à la remise du colis.</p>
     <h2>8. Droit de rétractation</h2><p>Le client dispose de 14 jours à compter de la réception pour se rétracter sans motif (art. L221-18 du Code de la consommation), en informant Dar Lin Maison par e-mail. Les articles sont retournés neufs, non lavés et dans leur emballage d'origine. Le remboursement intervient sous 14 jours par le même moyen de paiement.</p>
     <h2>9. Garanties</h2><p>Les produits bénéficient de la garantie légale de conformité (art. L217-3 et suivants du Code de la consommation) pendant 2 ans à compter de la délivrance, et de la garantie des vices cachés (art. 1641 et suivants du Code civil).</p>
     <h2>10. Médiation</h2><p>En cas de litige non résolu, le client peut recourir gratuitement au médiateur de la consommation : ${TODO("nom et site du médiateur à compléter après adhésion")}. Plateforme européenne de règlement des litiges : ec.europa.eu/consumers/odr.</p>
