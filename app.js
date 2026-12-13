@@ -1156,7 +1156,7 @@ const loadJS = src => new Promise((ok, ko) => { if(document.querySelector(`scrip
 const loadCSS = href => { if(!document.querySelector(`link[href="${href}"]`)){ const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l); } };
 const mrSearch = (q) => new Promise((ok, ko) => {
   const cb = "__mr" + Date.now() + Math.floor(Math.random()*1e4), sc = document.createElement("script");
-  const p = new URLSearchParams({method: cb, Brand: C.mrBrand, Country: "FR", PostCode: q.cp || "", ColLivMod: "24R", Weight: "", NbResults: "15", SearchDelay: "", SearchFar: "75", ClientContainerId: "x", VacationBefore: "", VacationAfter: "", Service: "", Latitude: q.lat != null ? String(q.lat) : "", Longitude: q.lng != null ? String(q.lng) : "", City: "", WidgetLanguage: "FR"});
+  const p = new URLSearchParams({method: cb, Brand: C.mrBrand, Country: "FR", PostCode: q.lat != null ? "" : (q.cp || ""), ColLivMod: "24R", Weight: "", NbResults: "15", SearchDelay: "", SearchFar: "75", ClientContainerId: "x", VacationBefore: "", VacationAfter: "", Service: "", Latitude: q.lat != null ? String(q.lat) : "", Longitude: q.lng != null ? String(q.lng) : "", City: "", WidgetLanguage: "FR"});
   const done = () => { delete window[cb]; sc.remove(); };
   window[cb] = d => { done(); ok((d && d.PRList) || []); };
   sc.onerror = () => { done(); ko(new Error("mr")); };
@@ -1195,13 +1195,15 @@ async function openRelayPicker(){
       const r = await mrSearch(q);
       center = q.lat != null ? [q.lat, q.lng] : null;
       pts = r.map(p => ({...p, _lat: parseFloat(String(p.Lat).replace(",", ".")), _lng: parseFloat(String(p.Long).replace(",", "."))})).filter(p => isFinite(p._lat) && isFinite(p._lng));
+      pts.forEach(p => { ["Nom","Adresse1","Adresse2","Ville"].forEach(k => { if(p[k]) p[k] = String(p[k]).replace(/''/g, "'"); }); });
       if(!center && pts[0]) center = [pts[0]._lat, pts[0]._lng];
       const dist = p => center && map ? map.distance(center, [p._lat, p._lng]) : 0;
+      pts.sort((a, b) => dist(a) - dist(b));
       if(!pts.length){ list.innerHTML = `<p class="rp-empty">${T3("Aucun point relais trouvé ici. Essayez une autre adresse.","No pickup point found here. Try another address.","ما لقينا نقاط هون. جرّب عنوان تاني.")}</p>`; return; }
       markers.forEach(m => m.remove()); markers = [];
       pts.forEach((p, k) => { const m = window.L.marker([p._lat, p._lng], {icon: pinIcon(k, false)}).addTo(map); m.on("click", () => select(k, true)); markers.push(m); });
       map.fitBounds(window.L.latLngBounds(pts.slice(0, 8).map(p => [p._lat, p._lng]).concat(center ? [center] : [])), {padding:[30,30], maxZoom:16});
-      list.innerHTML = pts.map((p, k) => `<button type="button" class="rp-c" data-k="${k}"><span class="rp-n">${k+1}</span><span class="rp-t"><b>${esc(p.Nom)}</b><small>${esc([p.Adresse1,p.Adresse2].filter(Boolean).join(" "))}, ${esc(p.CP)} ${esc(p.Ville)}</small><small class="rp-h2">${esc(todayHours(p.HoursHtmlTable))}</small></span><em>${center ? kmTxt(dist(p)) : ""}</em></button>`).join("");
+      list.innerHTML = pts.map((p, k) => `<button type="button" class="rp-c" data-k="${k}"><span class="rp-n">${k+1}</span><span class="rp-t"><b>${esc(p.Nom)}</b><small>${esc([p.Adresse1,p.Adresse2].filter(Boolean).join(" "))}, ${esc(p.CP)} ${esc(p.Ville)}</small><small class="rp-h2">${esc(todayHours(p.HoursHtmlTable))}</small></span><em>${q.lat != null ? kmTxt(dist(p)) : ""}</em></button>`).join("");
       list.querySelectorAll(".rp-c").forEach(c => c.onclick = () => select(+c.dataset.k, false));
       list.scrollTop = 0;
     }catch(e){ list.innerHTML = `<p class="rp-empty">${T3("La recherche n'a pas fonctionné. Vérifiez votre connexion puis réessayez.","Search failed. Check your connection and try again.","البحث ما زبط. شوف الإنترنت وجرّب مرة تانية.")}</p>`; }
