@@ -1012,3 +1012,6 @@ html.rp-open, html.rp-open body{overflow:hidden; overscroll-behavior:none}
   .pp-info h1{font-size:1.85rem}
   .pp-price .price{font-size:2rem !important}
 }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--sy-navy:var(--text, #f3eee8); --sy-blue:#8FA3F0} :root:not([data-theme="light"]) .pp-info .trustline,:root:not([data-theme="light"]) .pp-info .opt-label{color:#bbb !important} }
+:root[data-theme="dark"]{--sy-navy:var(--text, #f3eee8); --sy-blue:#8FA3F0}
+:root[data-theme="dark"] .pp-info .trustline,:root[data-theme="dark"] .pp-info .opt-label{color:#bbb !important}

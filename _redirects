@@ -1,3 +1,4 @@
 /avis  /#avis  302
+/gal/*  /img/g/:splat  200
 /img/*  /:splat  200
 /data/*  /:splat  200
