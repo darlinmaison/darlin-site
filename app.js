@@ -522,20 +522,29 @@ function shell(){
     ...(own ? own.map(n => ({href:n.href, label:esc(LBL(n,"label")), ext:ext(n.href)}))
       : [...CATS.map(c => ({href:"#"+c.id, label:esc(T[lang]["nav_"+c.id] || L(c))})), {href:"#best", label:T3("Best-sellers","Best sellers","الأكثر مبيعاً")}])];
   const TOP = (SITE.topbar && (SITE.topbar[lang]||[]).length ? SITE.topbar : S.topbar) || {};
+  const NAVL = [{href:"#accueil", label:T3("Accueil","Home","الرئيسية")},
+    ...(own ? own.map(n => ({href:n.href, label:esc(LBL(n,"label")), ext:ext(n.href)})) : CATS.map(c => ({href:"#"+c.id, label:esc(T[lang]["nav_"+c.id] || L(c)), sub: uniq(P.filter(p=>p.cat===c.id && p.active!==false)).slice(0,8)}))),
+    {href:"#best", label:T3("Nos best-sellers","Our best sellers","الأكثر مبيعاً")}, {href:"#contact", label:T3("Contact","Contact","تواصل معنا")}, {href:"#suivi", label:T3("Suivre votre commande","Track your order","تتبّع طلبك")}];
+  const TOPL = (TOP[lang]||TOP.fr||[]);
+  const FLAG = {fr:"🇫🇷", en:"🇬🇧", ar:"🌐"};
   app.innerHTML = `
-  <div class="topbar"><div class="wrap">${(TOP[lang]||TOP.fr||[]).map((x,i)=>`<span class="tb${i===0?" on":""}">${esc(x)}</span>`).join("<span class=\"tbsep\">·</span>")}</div></div>
-  <header class="hdr"><div class="wrap">
+  <div class="sy-top"><div class="wrap">
+    <div class="sy-top-msg"><b>${SEASON ? esc(SL(SEASON.eyebrow)).toUpperCase() + " " + SEASON.emoji : "DAR LIN MAISON"}</b><span class="sy-top-rot">${TOPL.map((x,i)=>`<span class="tb${i===0?" on":""}">${esc(x)}</span>`).join("")}</span></div>
+    ${SEASON && SEASON.xmas ? `<div class="sy-cd" id="syCd" aria-label="${T3("Compte à rebours jusqu'à Noël","Countdown to Christmas","العد التنازلي للعيد")}"><span><b data-cd="d">0</b><small>${T3("Jours","Days","يوم")}</small></span><i>:</i><span><b data-cd="h">00</b><small>${T3("Heures","Hours","ساعة")}</small></span><i>:</i><span><b data-cd="m">00</b><small>Mins</small></span><i>:</i><span><b data-cd="s">00</b><small>Secs</small></span></div>` : ""}
+  </div></div>
+  <header class="hdr sy-hdr"><div class="wrap sy-hw">
+    <button class="icon-btn burger" id="burger" type="button" aria-label="${t("menu")}" aria-expanded="false">${I.menu}</button>
     <a class="logo" href="#accueil" aria-label="Dar Lin Maison">${LOGO}<span><b>Dar Lin Maison</b><small>LINGE DE MAISON</small></span></a>
-    <nav class="nav" aria-label="Principal">${nav.map(n=>`<a href="${esc(n.href)}" data-nav="${esc(n.href.slice(1))}"${n.cls?` class="${n.cls}"`:""}${n.ext||""}>${n.label}</a>`).join("")}</nav>
+    <nav class="sy-nav" aria-label="Principal">${NAVL.map(n=>`<div class="sy-ni${n.sub&&n.sub.length?" has":""}"><a href="${esc(n.href)}" data-nav="${esc(n.href.slice(1))}"${n.ext||""}>${n.label}${n.sub&&n.sub.length?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`:""}</a>${n.sub&&n.sub.length?`<div class="sy-dd">${n.sub.map(p=>`<a href="#p-${p.id}">${esc(L(p).name)}</a>`).join("")}<a class="all" href="${esc(n.href)}">${T3("Tout voir","See all","شوف الكل")} ›</a></div>`:""}</div>`).join("")}</nav>
     <div class="hdr-actions">
-      <div class="langs" role="group" aria-label="Langue / Language / اللغة">${LANGS.map(([k,l])=>`<button type="button" data-lang="${k}" aria-pressed="${k===lang}" lang="${k}" title="${T[k].lang_name}">${l}</button>`).join("")}</div>
-      <button class="icon-btn" id="acctBtn" type="button" aria-label="${t("acct")}" title="${t("acct")}">${I.user}</button>
+      <div class="sy-lang"><button type="button" class="sy-lang-b" id="langBtn" aria-haspopup="true" aria-expanded="false">${FLAG[lang]} ${lang.toUpperCase()} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="langs sy-lang-m" id="langMenu" hidden role="group" aria-label="Langue / Language / اللغة">${LANGS.map(([k,l])=>`<button type="button" data-lang="${k}" aria-pressed="${k===lang}" lang="${k}">${FLAG[k]} ${T[k].lang_name}</button>`).join("")}</div></div>
       <button class="icon-btn" id="searchBtn" type="button" aria-label="${t("search")}">${I.search}</button>
+      <button class="icon-btn" id="acctBtn" type="button" aria-label="${t("acct")}" title="${t("acct")}">${I.user}</button>
       <button class="icon-btn" id="cartBtn" type="button" aria-label="${t("cart")}">${I.bag}<span class="badge" id="badge" hidden>0</span></button>
-      <button class="icon-btn burger" id="burger" type="button" aria-label="${t("menu")}" aria-expanded="false">${I.menu}</button>
     </div></div>
     <div class="search" id="searchBar" hidden><div class="wrap"><label class="sr" for="q">${t("search")}</label><input id="q" type="search" placeholder="${t("search")}" autocomplete="off"></div></div>
-    <div class="mnav" id="mnav" hidden><div class="wrap">${nav.map(n=>`<a href="${esc(n.href)}"${n.cls?` class="${n.cls}"`:""}${n.ext||""}>${n.label}</a>`).join("")}<a href="#" data-nlopen>🎁 ${t("nl_bar")}</a><a href="#tout">${t("all_products")}</a><div class="langs mlangs" role="group" aria-label="Langue">${LANGS.map(([k,l])=>`<button type="button" data-lang="${k}" aria-pressed="${k===lang}" lang="${k}">${l}</button>`).join("")}</div></div></div>
+    <div class="mnav" id="mnav" hidden><div class="wrap">${NAVL.map(n=>`<a href="${esc(n.href)}"${n.ext||""}>${n.label}</a>`).join("")}<a href="#" data-nlopen>🎁 ${t("nl_bar")}</a><a href="#tout">${t("all_products")}</a><div class="langs mlangs" role="group" aria-label="Langue">${LANGS.map(([k,l])=>`<button type="button" data-lang="${k}" aria-pressed="${k===lang}" lang="${k}">${FLAG[k]} ${l}</button>`).join("")}</div></div></div>
   </header>
   <main id="view"></main>
   ${footer()}
@@ -549,7 +558,11 @@ function shell(){
   <div id="drawerRoot"></div><div id="nlRoot"></div><div id="toastRoot" aria-live="polite"></div>`;
   document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set("dl_lang", lang); shell(); route(); });
   bindChat();
-  clearInterval(window.__tb); window.__tb = setInterval(() => { const a = [...document.querySelectorAll(".topbar .tb")]; if(a.length<2) return; const i = a.findIndex(x=>x.classList.contains("on")); a[i].classList.remove("on"); a[(i+1)%a.length].classList.add("on"); }, 3500);
+  { const fn = $("#footNl"); if(fn) fn.onsubmit = e => { e.preventDefault(); const v = $("#fnl-e").value.trim(); nlOpen("footer"); const i = $("#nl-e"); if(i){ i.value = v; } }; }
+  { const lb = $("#langBtn"), lm = $("#langMenu"); if(lb){ lb.onclick = e => { e.stopPropagation(); lm.hidden = !lm.hidden; lb.setAttribute("aria-expanded", String(!lm.hidden)); }; document.addEventListener("click", () => { if(lm) lm.hidden = true; }); } }
+  clearInterval(window.__cd); const cd = $("#syCd");
+  if(cd){ const tick = () => { const now = new Date(), y = now.getFullYear(); let end = new Date(y, 11, 25); if(now > end) end = new Date(y+1, 11, 25); let ms = Math.max(0, end - now); const d = Math.floor(ms/864e5); ms -= d*864e5; const h = Math.floor(ms/36e5); ms -= h*36e5; const m = Math.floor(ms/6e4); const sc = Math.floor((ms - m*6e4)/1e3); const z = n => String(n).padStart(2,"0"); const set = (k,v) => { const e = cd.querySelector(`[data-cd="${k}"]`); if(e) e.textContent = v; }; set("d", d); set("h", z(h)); set("m", z(m)); set("s", z(sc)); }; tick(); window.__cd = setInterval(tick, 1000); }
+  clearInterval(window.__tb); window.__tb = setInterval(() => { const a = [...document.querySelectorAll(".sy-top .tb")]; if(a.length<2) return; const i = a.findIndex(x=>x.classList.contains("on")); a[i].classList.remove("on"); a[(i+1)%a.length].classList.add("on"); }, 3500);
   $("#cartBtn").onclick = openDrawer;
   $("#acctBtn").onclick = () => nlOpen("account");
   document.querySelectorAll("[data-nlopen]").forEach(a => a.onclick = e => { e.preventDefault(); const m = $("#mnav"); if(m) m.hidden = true; nlOpen("link"); });
@@ -577,22 +590,16 @@ function bindChat(){
   $("#chatClose").onclick = () => open(false);
 }
 function footer(){
-  return `${reassure()}<footer><div class="wrap">
-    <div class="fgrid">
-      <div><a class="logo" href="#accueil" style="margin-bottom:14px">${LOGO.replace(/var\(--accent\)/g,"#F4ECE1")}<span><b style="color:#F4ECE1">Dar Lin Maison</b><small>LINGE DE MAISON</small></span></a><p style="margin:14px 0 0; font-size:.92rem; max-width:34ch">${t("f_about")}</p></div>
-      <div><h4>${t("f_shop")}</h4><ul>${CATS.map(c=>`<li><a href="#${c.id}">${L(c)}</a></li>`).join("")}<li><a href="#affaires">${t("nav_affaires")}</a></li></ul></div>
-      <div><h4>${t("f_help")}</h4><ul><li><a href="#livraison">${t("livraison")}</a></li><li><a href="#retours">${t("retours")}</a></li><li><a href="#faq">${t("faq")}</a></li><li><a href="#accueil" onclick="setTimeout(()=>{const e=document.getElementById('avis'); if(e) e.scrollIntoView({behavior:'smooth'})},120)">${t("rv_h")}</a></li><li><a href="#a-propos">${t("about")}</a></li>${CPAGES.filter(x=>x.footer).map(x=>`<li><a href="#page-${esc(x.slug)}">${esc(LBL(x,"title"))}</a></li>`).join("")}</ul></div>
-      <div><h4>${t("f_contact")}</h4><ul>
-        <li><a href="tel:${C.phoneDisplay.replace(/\s/g,"")}">${T3("Téléphone","Phone","تلفون")} · <span dir="ltr">${C.phoneDisplay}</span></a></li>
-        <li><span style="user-select:all">${C.email}</span></li>
-        <li><a href="${C.instagram}" target="_blank" rel="noopener">Instagram @darlinmaison</a></li>
-        <li><a href="${C.facebook}" target="_blank" rel="noopener">Facebook Dar Lin Maison</a></li>
-        <li><a href="#marche">${t("nav_marche")}</a></li></ul></div>
+  return `${reassure()}<footer class="sy-foot"><div class="wrap">
+    <div class="sy-fgrid">
+      <div class="sy-fnl"><h4>${T3("Inscrivez-vous à notre newsletter pour des offres exclusives et des promotions !","Sign up to our newsletter for exclusive offers and promotions!","اشترك بالنشرة لتوصلك عروض حصرية وتخفيضات!")}</h4>
+        <form class="sy-fform" id="footNl" novalidate><label class="sr" for="fnl-e">E-mail</label><input id="fnl-e" type="email" placeholder="E-mail" autocomplete="email" dir="ltr"><button type="submit" aria-label="OK"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></form></div>
+      <div><h4>${T3("Qui sommes-nous ?","Who are we?","مين نحنا؟")}</h4><p>${t("f_about")} ${T3("Notre mission : du linge de maison de grandes marques, neuf, à petits prix, livré gratuitement partout en France.","Our mission: brand-name home linen, brand new, at small prices, delivered free all over France.","هدفنا: بياضات بيت من ماركات معروفة، جديدة وبأسعار صغيرة، مع توصيل مجاني لكل فرنسا.")}</p><a class="sy-more-l" href="#a-propos">${T3("En savoir plus","Learn more","اعرف أكتر")}</a></div>
+      <div><h4>${T3("Nos politiques","Our policies","سياساتنا")}</h4><ul>
+        <li><a href="#cgv">${t("cgv")}</a></li><li><a href="#confidentialite">${t("privacy")}</a></li><li><a href="#retours">${T3("Retours & Remboursements","Returns & refunds","الإرجاع والاسترداد")}</a></li><li><a href="#livraison">${t("livraison")}</a></li><li><a href="#faq">${t("faq")}</a></li><li><a href="#mentions-legales">${t("mentions")}</a></li>${CPAGES.filter(x=>x.footer).map(x=>`<li><a href="#page-${esc(x.slug)}">${esc(LBL(x,"title"))}</a></li>`).join("")}</ul></div>
     </div>
-    <div class="fnl"><div><b>${t("nl_foot_h")}</b><span>${t("nl_foot_p")}</span></div><button type="button" class="btn light" data-nlopen>${t("nl_btn")}</button></div>
-    <div class="fpay"><span>${t("pay_icons")}</span>${PAYICONS}</div>
-    <div class="legal-line"><span>© ${new Date().getFullYear()} Dar Lin Maison · ${t("f_rights")} · ${t("f_vat")}</span>
-      <span><a href="#mentions-legales">${t("mentions")}</a> · <a href="#cgv">${t("cgv")}</a> · <a href="#confidentialite">${t("privacy")}</a></span></div>
+    <div class="sy-flang">${LANGS.map(([k,l])=>`<button type="button" data-lang="${k}" aria-pressed="${k===lang}">${({fr:"🇫🇷",en:"🇬🇧",ar:"🌐"})[k]} ${T[k].lang_name}</button>`).join("")}</div>
+    <div class="sy-fbot"><span>© ${new Date().getFullYear()}, Dar Lin Maison · <a href="tel:${C.phoneDisplay.replace(/\s/g,"")}" dir="ltr">${C.phoneDisplay}</a> · ${C.email}</span>${PAYICONS}</div>
   </div></footer>`;
 }
 
@@ -605,21 +612,18 @@ const pImgs = p => [...new Set([...p.variants.map(v=>v.img), ...(p.extraImgs||[]
 function card(p){
   const v0 = p.variants[0];
   const pr = E.promosFor(p, PROMOS)[0];
-  const sl = saleOf(p), ps = packSave(p);
-  const tag = sl ? `<span class="tag promo">${T3("Économisez ","Save ","وفّر ")}${eur(sl.save)}</span>` : pr ? `<span class="tag promo">${esc(LBL(pr,"label"))}</span>` : (p.star ? `<span class="tag">${t("best_eyebrow")}</span>` : "");
-  const low = p.stock!=null && p.stock>0 && p.stock<=3 ? `<span class="tag low">${t("low",{n:p.stock})}</span>` : (p.stock===0 ? `<span class="tag low">${t("soldout")}</span>` : "");
+  const sl = saleOf(p);
+  const tag = sl ? `<span class="tag promo">${T3("Économisez ","Save ","وفّر ")}${eur(sl.save)}</span>` : pr ? `<span class="tag promo">${esc(LBL(pr,"label"))}</span>` : "";
+  const low = p.stock===0 ? `<span class="tag low">${t("soldout")}</span>` : "";
   const alt = pImgs(p)[1];
   const grp = p.group && GROUP(p.group).length>1;
-  const multi = p.variants.length>1 || grp;
   const price = grp && new Set(GROUP(p.group).map(x=>x.price)).size>1 ? `<span class="price">${t("from",{p:eur(pc(GROUP(p.group)[0]))})}</span>` : priceHTML(p);
   const name = esc(L(p).name);
   return `<div class="pc">
     <a class="pc-img${alt?" has2":""}" href="#p-${p.id}" aria-label="${name}"><img class="i1" src="${img(v0.img)}" alt="${name}" loading="lazy" decoding="async">${alt?`<img class="i2" src="${img(alt)}" alt="" loading="lazy" decoding="async" aria-hidden="true">`:""}${tag}${low}</a>
     <a class="pc-t" href="#p-${p.id}"><h3>${name}</h3></a>
-    <div class="sub">${esc(L(p).short)}</div>
-    ${ps&&pr?`<div class="pc-save">${esc(LBL(pr,"label"))} · ${T3("économisez ","save ","وفّر ")}${eur(ps)}</div>`:""}
-    <div class="row"><span class="prices">${price}</span>${grp?`<small class="nsz">${t("sizes_n",{n:GROUP(p.group).length})}</small>`:""}${p.variants.length>1?`<span class="dots">${p.variants.slice(0,5).map(v=>`<span class="dot" style="background:${v.hex}" title="${esc(L(v))}"></span>`).join("")}${p.variants.length>5?`<small class="more">+${p.variants.length-5}</small>`:""}</span>`:""}</div>
-    <button type="button" class="pc-add" data-qa="${p.id}"${p.stock===0?" disabled":""}>${p.stock===0?t("soldout"):multi?T3("Choisir","Choose","اختار"):T3("+ Ajouter","+ Add","+ زيد")}</button>
+    <div class="row"><span class="prices">${price}</span></div>
+    ${p.variants.length>1?`<div class="dots">${p.variants.slice(0,6).map((v,i)=>`<span class="dot${i===0?" on":""}" style="background:${v.hex}" title="${esc(L(v))}"></span>`).join("")}${p.variants.length>6?`<small class="more">+${p.variants.length-6}</small>`:""}</div>`:grp?`<small class="nsz">${t("sizes_n",{n:GROUP(p.group).length})}</small>`:""}
   </div>`;
 }
 const grid = list => `<div class="grid">${uniq(list).map(card).join("")}</div>`;
@@ -646,17 +650,44 @@ function catSpot(c, i){
       <div class="spot-mini">${pick.map(p=>`<a href="#p-${p.id}"><img src="${img(p.variants[0].img)}" alt="" loading="lazy"><span>${esc(L(p).name)}<b>${eur(pc(p))}</b></span></a>`).join("")}</div>
       <a class="btn" href="#${c.id}">${T3("Découvrir","Discover","اكتشف")}</a></div></div>`;
 }
-const reassure = () => `<section class="reas" aria-label="${T3("Nos engagements","Our promises","التزاماتنا")}"><div class="wrap">
-  <div>${I.truck}<b>${T3("Livraison offerte","Free delivery","توصيل مجاني")}</b><small>${T3("Partout en France, sans minimum","All over France, no minimum","لكل فرنسا بدون حد أدنى")}</small></div>
-  <div>${I.back}<b>${T3("14 jours pour changer d'avis","14 days to change your mind","14 يوم لترجّع")}</b><small>${T3("Échange ou remboursement","Exchange or refund","تبديل أو استرجاع")}</small></div>
-  <div>${I.card}<b>${T3("Paiement sécurisé","Secure payment","دفع آمن")}</b><small>${T3("Carte, Apple Pay, Google Pay","Card, Apple Pay, Google Pay","بطاقة، Apple Pay، Google Pay")}</small></div>
-  <div>${I.pin}<b>${T3("Expédié sous 48 h","Shipped within 48 h","منبعته خلال ٤٨ ساعة")}</b><small>${T3("Livré en 3 à 5 jours en point relais","3–5 days to a pickup point","٣ لـ ٥ أيام لنقطة استلام")}</small></div>
+const SYI = {
+  box:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10M8 5l8 4"/></svg>',
+  ret:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M15 9h-5a2.5 2.5 0 0 0 0 5h6M12 16l-2-2 2-2"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/></svg>'
+};
+const reassure = () => `<section class="sy-reas" aria-label="${T3("Nos engagements","Our promises","التزاماتنا")}"><div class="wrap">
+  <a href="#livraison">${SYI.box}<b>${T3("Livraison offerte","Free delivery","توصيل مجاني")}</b></a>
+  <a href="#retours">${SYI.ret}<b>${T3("Retours sous 14 jours","14-day returns","إرجاع خلال ١٤ يوم")}</b></a>
+  <a href="#livraison">${SYI.clock}<b>${T3("Expédié sous 48 h","Shipped within 48 h","منبعته خلال ٤٨ ساعة")}</b></a>
+  <a href="#faq">${SYI.lock}<b>${T3("Paiements 100% sécurisés","100% secure payments","دفع آمن ١٠٠٪")}</b></a>
 </div></section>`;
-
+/* blocs Soya : image + panneau texte */
+function syFeat(o, i){ // o:{img, href, eye, h, html, btn, center}
+  return `<div class="sy-feat${i%2?" flip":""}${o.center?" center":""}">
+    <a class="sy-img" ${o.href?`href="${o.href}"`:'tabindex="-1"'}><img src="${img(o.img)}" alt="${esc(o.alt||"")}" loading="lazy" decoding="async"${o.contain?' class="contain"':""}></a>
+    <div class="sy-txt"><div>${o.eye?`<div class="sy-eye">${o.eye}</div>`:""}<h2>${o.h}</h2>${o.html}${o.btn&&o.href?`<a class="sy-btn" href="${o.href}">${o.btn}</a>`:""}</div></div></div>`;
+}
+const syBrands = () => { const br = [...new Set(P.filter(p=>p.active!==false).map(p=>p.brand).filter(Boolean))]; return br.length < 2 ? "" : `<section class="sy-brands" aria-label="${T3("Les marques de notre boutique","Brands in our shop","الماركات بمحلّنا")}"><div class="wrap">${br.slice(0,6).map((b,i)=>`<span class="f${i%3}">${esc(b)}</span>`).join("")}</div></section>`; };
+function homeFeats(){
+  const c = CATS.find(x=>x.id==="chambre") || CATS[0]; const l = uniq(P.filter(p=>p.cat===c.id && p.active!==false));
+  const br = [...new Set(P.filter(p=>p.active!==false).map(p=>p.brand).filter(Boolean))].slice(0,4);
+  const act = uniq(P.filter(p=>p.active!==false && p.stock!==0)); const nw = act[act.length-1]; const bs = act.find(p=>p.star && p!==nw) || act[0];
+  const pf = (p, eye) => p ? {img:pImgs(p)[0], contain:true, href:"#p-"+p.id, alt:L(p).name, eye, h:esc(L(p).name), html:`<p>${esc(L(p).desc)}</p><p class="sy-p">${priceHTML(p)}</p>`, btn:T3("Découvrir","Discover","اكتشف")} : null;
+  return [
+    {img:c.img, href:"#"+c.id, alt:L(c), eye:T3("Linge de lit de grandes marques","Brand-name bed linen","بياضات سرير من ماركات معروفة"), h:T3("Notre sélection chambre","Our bedroom selection","تشكيلة غرفة النوم"),
+     html:`<p>${T3(`Couettes, couvertures, parures et draps-housses${br.length?` de marques comme <b>${br.map(esc).join(", ")}</b>`:""}.`,`Duvets, blankets, bed sets and fitted sheets${br.length?` from brands like <b>${br.map(esc).join(", ")}</b>`:""}.`,`لحافات وبطانيات وأطقم شراشف${br.length?` من ماركات متل <b>${br.map(esc).join("، ")}</b>`:""}.`)}</p><p>${T3(`<b>${l.length} articles neufs</b>, dans leur emballage d'origine, livrés gratuitement partout en France.`,`<b>${l.length} brand-new items</b> in their original packaging, delivered free all over France.`,`<b>${l.length} قطعة جديدة</b> بغلافها الأصلي، والتوصيل مجاني لكل فرنسا.`)}</p>`, btn:T3("Découvrir","Discover","اكتشف")},
+    pf(nw, T3("Nouveauté : découvrez notre dernier arrivage","New in: our latest arrival","جديد: آخر شي وصلنا")),
+    pf(bs, T3("Notre best-seller, l'incontournable Dar Lin","Our best seller","الأكثر مبيعاً عنا"))
+  ].filter(Boolean);
+}
+const bestRail = (title) => { const stars = P.filter(p=>p.star && p.active!==false); return `<section class="sy-sec"><div class="wrap">
+    <div class="sy-head"><h2>${title}</h2><a class="sy-more" href="#best">${T3("Découvrir","Discover","اكتشف")} <i>›</i></a></div>
+    ${rail(uniq(stars).concat(uniq(P.filter(p=>p.active!==false)).filter(p=>!p.star)).slice(0,12))}</div></section>`; };
 
 /* ---------- vues ---------- */
 const CPAGES = (Array.isArray(SITE.pages) ? SITE.pages : []).filter(x => x.on !== false && x.slug);
-const HOME_DEFAULT = ["hero","brands","intro","duo","best","cats","reviews","seo"];
+const HOME_DEFAULT = ["hero","brands","intro","best","stats"];
 const HERO = Object.assign({}, S.hero, Object.fromEntries(Object.entries(SITE.hero || {}).filter(([k,v]) => v)));
 const heroTitle = () => { const own = SITE.hero && (SITE.hero["title_"+lang] || SITE.hero.title_fr); return own ? mdInline(own).replace(/\n/g,"<br>") : LBL(S.hero,"title"); };
 const okHref = h => /^#[a-z0-9-]{1,80}$/.test(h) || /^https:\/\/[^\s"'<>]{3,300}$/.test(h);
@@ -680,15 +711,21 @@ function home(){
   const small = P.filter(p=>p.price<=5).sort((a,b)=>a.price-b.price);
   const SEASON_HTML = seasonBlock();
   const B = {
-    hero: () => `<section class="hero2" style="--hero:url('${img(HERO.image1)}')"><div class="wrap">
-    <div class="hero2-txt reveal">
-      <div class="eyebrow">${t("hero_eyebrow")}</div>
+    hero: () => `<section class="sy-hero" style="--hero:url('${img(HERO.image1)}')"><div class="sy-hero-in">
+      <div class="sy-hero-eye">${SEASON ? esc(SL(SEASON.eyebrow)) : t("hero_eyebrow")}</div>
       <h1>${heroTitle()}</h1>
       <p>${esc(LBL(HERO,"text"))}</p>
-      <div class="hero-ctas"><a class="btn light" href="#tout">${t("hero_cta")}</a><a class="btn ghost-light" href="#chambre">${T3("Linge de lit","Bed linen","شراشف وأغطية")}</a></div>
-      ${LBL(HERO,"caption")?`<span class="hero2-cap">${esc(LBL(HERO,"caption"))}</span>`:""}
-    </div>
-  </div></section>`,
+      <div class="sy-hero-line">${T3("Parures · Couvertures · Serviettes · Nappes","Bed sets · Blankets · Towels · Tablecloths","أطقم · بطانيات · مناشف · مفارش")}</div>
+      <a class="sy-hero-cta" href="#tout">${T3("J'en profite","Shop now","تسوّق هلّق")}</a>
+    </div></section>`,
+    stats: () => `<section class="sy-sec sy-stats"><div class="wrap">
+      <h2>${T3("Nos engagements pour chaque commande","Our promises on every order","وعودنا مع كل طلب")}</h2>
+      <p class="sy-sub">${T3("Ce qui est compris dans chaque commande passée sur darlinmaison.fr.","What's included with every order on darlinmaison.fr.","هاد اللي بيجي مع كل طلب من darlinmaison.fr.")}</p>
+      <div class="sy-stat-g">
+        <div><b>0 €</b><p>${T3("de frais de livraison en point relais, partout en France, sans minimum d'achat.","delivery fees to a pickup point, anywhere in France, no minimum.","رسوم توصيل لنقطة الاستلام، لكل فرنسا وبدون حد أدنى.")}</p></div>
+        <div><b>48 h</b><p>${T3("pour préparer et expédier votre colis après la commande.","to prepare and ship your parcel after ordering.","لنجهّز ونبعت طردك بعد الطلب.")}</p></div>
+        <div><b>14 ${T3("jours","days","يوم")}</b><p>${T3("pour changer d'avis : échange ou remboursement.","to change your mind: exchange or refund.","لتغيّر رأيك: تبديل أو استرجاع المصاري.")}</p></div>
+      </div></div></section>`,
     trust: () => `<section class="trust" aria-label="${t("why_eyebrow")}"><div class="wrap">
     <div>${I.truck}<span><b>${t("tr1_h")}</b><small>${t("tr1_p",{free:eur(C.relayFreeFrom)})}</small></span></div>
     <div>${I.card}<span><b>${t("tr2_h")}</b><small>${t("tr2_p")}</small></span></div>
@@ -700,7 +737,8 @@ function home(){
     <div class="sec-head"><div><div class="eyebrow">${t("cats_eyebrow")}</div><h2 class="h-sec">${t("cats_h")}</h2></div></div>
     <div class="cats cats-rail">${CATS.map(c=>`<a class="cat" href="#${c.id}"><img src="${img(c.img)}" alt="" loading="lazy"><span>${L(c)}<small>${uniq(P.filter(p=>p.cat===c.id)).length} ${t("items")}</small></span></a>`).join("")}</div>
   </div></section>`,
-    best: () => `<section class="sec" style="padding-top:0"><div class="wrap">
+    best: () => bestRail(T3("Nos best-sellers","Our best sellers","الأكثر مبيعاً")),
+    best_old: () => `<section class="sec" style="padding-top:0"><div class="wrap">
     <div class="sec-head"><div><h2 class="h-sec">${T3("Nos best-sellers","Our best sellers","الأكثر مبيعاً")}</h2></div><a class="sy-more" href="#best">${T3("Découvrir","Discover","اكتشف")} <i>›</i></a></div>
     ${rail(uniq(stars).concat(uniq(P).filter(p=>!p.star)).slice(0,12))}
   </div></section>`,
@@ -713,8 +751,10 @@ function home(){
       <div>${I.back}<h3>${t("why4_h")}</h3><p>${t("why4_p")}</p></div>
     </div>
   </div></section>`,
-    brands: () => { const br = [...new Set(P.map(p=>p.brand).filter(Boolean))]; return br.length < 2 ? "" : `<section class="sy-brands" aria-label="${T3("Nos marques","Our brands","ماركاتنا")}"><div class="wrap">${br.slice(0,6).map(b=>`<span>${esc(b)}</span>`).join("")}</div></section>`; },
-    intro: () => { const c = CATS.find(x=>x.id==="chambre") || CATS[0]; const l = uniq(P.filter(p=>p.cat===c.id && p.active!==false)); const br = [...new Set(P.filter(p=>p.active!==false).map(p=>p.brand).filter(Boolean))].slice(0,4);
+    brands: () => syBrands(),
+    brands_old: () => { const br = [...new Set(P.map(p=>p.brand).filter(Boolean))]; return br.length < 2 ? "" : `<section class="sy-brands" aria-label="${T3("Nos marques","Our brands","ماركاتنا")}"><div class="wrap">${br.slice(0,6).map(b=>`<span>${esc(b)}</span>`).join("")}</div></section>`; },
+    intro: () => `<section class="sy-sec sy-feats"><div class="wrap">${homeFeats().map(syFeat).join("")}</div></section>`,
+    intro_old: () => { const c = CATS.find(x=>x.id==="chambre") || CATS[0]; const l = uniq(P.filter(p=>p.cat===c.id && p.active!==false)); const br = [...new Set(P.filter(p=>p.active!==false).map(p=>p.brand).filter(Boolean))].slice(0,4);
       return `<section class="sec sy-intro"><div class="wrap"><h2 class="sy-big">${T3("Le linge de maison de grandes marques, à petits prix","Brand-name home linen at small prices","بياضات بيت من ماركات معروفة وبأسعار صغيرة")}</h2>
       <div class="sy-feat"><a class="sy-img" href="#${c.id}"><img src="${img(c.img)}" alt="${esc(L(c))}" loading="lazy"></a><div class="sy-txt">
         <div class="sy-eye">${T3("Linge de lit de grandes marques","Brand-name bed linen","بياضات سرير من ماركات معروفة")}</div><h3>${T3("Notre sélection chambre","Our bedroom selection","تشكيلة غرفة النوم")}</h3>
@@ -880,67 +920,89 @@ function listing(id){
 }
 function product(id){
   const p = byId(id); if(!p) return null;
-  const vi = 0, v = p.variants[vi];
+  const v = p.variants[0];
   const imgs = pImgs(p);
   const cat = CATS.find(c=>c.id===p.cat) || {id:"tout"};
-  const similar = uniq(P.filter(x=>x.cat===p.cat && x.id!==p.id && (!p.group || x.group!==p.group))).slice(0,10);
   const pts = String(L(p).short||"").split("·").map(x=>x.trim()).filter(Boolean);
-  const rv = revFor(p.id);
-  const faq = faqList().slice(0,6);
-  return `<div class="wrap">
-    <div class="crumbs"><a href="#accueil">${T3("Accueil","Home","الرئيسية")}</a> / <a href="#${cat.id}">${cat.id==="tout"?t("all_products"):L(cat)}</a> / <span>${esc(L(p).name)}</span></div>
-    <div class="pp" data-id="${p.id}">
-      <div class="pp-gal">
-        <div class="gal" id="gal">${imgs.map((n,i)=>`<button type="button" class="gs" data-i="${i}" aria-label="${t("zoom")}"><img ${i===0?'id="mainImg"':""} src="${img(n)}" alt="${esc(L(p).name)}${i===0?" – "+esc(L(v)):""}" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async"></button>`).join("")}</div>
-        ${imgs.length>1?`<div class="gal-count" id="galCount">1 / ${imgs.length}</div><div class="thumbs">${imgs.map((n,i)=>`<button type="button" data-img="${n}" data-i="${i}" aria-pressed="${i===0}" aria-label="Photo ${i+1}"><img src="${img(n)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}
+  const rv = revFor(p.id), shopRv = REV;
+  const faq = faqList();
+  const sl = saleOf(p);
+  const packs = (PROMOS||[]).filter(x => x.active !== false && x.type==="pack" && (x.products||[]).includes(p.id) && x.qty > 1 && x.price != null);
+  const maxQ = p.stock==null ? 3 : Math.min(3, Math.max(1, p.stock));
+  const opts = [1,2,3].filter(q => q<=maxQ).map(q => { const pk = packs.find(x=>x.qty===q); const full = pc(p)*q; const price = pk ? E.cents(pk.price) : full; const was = pk && price < full ? full : (sl ? sl.was*q : 0); return {q, price, was, pk}; });
+  const grp = p.group && GROUP(p.group).length>1 ? GROUP(p.group) : null;
+  const tg = together(p);
+  const xs = uniq(P.filter(x => x.id!==p.id && x.stock!==0 && x.active!==false && (!p.group || x.group!==p.group) && x.cat!==p.cat)).sort((a,b)=>(b.star?1:0)-(a.star?1:0) || a.price-b.price).filter(x=>!tg || x.id!==tg.id).slice(0,2);
+  const nm = esc(L(p).name);
+  const offH = SEASON ? `${esc(SL(SEASON.eyebrow)).toUpperCase()} | ${T3("LIVRAISON OFFERTE","FREE DELIVERY","توصيل مجاني")}` : T3("LIVRAISON OFFERTE PARTOUT EN FRANCE","FREE DELIVERY ALL OVER FRANCE","توصيل مجاني لكل فرنسا");
+  const selBox = `<div class="sy-sel" id="sySel">
+      ${grp||p.variants.length>1?`<div class="sy-sel-l">${[grp?t("size"):"", p.variants.length>1?t("colour"):""].filter(Boolean).join(", ")}</div>`:""}
+      <div class="sy-sel-r">${p.variants.length>1||grp?`<img id="selImg" src="${img(v.img)}" alt="">`:""}
+        ${grp?`<label class="sr" for="szSel">${t("size")}</label><select id="szSel">${grp.map(x=>`<option value="${x.id}"${x.id===p.id?" selected":""}>${esc(x.size||L(x).name)}</option>`).join("")}</select>`:""}
+        ${p.variants.length>1?`<label class="sr" for="vSel">${t("colour")}</label><select id="vSel">${p.variants.map((x,i)=>`<option value="${i}">${esc(L(x))}</option>`).join("")}</select>`:""}</div>
+      ${tg?`<label class="sy-up"><input type="checkbox" id="upChk" data-id="${tg.id}"><img src="${img(v0img(tg))}" alt=""><span>+1 ${esc(L(tg).name)}</span><em>${eur(pc(tg))}</em></label>`:""}
+    </div>`;
+  return `<div class="wrap sy-pwrap">
+    <div class="spp" data-id="${p.id}">
+      <div class="sy-gal">
+        ${imgs.length>1?`<div class="sy-thumbs">${imgs.map((n,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}" aria-label="Photo ${i+1}"><img src="${img(n)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}
+        <div class="sy-main"><div class="gal" id="gal">${imgs.map((n,i)=>`<button type="button" class="gs" data-i="${i}" aria-label="${t("zoom")}"><img src="${img(n)}" alt="${nm}" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async"></button>`).join("")}</div>
+          ${imgs.length>1?`<div class="sy-dots">${imgs.map((n,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div>`:""}</div>
       </div>
-      <div class="pp-info">
-        <div class="pp-eye">${p.star?`<span class="pill">${t("best_eyebrow")}</span>`:""}${p.brand?`<span class="brand">${esc(p.brand)}</span>`:""}</div>
-        <h1>${esc(L(p).name)}</h1>
-        ${rv.length?`<a class="rlink" href="#rvsec" onclick="event.preventDefault();document.getElementById('rvsec').scrollIntoView({behavior:'smooth'})">${starsHTML(avg(rv))} ${t("rv_count",{n:rv.length})}</a>`:""}
-        <div class="pp-price">${priceHTML(p, true)}${saleOf(p)?`<span class="pct">−${saleOf(p).pct} %</span>`:""}${E.promosFor(p, PROMOS).map(pr=>`<span class="pack">${promoLabel(pr)}${packSave(p)&&pr.type==="pack"?` · ${T3("économisez ","save ","وفّر ")}${eur(packSave(p))}`:""}</span>`).join("")}</div>
-        ${saleOf(p)?`<p class="note refnote">${T3("Prix barré : prix le plus bas pratiqué sur ce site au cours des 30 jours précédant la baisse.","Struck-through price: lowest price charged on this site in the 30 days before the reduction.","السعر المشطوب: أقل سعر انباع فيه عالموقع خلال ٣٠ يوم قبل التخفيض.")}</p>`:""}
-        ${p.stock!=null && p.stock<=3 ? `<p class="stock">${p.stock>0?t("low",{n:p.stock}):t("soldout")}</p>`:""}
-        ${pts.length?`<ul class="pts">${pts.map(x=>`<li>${I.check}<span>${esc(x)}</span></li>`).join("")}</ul>`:""}
-        ${p.group&&GROUP(p.group).length>1?`<div class="opt-label">${t("size")} : <b>${esc(p.size||"")}</b></div><div class="sizes">${GROUP(p.group).map(s=>`<a class="sz" href="#p-${s.id}" ${s.id===p.id?'aria-current="true"':""}><b>${esc(s.size||L(s).name)}</b><small>${eur(pc(s))}</small></a>`).join("")}</div>`:""}
-        <div class="opt-label">${t("colour")} : <b id="vName">${esc(L(v))}</b></div>
-        <div class="swatches">${p.variants.map((v,i)=>`<button type="button" class="sw" data-v="${i}" aria-pressed="${i===0}" aria-label="${esc(L(v))}" title="${esc(L(v))}"><i style="background:${v.hex}"></i><small>${esc(L(v))}</small></button>`).join("")}</div>
-        ${(() => { const pr = (PROMOS||[]).find(x => x.active !== false && x.type==="pack" && (x.products||[]).includes(p.id) && x.qty > 1 && x.price != null); if(!pr) return ""; const one = pc(p), packP = E.cents(pr.price), full = one * pr.qty;
-          return `<div class="bundle" role="radiogroup" aria-label="${t("qty")}"><div class="bundle-h"><span>${esc(LBL(pr,"label"))}</span></div>
-            <button type="button" class="bopt on" data-q="1" role="radio" aria-checked="true"><i></i><span><b>1 × ${esc(L(p).name)}</b><small>${T3("Livraison offerte","Free delivery","توصيل مجاني")}</small></span><em>${eur(one)}</em></button>
-            <button type="button" class="bopt" data-q="${pr.qty}" role="radio" aria-checked="false"><i></i><span><b>${pr.qty} × ${esc(L(p).name)}</b><small>${T3("Économisez ","Save ","وفّر ")}${eur(full - packP)}</small></span><em>${eur(packP)}<s>${eur(full)}</s></em><u>${T3("Lot","Bundle","عرض")}</u></button></div>`; })()}
-        <div class="buyrow">
-          <div class="qty" aria-label="${t("qty")}"><button type="button" id="qm" aria-label="-">−</button><output id="qv">1</output><button type="button" id="qp" aria-label="+">+</button></div>
-          <button class="btn ghost" type="button" id="addBtn">${I.bag.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} ${t("add")}</button>
-        </div>
-        <button class="btn block buy-now" type="button" id="buyNow">${t("buy_now")}</button>
-        <p class="trustline">${t("trust")}</p>
-        <div class="drawer-pay trustpay">${PAYICONS}</div>
-        ${(() => { const tg = together(p); return tg ? `<div class="together"><div class="together-h">${t("together")}</div><div class="together-row"><a href="#p-${tg.id}"><img src="${img(v0img(tg))}" alt="" loading="lazy"></a><a class="together-n" href="#p-${tg.id}">${esc(L(tg).name)}</a><button type="button" class="btn small" id="tgAdd" data-id="${tg.id}">${t("add_p",{p:eur(pc(tg))})}</button></div></div>` : ""; })()}
-        ${GIFT_FROM?`<p class="giftline">🎁 ${giftPerk()}</p>`:""}
-        <div class="acc">
-          <details open><summary>${I.q}${T3("Description","Description","الوصف")}</summary><p>${esc(L(p).desc)}</p></details>
-          ${(p.specs||[]).length||p.brand?`<details><summary>${I.q}${T3("Caractéristiques","Details","المواصفات")}</summary><table class="specs"><caption class="sr">${t("details")}</caption><tbody>
+      <div class="sy-info">
+        ${rv.length?`<a class="sy-rate" href="#syRv">${starsHTML(avg(rv))} <b>${T3("Noté","Rated","تقييم")} ${avg(rv).toFixed(1).replace(".",",")}/5</b> – ${t("rv_count",{n:rv.length})}</a>`:shopRv.length?`<a class="sy-rate" href="#syRv">${starsHTML(avg(shopRv))} <b>${T3("Boutique notée","Shop rated","تقييم المحل")} ${avg(shopRv).toFixed(1).replace(".",",")}/5</b></a>`:""}
+        <div class="sy-kick">${esc(p.brand || L(cat))}</div>
+        <h1>${nm}</h1>
+        ${pts.length?`<ul class="sy-pts">${pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+        <div class="sy-offh"><span>${offH}</span></div>
+        <div class="sy-opts" role="radiogroup" aria-label="${t("qty")}">${opts.map((o,k)=>`<div class="sy-opt${k===0?" on":""}" data-q="${o.q}" role="radio" aria-checked="${k===0}" tabindex="0">
+          ${o.pk?`<u>${esc(LBL(o.pk,"label"))}</u>`:""}
+          <div class="sy-opt-top"><i></i><div><b>${o.q}x ${nm}</b><small>${o.q===1?T3("Livraison offerte","Free delivery","توصيل مجاني"):T3("Livraison offerte · même modèle","Free delivery · same item","توصيل مجاني · نفس الموديل")}</small></div><div class="sy-opt-p"><b>${eur(o.price)}</b>${o.was?`<s>${eur(o.was)}</s>`:""}</div></div>
+          ${k===0?selBox:""}</div>`).join("")}</div>
+        <button class="sy-add" type="button" id="addBtn">${t("add")}</button>
+        <button class="sy-buy" type="button" id="buyNow">${t("buy_now")}</button>
+        ${p.stock!=null && p.stock<=3 ? `<p class="sy-stock">${p.stock>0?t("low",{n:p.stock}):t("soldout")}</p>`:""}
+        <p class="sy-guar"><a href="#retours">${T3("14 jours pour changer d'avis — Satisfait ou remboursé","14 days to change your mind — satisfied or refunded","١٤ يوم لتغيّر رأيك — راضي أو منرجّعلك مصاريك")}</a></p>
+        <div class="sy-pay">${PAYICONS}</div>
+        ${SEASON?`<div class="sy-season"><b>${esc(SL(SEASON.h))}</b><small>${esc(SL(SEASON.p))}</small></div>`:""}
+        <div class="sy-desc"><h3>${nm}${p.brand?` — ${esc(p.brand)}`:""}</h3><p>${esc(L(p).desc)}</p>
+          ${pts.length?`<ul>${pts.map(x=>`<li>${I.check}<b>${esc(x)}</b></li>`).join("")}</ul>`:""}
+          ${GIFT_FROM?`<p>🎁 ${giftPerk()}</p>`:""}</div>
+        <div class="sy-acc">
+          ${(p.specs||[]).length||p.brand?`<details><summary>${T3("Matériaux & dimensions","Materials & dimensions","الخامة والقياسات")}</summary><table class="specs"><tbody>
             ${p.brand?`<tr><th scope="row">${t("brand")}</th><td>${esc(p.brand)}</td></tr>`:""}
-            ${(p.specs||[]).map(x=>`<tr><th scope="row">${esc(specLabel(x.label))}</th><td dir="ltr">${esc(x.value)}</td></tr>`).join("")}
-          </tbody></table></details>`:""}
-          <details><summary>${I.q}${t("acc_ship")}</summary><p>${t("acc_ship_t")}</p></details>
-          <details><summary>${I.q}${t("care_h")}</summary><ul>${(CARE[lang][p.cat]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
-          ${p.cat==="chambre"?`<details><summary>${I.q}${t("size_h")}</summary><table class="specs">${SIZES[lang]}</table></details>`:""}
-          <details><summary>${I.q}${t("acc_pay")}</summary><p>${t("pay_list")}</p><p class="note">${t("pay_after")}</p></details>
+            ${(p.specs||[]).map(x=>`<tr><th scope="row">${esc(specLabel(x.label))}</th><td dir="ltr">${esc(x.value)}</td></tr>`).join("")}</tbody></table></details>`:""}
+          <details><summary>${T3("Instructions de lavage","Care instructions","طريقة الغسيل")}</summary><ul>${(CARE[lang][p.cat]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
+          ${p.cat==="chambre"?`<details><summary>${t("size_h")}</summary><table class="specs">${SIZES[lang]}</table></details>`:""}
+          <details><summary>${T3("Livraison & retours","Delivery & returns","التوصيل والإرجاع")}</summary><p>${t("acc_ship_t")}</p></details>
+          <details><summary>${T3("Paiement sécurisé","Secure payment","دفع آمن")}</summary><p>${t("pay_list")}</p><p class="note">${t("pay_after")}</p></details>
         </div>
-        <p class="note" style="margin-top:14px">${t("photo_note")}</p>
+        ${xs.length?`<div class="sy-xs"><h3>${T3("Complétez votre linge de maison !","Complete your home linen!","كمّل طقمك!")}</h3>${xs.map(x=>`<div class="sy-xs-i"><a href="#p-${x.id}"><img src="${img(v0img(x))}" alt="" loading="lazy"></a><div><a href="#p-${x.id}">${esc(L(x).name)}</a>${priceHTML(x)}</div><button type="button" class="sy-xs-b" data-qa="${x.id}">${x.variants.length>1||(x.group&&GROUP(x.group).length>1)?T3("Choisir","Choose","اختار"):T3("+ Ajouter","+ Add","+ زيد")}</button></div>`).join("")}</div>`:""}
       </div>
     </div>
   </div>
-  <div class="wrap">
-    <section class="sec" id="rvsec" style="padding-top:48px"><div class="sec-head"><div><div class="eyebrow">${t("rv_h")}</div><h2 class="h-sec">${rv.length?revSummary(rv):t("rv_none")}</h2></div><button type="button" class="btn ghost" data-rvform="${p.id}">${t("rv_write")}</button></div>
-      ${rv.length?`<div class="rgrid">${rv.map(revCard).join("")}</div>`:""}</section>
-    ${faq.length?`<section class="sec pfaq" style="padding-top:0"><div class="sec-head"><div><div class="eyebrow">FAQ</div><h2 class="h-sec">${T3("Questions fréquentes","Frequently asked questions","أسئلة متكررة")}</h2></div></div><div class="acc">${faq.map(([q,a])=>`<details><summary>${I.q}${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></section>`:""}
-    ${similar.length?`<section class="sec" style="padding-top:0"><div class="sec-head"><h2 class="h-sec">${t("also")}</h2><a href="#${cat.id}">${t("see_all")}</a></div>${rail(similar)}</section>`:""}
-  </div>
-  <div class="sticky-buy" id="stickyBuy" aria-hidden="true"><div><b>${esc(L(p).name)}</b><span>${eur(pc(p))}</span></div><button class="btn" type="button" id="stickyAdd">${t("add")}</button></div>`;
+  ${syBrands()}
+  <section class="sy-sec sy-feats"><div class="wrap">${[
+    {img: imgs[1] || imgs[0], contain:true, center:true, h:T3("Neuf, dans son emballage d'origine","Brand new, in its original packaging","جديد، بغلافه الأصلي"), html:`<p>${T3("Chaque article est vendu neuf, sous l'emballage du fabricant. Les dimensions et la composition sont celles indiquées sur l'étiquette et dans la fiche ci-dessus.","Every item is sold brand new, in the maker's packaging. Sizes and composition are those shown on the label and in the details above.","كل قطعة بتنباع جديدة بغلاف المصنع. القياسات والخامة متل ما مكتوب عالليبل وبالمواصفات فوق.")}</p>`},
+    {img: cat.img || HERO.image2, center:true, h:T3("De grandes marques, à petits prix","Big brands, small prices","ماركات معروفة بأسعار صغيرة"), html:`<p>${p.brand?T3(`Ce modèle est signé <b>${esc(p.brand)}</b>. `,`This item is made by <b>${esc(p.brand)}</b>. `,`هاد الموديل من ماركة <b>${esc(p.brand)}</b>. `):""}${T3("Nous sélectionnons du linge de maison de marque et le proposons au juste prix, sans intermédiaire inutile.","We select brand-name home linen and offer it at a fair price, with no unnecessary middlemen.","منختار بياضات بيت من ماركات معروفة ومنبيعها بسعر منيح بدون وسطاء.")}</p>`},
+    {img: HERO.image3 || HERO.image2 || HERO.image1, center:true, h:T3("Livré chez vous, offert","Delivered free","بيوصلك ببلاش"), html:`<p>${T3("Expédié sous 48 h, livré en point relais partout en France sans frais de livraison. Vous choisissez votre point relais sur la carte au moment de la commande.","Shipped within 48 h, delivered free to a pickup point anywhere in France. You choose your pickup point on the map when ordering.","منبعته خلال ٤٨ ساعة لنقطة استلام بأي مكان بفرنسا ببلاش. بتختار النقطة عالخريطة وقت الطلب.")}${GIFT_FROM?" "+giftPerk()+".":""}</p>`}
+  ].map(syFeat).join("")}</div></section>
+  ${faq.length?`<section class="sy-sec sy-faq"><div class="wrap"><h2>FAQ</h2><div class="sy-faq-box">${faq.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></div></section>`:""}
+  <section class="sy-sec sy-feats"><div class="wrap">${homeFeats().slice(1).map((o,i)=>syFeat(o,i+1)).join("")}</div></section>
+  ${bestRail(T3("Découvrez nos best-sellers","Discover our best sellers","اكتشف الأكثر مبيعاً"))}
+  <section class="sy-sec sy-rv" id="syRv"><div class="wrap">
+    <div class="sy-rv-top"><div class="sy-rv-sum">${starsHTML(avg(rv.length?rv:shopRv.length?shopRv:[{rating:5}]),"big")} <span>${rv.length+shopRv.length+VINTED_REV.length} ${T3("avis","reviews","تقييم")}</span></div><button type="button" class="sy-rv-w" data-rvform="${p.id}">${t("rv_write")}</button></div>
+    <div class="sy-rv-tabs" role="tablist"><button type="button" role="tab" data-tab="p" aria-selected="true">${T3("Avis sur le produit","Product reviews","تقييمات المنتج")} <i>${rv.length}</i></button><button type="button" role="tab" data-tab="s" aria-selected="false">${T3("Avis sur la boutique","Shop reviews","تقييمات المحل")} <i>${shopRv.length+VINTED_REV.length}</i></button></div>
+    <div class="sy-rv-list" data-list="p">${rv.length?rv.map(syRev).join(""):`<p class="sy-rv-none">${t("rv_none")}</p>`}</div>
+    <div class="sy-rv-list" data-list="s" hidden>${shopRv.map(syRev).join("")}${VINTED_REV.map(([u,x,d])=>syRev({name:u+"•••", text:x, rating:5, date:d+"-15", vinted:true})).join("")}</div>
+    <button type="button" class="sy-rv-more" id="rvMore" hidden>${T3("Voir plus de commentaires","See more reviews","شوف تعليقات أكتر")}</button>
+  </div></section>
+  <div class="sticky-buy" id="stickyBuy" aria-hidden="true"><div><b>${nm}</b><span>${eur(pc(p))}</span></div><button class="btn" type="button" id="stickyAdd">${t("add")}</button></div>`;
 }
+function syRev(r){ const p = r.product && byId(r.product);
+  return `<article class="sy-rc"><div class="sy-rc-b"><b class="sy-rc-n">${esc(r.name||"")}</b>${r.date?`<small>${esc(new Date(r.date).toLocaleDateString(lang==="en"?"en-GB":"fr-FR", r.vinted?{month:"long",year:"numeric"}:undefined))}</small>`:""}${starsHTML(+r.rating)}<p>${esc(r.text||"")}</p>
+    ${p?`<a class="sy-rc-p" href="#p-${p.id}"><img src="${img(v0img(p))}" alt="" loading="lazy"><span>${esc(L(p).name)}</span></a>`:r.vinted?`<span class="sy-rc-p"><span>✓ ${T3("Achat Vinted","Vinted purchase","شراء على Vinted")} (tamim650)</span></span>`:""}</div>
+    ${r.photo?`<a class="sy-rc-img" href="${esc(r.photo)}" target="_blank" rel="noopener"><img src="${esc(r.photo)}" alt="" loading="lazy"></a>`:""}</article>`; }
 const v0img = p => (p.variants[0]||{}).img;
 const TOGETHER = { chambre:["bain","table"], bain:["table","chambre"], table:["bain","chambre"], rideaux:["chambre","table"] };
 function together(p){
@@ -950,32 +1012,23 @@ function together(p){
   return pool.sort((a,b)=>a.price-b.price)[0] || null;
 }
 function bindProduct(){
-  const root = $(".pp"); if(!root) return;
+  const root = $(".spp"); if(!root) return;
   const p = byId(root.dataset.id); let vi = 0, q = 1;
-  const upd = () => {
-    const v = p.variants[vi];
-    $("#vName").textContent = L(v);
-    $("#qv").textContent = q;
-    const msg = `${lang==="ar"?"مرحبا، عندي سؤال عن":lang==="en"?"Hello, I have a question about":"Bonjour, j'ai une question sur"} : ${L(p).name} – ${L(v)}\nhttps://darlinmaison.fr/p/${p.id}`;
-    { const w = $("#waBtn"); if(w) w.href = waURL(msg); }
-  };
   const gal = $("#gal"), imgsL = pImgs(p);
-  const mark = i => { root.querySelectorAll(".thumbs button").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.i===i))); const c = $("#galCount"); if(c) c.textContent = (i+1) + " / " + imgsL.length; };
+  const mark = i => { root.querySelectorAll(".sy-thumbs button").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.i===i))); root.querySelectorAll(".sy-dots i").forEach((d,k)=>d.classList.toggle("on", k===i)); };
   const go = i => { const el = gal && gal.children[i]; if(!el) return; gal.scrollTo({left: el.offsetLeft - gal.offsetLeft, behavior:"smooth"}); mark(i); };
-  const setImg = n => go(Math.max(0, imgsL.indexOf(n)));
   if(gal) gal.addEventListener("scroll", () => { const i = Math.round(Math.abs(gal.scrollLeft) / (gal.clientWidth||1)); mark(Math.min(i, imgsL.length-1)); }, {passive:true});
-  root.querySelectorAll(".sw").forEach(b => b.onclick = () => { vi = +b.dataset.v; root.querySelectorAll(".sw").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); setImg(p.variants[vi].img); upd(); });
-  root.querySelectorAll(".thumbs button").forEach(b => b.onclick = () => go(+b.dataset.i));
-  $("#qm").onclick = () => { if(q>1){ q--; upd(); syncB(); } };
-  if(p.stock===0){ ["#addBtn","#stickyAdd"].forEach(s=>{ const b=$(s); if(b){ b.disabled=true; b.textContent=t("soldout"); } }); }
-  $("#qp").onclick = () => { if(q<20 && (p.stock==null || q<p.stock)){ q++; upd(); syncB(); } };
-  const syncB = () => root.querySelectorAll(".bopt").forEach(b => { const on = +b.dataset.q === q; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
-  root.querySelectorAll(".bopt").forEach(b => b.onclick = () => { const nq = +b.dataset.q; if(p.stock!=null && nq > p.stock) return; q = nq; upd(); syncB(); });
-  $("#addBtn").onclick = () => addToCart(p.id, vi, q);
-  $("#buyNow").onclick = () => { if(addToCart(p.id, vi, q, true)) location.hash = "#commande"; };
-  if($("#tgAdd")) $("#tgAdd").onclick = e => { const id = e.currentTarget.dataset.id; addToCart(id, 0, 1); };
-  if(p.stock===0){ const b=$("#buyNow"); if(b){ b.disabled=true; } }
-  $("#stickyAdd").onclick = () => addToCart(p.id, vi, q);
+  root.querySelectorAll(".sy-thumbs button").forEach(b => b.onclick = () => go(+b.dataset.i));
+  const vs = $("#vSel"); if(vs) vs.onchange = () => { vi = +vs.value; const n = p.variants[vi].img; const si = $("#selImg"); if(si) si.src = img(n); go(Math.max(0, imgsL.indexOf(n))); };
+  const ss = $("#szSel"); if(ss) ss.onchange = () => { location.hash = "#p-" + ss.value; };
+  const sel = $("#sySel");
+  const pick = o => { if(p.stock!=null && +o.dataset.q > p.stock) return; q = +o.dataset.q; root.querySelectorAll(".sy-opt").forEach(x => { const on = x===o; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); }); if(sel && sel.parentElement !== o) o.appendChild(sel); };
+  root.querySelectorAll(".sy-opt").forEach(o => { o.onclick = e => { if(e.target.closest("select,input,label.sy-up")) return; pick(o); }; o.onkeydown = e => { if(e.key===" "||e.key==="Enter"){ e.preventDefault(); pick(o); } }; });
+  const addAll = silent => { const ok = addToCart(p.id, vi, q, silent); const u = $("#upChk"); if(ok && u && u.checked) addToCart(u.dataset.id, 0, 1, true); return ok; };
+  $("#addBtn").onclick = () => addAll(false);
+  $("#buyNow").onclick = () => { if(addAll(true)) location.hash = "#commande"; };
+  $("#stickyAdd").onclick = () => addAll(false);
+  if(p.stock===0){ ["#addBtn","#stickyAdd","#buyNow"].forEach(s=>{ const b=$(s); if(b){ b.disabled=true; b.textContent=t("soldout"); } }); }
   const sb = $("#stickyBuy"), ab = $("#addBtn");
   if("IntersectionObserver" in window){ const io = new IntersectionObserver(([e]) => sb.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0)); io.observe(ab); }
   root.querySelectorAll(".gs").forEach(b => b.onclick = () => {
@@ -983,9 +1036,14 @@ function bindProduct(){
     r.innerHTML = `<div class="lightbox" id="lb" role="dialog" aria-modal="true"><button class="icon-btn" type="button" id="lbClose" aria-label="${t("close")}">${I.close}</button><img src="${b.querySelector("img").src}" alt=""></div>`;
     const close = () => { r.innerHTML = ""; }; $("#lb").onclick = close; document.addEventListener("keydown", function k(e){ if(e.key==="Escape"){ close(); document.removeEventListener("keydown", k); } });
   });
+  const ra = document.querySelector(".sy-rate"); if(ra) ra.onclick = e => { e.preventDefault(); $("#syRv").scrollIntoView({behavior:"smooth"}); };
+  // avis : onglets + voir plus
+  const more = $("#rvMore"); let lim = 5;
+  const showL = () => { const cur = document.querySelector(".sy-rv-list:not([hidden])"); if(!cur) return; const it = [...cur.querySelectorAll(".sy-rc")]; it.forEach((x,k)=>x.hidden = k>=lim); more.hidden = it.length <= lim; };
+  document.querySelectorAll(".sy-rv-tabs [data-tab]").forEach(b => b.onclick = () => { document.querySelectorAll(".sy-rv-tabs [data-tab]").forEach(x=>x.setAttribute("aria-selected", String(x===b))); document.querySelectorAll(".sy-rv-list").forEach(l => l.hidden = l.dataset.list !== b.dataset.tab); lim = 5; showL(); });
+  if(more){ more.onclick = () => { lim += 5; showL(); }; if(!revFor(p.id).length){ const sb2 = document.querySelector('.sy-rv-tabs [data-tab="s"]'); if(sb2) sb2.click(); } else showL(); }
   pushRecent(p.id); productLD(p);
   setMeta(`${p.fr.name} – ${p.fr.short}. ${p.fr.desc} ${eur(pc(p))} chez Dar Lin Maison, Amiens.`, absImg(v0img(p)));
-  upd();
 }
 
 /* ---------- tiroir panier ---------- */
@@ -1286,6 +1344,13 @@ const PAGES = {
   "marche": () => `<div class="wrap"><div class="page-head"><div class="eyebrow">${t("nav_marche")}</div><h1>${t("mk_h")}</h1></div>${marketBlock()}
     <section class="sec"><h2 class="h-sec" style="font-size:2rem; margin-bottom:16px">${t("contact_us")}</h2>
     <ul class="perks"><li>${I.check}<span>Téléphone : <b dir="ltr" style="user-select:all">${C.phoneDisplay}</b></span></li><li>${I.check}<span>E-mail : <b style="user-select:all">${C.email}</b></span></li></ul></section></div>`,
+  "contact": () => textPage(T3("Contact","Contact","تواصل معنا"), `
+    <p>${T3("Une question sur un produit, une taille, une commande ? Nous répondons rapidement.","A question about a product, a size or an order? We reply quickly.","عندك سؤال عن منتج أو قياس أو طلب؟ منرد بسرعة.")}</p>
+    <ul><li>E-mail : <b style="user-select:all">${C.email}</b></li><li>${T3("Téléphone","Phone","تلفون")} : <b dir="ltr">${C.phoneDisplay}</b></li><li>Instagram : <a href="${C.instagram}" target="_blank" rel="noopener">@darlinmaison</a></li><li>Facebook : <a href="${C.facebook}" target="_blank" rel="noopener">Dar Lin Maison</a></li></ul>`),
+  "suivi": () => textPage(T3("Suivre votre commande","Track your order","تتبّع طلبك"), `
+    <p>${T3("Dès que votre colis est expédié (sous 48 h), vous recevez par e-mail votre numéro de suivi Mondial Relay ou Colissimo, avec le lien pour suivre la livraison.","As soon as your parcel ships (within 48 h), you receive your Mondial Relay or Colissimo tracking number by email, with a link to follow the delivery.","أول ما ينبعت طردك (خلال ٤٨ ساعة) بيوصلك عالإيميل رقم التتبّع تبع Mondial Relay أو Colissimo مع رابط لتتبّع التوصيل.")}</p>
+    <p>${T3("Vous ne trouvez pas l'e-mail ? Pensez à regarder dans vos courriers indésirables, ou écrivez-nous avec votre numéro de commande :","Can't find the email? Check your spam folder, or write to us with your order number:","ما لقيت الإيميل؟ شوف بالـ spam أو ابعتلنا رقم طلبك:")} <b style="user-select:all">${C.email}</b>.</p>
+    <p><a class="btn" href="https://www.mondialrelay.fr/suivi-de-colis/" target="_blank" rel="noopener">Mondial Relay</a> <a class="btn ghost" href="https://www.laposte.fr/outils/suivre-vos-envois" target="_blank" rel="noopener">Colissimo</a></p>`),
   "a-propos": () => textPage(t("about"), `
     <p>Dar Lin Maison, « la maison du linge », est une petite boutique d'Amiens tenue par Ahmad. On sélectionne du linge de maison de marques reconnues (Gérard Pasquier, Amphora, Hygie…) et on le vend à prix doux, sur le marché d'Amiens Nord et ici, en ligne.</p>
     <p>Notre idée est simple : tout le monde mérite des draps qui sentent bon le propre, des serviettes épaisses et une jolie nappe pour recevoir, sans y laisser son budget.</p>
