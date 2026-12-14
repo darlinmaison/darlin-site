@@ -671,15 +671,19 @@ const syStats = () => `<section class="sy-sec sy-stats"><div class="wrap">
         <div><b>48 h</b><p>${T3("pour préparer et expédier votre colis après la commande.","to prepare and ship your parcel after ordering.","لنجهّز ونبعت طردك بعد الطلب.")}</p></div>
         <div><b>14 ${T3("jours","days","يوم")}</b><p>${T3("pour changer d'avis : échange ou remboursement.","to change your mind: exchange or refund.","لتغيّر رأيك: تبديل أو استرجاع المصاري.")}</p></div>
       </div></div></section>`;
+const AMB = {hero:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/f5d38abf-af14-49fd-9c6c-1a72a41b8bd7.webp",couple:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/479c3e55-ee50-4165-abe6-52d6d121f188.webp",bain:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/411b5edd-f8c5-4ba8-887b-f20021758112.webp",table:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/f40259a1-44c8-46ac-a9eb-4b205df45dd0.webp",rideaux:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/605cbd84-e365-4956-8006-098218138072.webp",banner:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/03577a09-d242-4423-8481-494ea775c866.webp",plaid:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/97b0f99e-3e9c-4cde-ab5c-7b4a9a63172c.webp",hug:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/c5de602a-922b-4843-a741-dae3e7b4c675.webp",sofa:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/4d54e3af-e3f5-43d6-8656-a3925b69d0dd.webp"};
+const CATAMB = {chambre:AMB.couple, bain:AMB.bain, table:AMB.table, rideaux:AMB.rideaux};
+const ambFor = p => /couverture|plaid|polaire|fourrure|sherpa/i.test(p.fr.name) ? AMB.plaid : (CATAMB[p.cat] || AMB.banner);
 function homeFeats(){
   const c = CATS.find(x=>x.id==="chambre") || CATS[0]; const l = uniq(P.filter(p=>p.cat===c.id && p.active!==false));
   const br = [...new Set(P.filter(p=>p.active!==false).map(p=>p.brand).filter(Boolean))].slice(0,4);
   const act = uniq(P.filter(p=>p.active!==false && p.stock!==0)); const nw = act[act.length-1]; const bs = act.find(p=>p.star && p!==nw) || act[0];
   const pf = (p, eye) => p ? {img:pImgs(p)[0], contain:true, href:"#p-"+p.id, alt:L(p).name, eye, h:esc(L(p).name), html:`<p>${esc(L(p).desc)}</p><p class="sy-p">${priceHTML(p)}</p>`, btn:T3("Découvrir","Discover","اكتشف")} : null;
   return [
-    {img:c.img, href:"#"+c.id, alt:L(c), eye:T3("Linge de lit de grandes marques","Brand-name bed linen","بياضات سرير من ماركات معروفة"), h:T3("Notre sélection chambre","Our bedroom selection","تشكيلة غرفة النوم"),
+    {img:AMB.couple, href:"#"+c.id, alt:L(c), eye:T3("Linge de lit de grandes marques","Brand-name bed linen","بياضات سرير من ماركات معروفة"), h:T3("Notre sélection chambre","Our bedroom selection","تشكيلة غرفة النوم"),
      html:`<p>${T3(`Couettes, couvertures, parures et draps-housses${br.length?` de marques comme <b>${br.map(esc).join(", ")}</b>`:""}.`,`Duvets, blankets, bed sets and fitted sheets${br.length?` from brands like <b>${br.map(esc).join(", ")}</b>`:""}.`,`لحافات وبطانيات وأطقم شراشف${br.length?` من ماركات متل <b>${br.map(esc).join("، ")}</b>`:""}.`)}</p><p>${T3(`<b>${l.length} articles neufs</b>, dans leur emballage d'origine, livrés gratuitement partout en France.`,`<b>${l.length} brand-new items</b> in their original packaging, delivered free all over France.`,`<b>${l.length} قطعة جديدة</b> بغلافها الأصلي، والتوصيل مجاني لكل فرنسا.`)}</p>`, btn:T3("Découvrir","Discover","اكتشف")},
-    pf(nw, T3("Nouveauté : découvrez notre dernier arrivage","New in: our latest arrival","جديد: آخر شي وصلنا")),
+    {img:AMB.hug, href:"#chambre", alt:"", eye:T3("Nouveau : la douceur pour l'hiver","New: winter softness","جديد: نعومة للشتا"), h:T3("Couvertures & plaids tout doux","Super-soft blankets & throws","بطانيات وأغطية ناعمة كتير"),
+     html:`<p>${T3("Pour ceux qui aiment se glisser sous une couverture <b>moelleuse et chaude</b> : flanelle, velours, sherpa… de grandes marques, à petits prix.","For those who love to snuggle under a <b>soft, warm</b> blanket: flannel, velvet, sherpa… big brands, small prices.","للي بيحبّوا يتغطّوا ببطانية <b>ناعمة ودافية</b>: فلانيل، مخمل، شيربا… ماركات معروفة بأسعار صغيرة.")}</p><p>${T3("Leur toucher doux et leur chaleur en font <b>le cadeau idéal</b> pour l'hiver.","Their soft touch and warmth make them <b>the perfect gift</b> for winter.","نعومتها ودفاها بيخلّوها <b>أحلى هدية</b> للشتا.")}</p>`, btn:T3("Découvrir","Discover","اكتشف")},
     pf(bs, T3("Notre best-seller, l'incontournable Dar Lin","Our best seller","الأكثر مبيعاً عنا"))
   ].filter(Boolean);
 }
@@ -713,7 +717,7 @@ function home(){
   const small = P.filter(p=>p.price<=5).sort((a,b)=>a.price-b.price);
   const SEASON_HTML = seasonBlock();
   const B = {
-    hero: () => `<section class="sy-hero" style="--hero:url('${img(HERO.image1)}')"><div class="sy-hero-in">
+    hero: () => `<section class="sy-hero" style="--hero:url('${SEASON && SEASON.xmas ? AMB.hero : img(HERO.image1)}')"><div class="sy-hero-in">
       <div class="sy-hero-eye">${SEASON ? esc(SL(SEASON.eyebrow)) : t("hero_eyebrow")}</div>
       <h1>${heroTitle()}</h1>
       <p>${esc(LBL(HERO,"text"))}</p>
@@ -957,7 +961,7 @@ function product(id){
         <div class="sy-kick">${esc(p.brand || L(cat))}</div>
         <h1>${nm}</h1>
         ${pts.length?`<ul class="sy-pts">${pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
-        <div class="sy-stories">${[[imgs[0], T3("Le produit","The product","المنتج"), "syDesc"], [(grp?v0img(grp[grp.length-1]):imgs[1])||imgs[0], grp?T3("Quelle taille ?","Which size?","أي قياس؟"):T3("Les couleurs","Colours","الألوان"), (grp||p.variants.length>1)?"syFit":"syDesc"], [cat.img||HERO.image2, T3("Avis clients","Reviews","آراء الزبائن"), "syRv"], [HERO.image2||HERO.image1, "FAQ", "syFaq"]].map(([im,l,id])=>`<a href="#${id}" data-go="${id}"><span><img src="${img(im)}" alt="" loading="lazy"></span><small>${l}</small></a>`).join("")}</div>
+        <div class="sy-stories">${[[imgs[0], T3("Le produit","The product","المنتج"), "syDesc"], [(grp?v0img(grp[grp.length-1]):imgs[1])||imgs[0], grp?T3("Quelle taille ?","Which size?","أي قياس؟"):T3("Les couleurs","Colours","الألوان"), (grp||p.variants.length>1)?"syFit":"syDesc"], [AMB.sofa, T3("Avis clients","Reviews","آراء الزبائن"), "syRv"], [ambFor(p), "FAQ", "syFaq"]].map(([im,l,id])=>`<a href="#${id}" data-go="${id}"><span><img src="${img(im)}" alt="" loading="lazy"></span><small>${l}</small></a>`).join("")}</div>
         <div class="sy-offh"><span>${offH}</span></div>
         <div class="sy-opts" role="radiogroup" aria-label="${t("qty")}">${opts.map((o,k)=>`<div class="sy-opt${k===0?" on":""}" data-q="${o.q}" role="radio" aria-checked="${k===0}" tabindex="0">
           ${o.pk?`<u>${esc(LBL(o.pk,"label"))}</u>`:o.q===2&&o.save>0?`<u>${T3("Pack Duo","Duo pack","عرض قطعتين")}</u>`:o.q===3&&o.save>0?`<u>${T3("Pack Famille","Family pack","عرض العيلة")}</u>`:""}
@@ -992,7 +996,7 @@ function product(id){
       <div class="sy-fit-g">${L2.map(x=>`<a ${x.href?`href="${x.href}"`:`href="#" data-pickv="${x.v}"`}><span><img src="${img(x.im)}" alt="" loading="lazy"></span><b>${x.l}</b>${x.sub?`<small>${x.sub}</small>`:""}</a>`).join("")}</div></div></section>`; })()}
   <section class="sy-sec sy-why"><div class="wrap"><h2>${T3("Un intérieur douillet commence par un beau linge","A cosy home starts with beautiful linen","البيت الدافي بيبلّش ببياضات حلوة")}</h2>
     ${String(L(p).desc).split(/(?<=[.!?])\s+/).filter(Boolean).map((x,k,a)=>`<p>${k===a.length-1?`<b>${esc(x)}</b>`:esc(x)}</p>`).join("")}
-    <div class="sy-why-img"><img src="${img(cat.img||HERO.image2)}" alt="" loading="lazy"></div></div></section>
+    <div class="sy-why-img"><img src="${ambFor(p)}" alt="" loading="lazy"></div></div></section>
   ${syBrands()}
   <section class="sy-sec sy-cmp-s"><div class="wrap sy-cmp-w">
     <div class="sy-cmp-t"><h2>${T3("Dar Lin Maison : du linge de marque, sans compromis","Dar Lin Maison: brand-name linen, no compromise","دار لين ميزون: بياضات ماركات بدون تنازلات")}</h2>
@@ -1004,7 +1008,7 @@ function product(id){
       <div class="b"><h3>${T3("Ailleurs, souvent","Elsewhere, often","بمحلات تانية، غالباً")}</h3><div class="sy-cmp-ph">?</div><ul>
         <li>${T3("Prix de marque élevés","High brand prices","أسعار الماركات غالية")}</li><li>${T3("Frais de livraison en plus","Extra delivery fees","رسوم توصيل زيادة")}</li><li>${T3("Retours payants ou compliqués","Paid or complicated returns","إرجاع مدفوع أو معقّد")}</li><li>${T3("Pas de remise sur les lots","No bundle discount","ما في خصم عالكمية")}</li></ul></div></div>
   </div></section>
-  <section class="sy-banner" style="--bimg:url('${img(HERO.image3||HERO.image2||HERO.image1)}')"><span>DAR LIN MAISON</span></section>
+  <section class="sy-banner" style="--bimg:url('${AMB.banner}')"><span>DAR LIN MAISON</span></section>
   ${(() => { const K = [["q",T3("Qualité","Quality","الجودة"),/qualit|beau|parfait|impeccable|beautiful/i],["l",T3("Livraison","Delivery","التوصيل"),/livraison|envoi|rapide/i],["c",T3("Conformité","As described","مطابق للوصف"),/conforme|description/i]];
     const R = rv.map(r=>({t:r.text,n:r.name,s:T3("Client vérifié","Verified customer","زبون موثّق")})).concat(VINTED_REV.map(([u,x])=>({t:x,n:u+"•••",s:T3("Acheteur vérifié (Vinted)","Verified buyer (Vinted)","مشتري موثّق (Vinted)")})));
     const cards = R.map(r=>{ const k = K.find(k=>k[2].test(r.t)) || K[0]; return `<figure class="sy-tr" data-k="${k[0]}"><div class="rstars">★★★★★</div><b>${k[1]}</b><blockquote>“${esc(r.t)}”</blockquote><figcaption><span class="sy-qav">${esc(String(r.n).slice(0,1).toUpperCase())}</span><span>${esc(r.n)}<small>✓ ${r.s}</small></span></figcaption></figure>`; });
