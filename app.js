@@ -897,15 +897,15 @@ function product(id){
         ${imgs.length>1?`<div class="gal-count" id="galCount">1 / ${imgs.length}</div><div class="thumbs">${imgs.map((n,i)=>`<button type="button" data-img="${n}" data-i="${i}" aria-pressed="${i===0}" aria-label="Photo ${i+1}"><img src="${img(n)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}
       </div>
       <div class="pp-info">
-        <div class="pp-eye">${p.star?`<span class="pill">${t("best_eyebrow")}</span>`:""}${p.brand?`<span class="brand">${esc(p.brand)}</span>`:""}</div>
+        ${(() => { const all = rv.length ? rv.map(r=>+r.rating||0) : [...REV.map(r=>+r.rating||0), ...VINTED_REV.map(()=>5)]; if(!all.length) return ""; const a = all.reduce((x,y)=>x+y,0)/all.length;
+          return `<a class="sy-rate" href="#rvsec" onclick="event.preventDefault();document.getElementById('rvsec').scrollIntoView({behavior:'smooth'})">${starsHTML(a)} <b>${T3("Noté","Rated","تقييم")} ${a.toFixed(1).replace(".",",")}/5</b> – ${all.length} ${T3("avis clients","customer reviews","تقييم زبائن")}</a>`; })()}
         <h1>${esc(L(p).name)}</h1>
-        ${rv.length?`<a class="rlink" href="#rvsec" onclick="event.preventDefault();document.getElementById('rvsec').scrollIntoView({behavior:'smooth'})">${starsHTML(avg(rv))} ${t("rv_count",{n:rv.length})}</a>`:""}
-        <div class="pp-price">${priceHTML(p, true)}${saleOf(p)?`<span class="pct">−${saleOf(p).pct} %</span>`:""}${E.promosFor(p, PROMOS).map(pr=>`<span class="pack">${promoLabel(pr)}${packSave(p)&&pr.type==="pack"?` · ${T3("économisez ","save ","وفّر ")}${eur(packSave(p))}`:""}</span>`).join("")}</div>
+        <div class="pp-price">${priceHTML(p, true)}${saleOf(p)?`<span class="sy-save">${T3("Économisez ","Save ","وفّر ")}${eur(saleOf(p).save)}</span>`:""}${E.promosFor(p, PROMOS).map(pr=>`<span class="pack">${promoLabel(pr)}${packSave(p)&&pr.type==="pack"?` · ${T3("économisez ","save ","وفّر ")}${eur(packSave(p))}`:""}</span>`).join("")}</div>
         ${saleOf(p)?`<p class="note refnote">${T3("Prix barré : prix le plus bas pratiqué sur ce site au cours des 30 jours précédant la baisse.","Struck-through price: lowest price charged on this site in the 30 days before the reduction.","السعر المشطوب: أقل سعر انباع فيه عالموقع خلال ٣٠ يوم قبل التخفيض.")}</p>`:""}
         ${p.stock!=null && p.stock<=3 ? `<p class="stock">${p.stock>0?t("low",{n:p.stock}):t("soldout")}</p>`:""}
         ${pts.length?`<ul class="pts">${pts.map(x=>`<li>${I.check}<span>${esc(x)}</span></li>`).join("")}</ul>`:""}
         ${p.group&&GROUP(p.group).length>1?`<div class="opt-label">${t("size")} : <b>${esc(p.size||"")}</b></div><div class="sizes">${GROUP(p.group).map(s=>`<a class="sz" href="#p-${s.id}" ${s.id===p.id?'aria-current="true"':""}><b>${esc(s.size||L(s).name)}</b><small>${eur(pc(s))}</small></a>`).join("")}</div>`:""}
-        <div class="opt-label">${t("colour")} : <b id="vName">${esc(L(v))}</b></div>
+        <div class="opt-label">${T3("Couleur","Colour","اللون")} : <b id="vName">${esc(L(v))}</b></div>
         <div class="swatches">${p.variants.map((v,i)=>`<button type="button" class="sw" data-v="${i}" aria-pressed="${i===0}" aria-label="${esc(L(v))}" title="${esc(L(v))}"><i style="background:${v.hex}"></i><small>${esc(L(v))}</small></button>`).join("")}</div>
         ${(() => { const pr = (PROMOS||[]).find(x => x.active !== false && x.type==="pack" && (x.products||[]).includes(p.id) && x.qty > 1 && x.price != null); if(!pr) return ""; const one = pc(p), packP = E.cents(pr.price), full = one * pr.qty;
           return `<div class="bundle" role="radiogroup" aria-label="${t("qty")}"><div class="bundle-h"><span>${esc(LBL(pr,"label"))}</span></div>
@@ -938,6 +938,7 @@ function product(id){
   <div class="wrap">
     <section class="sec" id="rvsec" style="padding-top:48px"><div class="sec-head"><div><div class="eyebrow">${t("rv_h")}</div><h2 class="h-sec">${rv.length?revSummary(rv):t("rv_none")}</h2></div><button type="button" class="btn ghost" data-rvform="${p.id}">${t("rv_write")}</button></div>
       ${rv.length?`<div class="rgrid">${rv.map(revCard).join("")}</div>`:""}</section>
+    ${rv.length?"":`<section class="sec" style="padding-top:0">${vintedBlock()}</section>`}
     ${faq.length?`<section class="sec pfaq" style="padding-top:0"><div class="sec-head"><div><div class="eyebrow">FAQ</div><h2 class="h-sec">${T3("Questions fréquentes","Frequently asked questions","أسئلة متكررة")}</h2></div></div><div class="acc">${faq.map(([q,a])=>`<details><summary>${I.q}${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></section>`:""}
     ${similar.length?`<section class="sec" style="padding-top:0"><div class="sec-head"><h2 class="h-sec">${t("also")}</h2><a href="#${cat.id}">${t("see_all")}</a></div>${rail(similar)}</section>`:""}
   </div>
