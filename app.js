@@ -1103,11 +1103,12 @@ function checkout(){
   <div class="ck-top"><div class="ck-top-in"><a class="logo" href="#accueil" aria-label="Dar Lin Maison">${LOGO}<span><b>Dar Lin Maison</b><small>LINGE DE MAISON</small></span></a>
     <div class="ck-badges"><span>${SYI.box}${T3("Livraison offerte","Free delivery","توصيل مجاني")}</span><span>${SYI.ret}${T3("Retours 14 jours","14-day returns","إرجاع ١٤ يوم")}</span><span>${SYI.lock}${T3("Paiements sécurisés","Secure payments","دفع آمن")}</span></div></div>
     <a class="ck-bag" href="#accueil" onclick="event.preventDefault();openDrawer()" aria-label="${t("cart")}">${I.bag}</a></div>
-  <button type="button" class="ck-sumtoggle" id="ckToggle" aria-expanded="false"><span>${I.bag.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} <u>${T3("Afficher le récapitulatif de la commande","Show order summary","اعرض ملخّص الطلب")}</u> <i class="chev">▾</i></span><b id="ckTopTotal">${eur(r0.total)}</b></button>
+  <button type="button" class="ck-sumtoggle" id="ckToggle" aria-expanded="false"><span>${I.bag.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} <u>${T3("Résumé de la commande","Order summary","ملخّص الطلب")}</u> <i class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i></span><b id="ckTopTotal">${eur(r0.total)}</b></button>
   <form class="ck-grid" id="coForm" novalidate>
     <div class="ck-main">
       <section class="ck-sec"><h2>${T3("Contact","Contact","التواصل")}</h2>
         ${FL("f-email","email",T3("E-mail","Email","الإيميل"),co.email,'type="email" required autocomplete="email" dir="ltr"')}
+        <label class="ck-chk"><input type="checkbox" id="f-nl"><span>${T3("Envoyez-moi des nouvelles et des offres par e-mail","Email me with news and offers","ابعتولي أخبار وعروض عالإيميل")}</span></label>
       </section>
       <section class="ck-sec"><h2>${T3("Livraison","Delivery","التوصيل")}</h2>
         <div class="fl fl-sel"><select id="f-country" disabled><option>France</option></select><label for="f-country">${T3("Pays/région","Country/region","البلد")}</label></div>
@@ -1348,12 +1349,13 @@ function bindCheckout(){
     need.forEach(el => { const bad = !el.value.trim() || (el.validity && !el.validity.valid); el.style.borderColor = bad ? "var(--warn)" : ""; if(bad) ok = false; });
 
     $("#coErr").hidden = ok; if(!ok) return;
+    { const nl = $("#f-nl"); if(nl && nl.checked) try { fetch("/api/subscribe", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({email: co.email || $("#f-email").value.trim(), consent: true, lang, src: "checkout", hp: ""})}).catch(()=>{}); } catch(_){} }
     if(C.cardPayment && co.pay!=="cash") return startCardPayment();
     sendOrder();
   });
   f.addEventListener("click", e => { if(e.target.closest("[data-relay]")){ e.preventDefault(); openRelayPicker(); } });
   f.querySelectorAll("[data-tile]").forEach(b => b.onclick = () => { f.querySelectorAll("[data-tile]").forEach(x => { x.classList.toggle("on", x===b); x.setAttribute("aria-checked", String(x===b)); }); const pn = $("#payNoteTxt"); if(pn) pn.textContent = b.dataset.tile==="wallet" ? T3("Après avoir cliqué sur « Payer maintenant », vous serez redirigé vers la page sécurisée SumUp : choisissez Apple Pay ou Google Pay si votre appareil le propose.","After clicking “Pay now”, you'll be taken to SumUp's secure page: choose Apple Pay or Google Pay if your device offers it.","بعد «ادفع هلق» بتنتقل لصفحة SumUp الآمنة: اختار Apple Pay أو Google Pay إذا جهازك بيدعمهن.") : T3("Après avoir cliqué sur « Payer maintenant », vous serez redirigé vers la page de paiement sécurisée SumUp pour saisir votre carte, puis ramené automatiquement sur notre site.","After clicking “Pay now”, you'll be taken to SumUp's secure page to enter your card, then brought back automatically.","بعد ما تكبس «ادفع هلق» بتنتقل لصفحة SumUp الآمنة لتحط بطاقتك، وبعدين بترجع لموقعنا لحالك."); });
-  const tg = $("#ckToggle"); if(tg) tg.onclick = () => { const o = !$("#ckSide").classList.contains("open"); $("#ckSide").classList.toggle("open", o); tg.setAttribute("aria-expanded", String(o)); tg.querySelector("u").textContent = o ? T3("Masquer le récapitulatif de la commande","Hide order summary","خبّي ملخّص الطلب") : T3("Afficher le récapitulatif de la commande","Show order summary","اعرض ملخّص الطلب"); };
+  const tg = $("#ckToggle"); if(tg) tg.onclick = () => { const o = !$("#ckSide").classList.contains("open"); $("#ckSide").classList.toggle("open", o); tg.setAttribute("aria-expanded", String(o)); tg.querySelector("u").textContent = T3("Résumé de la commande","Order summary","ملخّص الطلب"); };
   $("#codeBtn").onclick = () => { promoCode = $("#f-code").value.trim().toUpperCase(); store.set("dl_code", promoCode); redraw(); };
   $("#f-code").addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); $("#codeBtn").click(); } });
   redraw();
