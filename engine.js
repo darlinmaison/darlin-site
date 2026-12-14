@@ -62,6 +62,13 @@
     }
   }
 
+  /* Remise par quantité : réglable dans settings.shop.bundle = [{q:2,percent:10},{q:3,percent:15}] ; [] pour désactiver */
+  function volumeTiers(shop) {
+    const t = Array.isArray(shop && shop.bundle) ? shop.bundle : [{ q: 2, percent: 10 }, { q: 3, percent: 15 }];
+    return t.filter(x => +x.q > 1 && +x.percent > 0 && +x.percent < 90).map(x => ({ q: +x.q, percent: +x.percent })).sort((a, b) => a.q - b.q);
+  }
+  function volumePct(tiers, n) { let p = 0; tiers.forEach(x => { if (n >= x.q) p = x.percent; }); return p; }
+
   /* cart = [{id, v, q}] ; renvoie le détail complet */
   function compute(cart, data, opts) {
     const products = data.products || [], promos = data.promos || [], shop = (data.settings && data.settings.shop) || {};
@@ -92,6 +99,15 @@
       const gain = discountFor(r.pr, units);
       if (gain > 0) { free.forEach(i => used.add(i)); discounts.push({ id: r.pr.id, label_fr: r.pr.label_fr, label_ar: r.pr.label_ar, amount: gain }); }
     });
+    // Remise par quantité sur un même produit (façon « lot ») : 2 = -X %, 3 et plus = -Y %, si aucune autre promo ne s'applique à la ligne
+    const vol = volumeTiers(shop);
+    if (vol.length) {
+      const qtyById = {};
+      lines.forEach((l, i) => { if (!used.has(i)) qtyById[l.id] = (qtyById[l.id] || 0) + l.q; });
+      let gain = 0;
+      lines.forEach((l, i) => { if (used.has(i)) return; const pct = volumePct(vol, qtyById[l.id]); if (pct) gain += Math.round(l.total * pct / 100); });
+      if (gain > 0) discounts.push({ id: "lot-quantite", label_fr: "Remise lot (même article)", label_ar: "خصم الكمية (نفس المنتج)", label_en: "Bundle discount (same item)", amount: gain });
+    }
     let net = sub - discounts.reduce((a, d) => a + d.amount, 0);
 
     // Code promo
@@ -117,5 +133,5 @@
     return { lines, sub, discounts, net, delivery, total: net + delivery, code: codeResult, mode };
   }
 
-  return { compute, promosFor, isLive, cents };
+  return { compute, promosFor, isLive, cents, volumeTiers };
 });

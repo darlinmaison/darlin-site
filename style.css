@@ -1259,3 +1259,64 @@ body{background:#fff}
   .sy-rc-img img{width:100%; height:auto; max-height:260px}
 }
 @media (max-width:760px){ .sy-brands .wrap{display:grid; grid-template-columns:1fr 1fr; justify-items:center; gap:18px 10px; overflow:visible} .sy-brands span{font-size:1rem; white-space:normal; text-align:center} .sy-hero-cta{margin-top:28px} }
+
+/* ===== v41 : palette Soya (marine #042146, bleu #4974CA, rouge #FF4D4D), le logo garde ses couleurs Dar Lin ===== */
+html:root:not(#_){--accent:#042146; --brun:#042146; --ink:#042146; --bg:#FFFFFF; --surface:#F8F8F8; --card:#FFFFFF; --lin:#F8F8F8; --muted:#555555; --line:rgba(4,33,70,.12); --accent-ink:#FFFFFF;
+  --sy-navy:#042146; --sy-blue:#4974CA; --sy-red:#FF4D4D; --sy-grey:#F8F8F8; --sy-cta:#C41E2A; color-scheme:light}
+html:root:not(#_) body{background:#fff; color:#042146}
+.logo{--accent:#181A29}
+.logo b{color:#181A29 !important}
+.logo small{color:#B5552F !important}
+.sy-foot .logo b{color:#fff !important}
+.sy-hero-cta{background:var(--sy-cta)}
+.sy-top{background:var(--sy-navy)}
+/* cartes produits */
+.pc h3{color:var(--sy-navy); font-weight:400 !important; font-size:.95rem !important}
+.pc .price,.pc .price.sale{color:var(--sy-blue); font-weight:400 !important}
+.pc s.was{color:#6B7A90}
+.pc .tag.promo{background:#C8D5EF; color:var(--sy-navy); font-weight:400; font-size:.72rem}
+.pc-img{background:#F8F8F8 !important}
+.sy-head h2{font-weight:700 !important; font-size:clamp(1.3rem,2vw,1.6rem) !important}
+.sy-stat-g b{color:#1A1A1A; font-size:2.5rem; font-weight:500}
+.sy-stats h2,.sy-feat h2{color:#1A1A1A}
+.sy-feat .sy-txt{background:#F8F8F8}
+.sy-feat p{color:#1A1A1A}
+.sy-btn{background:var(--sy-navy); font-weight:700; font-size:1rem; padding:17px 40px}
+.sy-reas a,.sy-reas b{color:var(--sy-navy); font-weight:400}
+.sy-reas svg{stroke:var(--sy-navy)}
+.sy-foot{background:var(--sy-navy) !important}
+/* fiche produit : bloc lots façon Soya */
+.sy-info h1{color:var(--sy-navy); font-size:1.65rem !important}
+.sy-pts li::before{background:var(--sy-blue)}
+.sy-opts{gap:14px}
+.sy-opt{border:0; border-radius:13px; background:#F8F8F8; box-shadow:inset 0 0 0 1px rgba(73,116,202,.3)}
+.sy-opt.on{background:#fff; box-shadow:inset 0 0 0 2px var(--sy-blue)}
+.sy-opt u{background:var(--sy-navy); border-radius:5px; font-size:.72rem; top:-11px}
+.sy-opt-top{padding:12px 20px 12px 16px; min-height:62px}
+.sy-opt-top > i{border:2px solid rgba(73,116,202,.45); background:#fff}
+.sy-opt.on .sy-opt-top > i{border-color:var(--sy-blue); background:radial-gradient(circle, var(--sy-blue) 0 5px, #fff 6px)}
+.sy-opt-top b{color:var(--sy-blue); font-weight:700; font-size:1rem}
+.sy-opt-top small{color:#555; font-size:.75rem}
+.sy-opt-p b{color:var(--sy-blue); font-weight:700; font-size:1rem}
+.sy-opt-p s{color:var(--sy-red); font-size:.75rem}
+.sy-up{background:rgba(73,116,202,.3); border-radius:0 0 11px 11px; margin:14px -20px -16px -16px; padding:7px 19px 6px 16px; font-weight:700}
+.sy-up input{accent-color:var(--sy-blue)}
+.sy-up em{color:var(--sy-navy); font-weight:700; display:flex; flex-direction:column; align-items:flex-end; font-size:.8rem}
+.sy-sel{padding:0 20px 16px 16px}
+.sy-sel-l{color:#555}
+.sy-add{background:var(--sy-navy); border-radius:10px; min-height:60px; font-weight:700; font-size:1rem}
+.sy-buy{border-radius:10px}
+.sy-stock{color:var(--sy-red)}
+.sy-guar a{color:var(--sy-blue)}
+.sy-desc li svg{background:var(--sy-blue)}
+.sy-desc{background:#F8F8F8}
+.sy-season{background:#F8F8F8}
+.sy-season b{color:#1A1A1A}
+.sy-acc summary,.sy-faq summary{color:var(--sy-navy)}
+.sy-faq-box{background:#F3F5F9}
+.sy-rate .rstars i,.sy-rc .rstars i,.sy-rv-sum .rstars i{color:#FFC107}
+/* icônes de paiement officielles */
+.payicons{gap:6px}
+.payicons svg.pi{width:38px; height:24px; border-radius:3px; box-shadow:none}
+.sy-pay .payicons svg.pi{width:46px; height:29px}
+.sy-foot .payicons svg.pi{width:38px; height:24px}
