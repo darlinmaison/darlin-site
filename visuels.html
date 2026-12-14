@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dar Lin Maison – Visuels réseaux sociaux</title>
+<style>
+  :root{--navy:#042146;--blue:#4974CA;--bg:#fff;--grey:#F5F6F8;--ink:#0f1a2e;--muted:#5b6475}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Roboto,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:28px 20px;text-align:center}
+  header h1{margin:0 0 6px;font-size:1.6rem;letter-spacing:.06em}
+  header p{margin:0;opacity:.85;font-size:.95rem}
+  main{max-width:1200px;margin:0 auto;padding:24px 16px 60px}
+  h2{color:var(--navy);font-size:1.25rem;margin:34px 0 6px}
+  .sub{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+  .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+  .g.wide{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  figure{margin:0;background:var(--grey);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  figure img{width:100%;display:block;background:#e9ecf1}
+  figcaption{padding:10px 12px 12px;font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:8px;flex:1}
+  figcaption b{color:var(--ink);font-size:.88rem}
+  a.dl{margin-top:auto;align-self:flex-start;background:var(--navy);color:#fff;text-decoration:none;font-weight:600;font-size:.8rem;padding:8px 14px;border-radius:8px}
+  a.dl:hover{background:var(--blue)}
+  .note{background:#EEF3FC;border-radius:10px;padding:12px 14px;font-size:.88rem;color:var(--ink);margin-top:10px}
+</style>
+</head>
+<body>
+<header><h1>DAR LIN MAISON</h1><p>Visuels prêts pour Instagram, Facebook et TikTok – Noël 2026</p></header>
+<main>
+  <div class="note">Appuyez longuement sur une image (mobile) ou cliquez sur « Télécharger » pour l'enregistrer. Les visuels de Noël sont à remplacer après les fêtes.</div>
+
+  <h2>Publications Instagram (4:5)</h2>
+  <p class="sub">Format idéal pour le fil Instagram et Facebook.</p>
+  <div class="g" id="post"></div>
+
+  <h2>Stories (9:16)</h2>
+  <p class="sub">Espace libre en haut pour ajouter un texte ou un sticker.</p>
+  <div class="g" id="story"></div>
+
+  <h2>Ambiances par catégorie (1:1)</h2>
+  <p class="sub">Pour les publications carrées, les catalogues et les annonces.</p>
+  <div class="g" id="sq"></div>
+
+  <h2>Bannières (16:9)</h2>
+  <p class="sub">Déjà utilisées en haut des pages Chambre, Salle de bain, Table & cuisine et Rideaux.</p>
+  <div class="g wide" id="ban"></div>
+</main>
+<script>
+const H="https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/";
+const D={
+ post:[["472fda2e-49e9-43f1-bd16-d972bbbe6b12","Plaids noués d'un ruban sous le sapin"],["fd68b259-98c0-4eda-929f-9283c2049786","Lecture sous un plaid sherpa au coin du feu"],["83e0a77f-025d-499f-95f1-307c8ed882d7","Couple qui ouvre un cadeau : une couverture"],["b045775c-add7-4e9e-83d4-5c933b9c7474","Serviettes nouées avec une étiquette cadeau"],["fa605711-1ef7-4618-a450-651142e172b7","Canapé, plaids et chocolat chaud"],["efb80904-63b7-4155-a07b-9a45e53c4f80","Chambre douillette, neige sur Paris"]],
+ story:[["24346bdd-d47f-4904-b57f-e46a61de688b","Lit douillet, guirlande lumineuse"],["9b242071-65e0-4532-a3d3-9d140224b9c1","Salle de bain lumineuse, serviettes"],["e9890ff5-7b0f-4aa8-83d3-f8b665e31db5","Table de Noël"],["25c3eeff-175d-4dc1-b792-54ac0619521d","Plaid en flanelle et tasse de thé"]],
+ sq:[["4133adcb-1045-4ec9-9993-44e04e73c920","Main sur une couette moelleuse"],["0c2ff78d-c6ce-47b9-a3d2-20edb62f06f5","Petit-déjeuner au lit"],["0d1163ce-cf4a-49a5-ac2d-6ed796b33fd7","Serviettes colorées sur un tabouret"],["1f3c03e9-00b0-43fe-a633-e644d649a7a8","Couple, serviette blanche"],["470b97de-87f7-43b3-9d46-964e2c7708ed","Table de Noël, nappe blanche"],["286d4a59-c124-42ea-a6d3-45546e7214eb","Petit-déjeuner, nappe vichy"],["5a8da3f1-cad5-455c-b73e-4510040cbf9a","Voilages blancs au soleil"],["bd6025a2-f128-4d3c-8475-428892357f16","Rideaux occultants bleu marine"],["479c3e55-ee50-4165-abe6-52d6d121f188","Couple dans des draps blancs"],["c5de602a-922b-4843-a741-dae3e7b4c675","Brassée de plaids pastel"],["4d54e3af-e3f5-43d6-8656-a3925b69d0dd","Soirée film sous une polaire"],["411b5edd-f8c5-4ba8-887b-f20021758112","Pile de serviettes"]],
+ ban:[["7f10475c-2a8b-447b-93db-e30e90fa1c4b","Chambre"],["61983bb7-4d1a-4e21-b2d1-1a0d1dce094b","Salle de bain"],["b1d9f494-1563-46bb-9bf7-2710bddc8f4d","Table & cuisine"],["868a78b8-5d80-41ad-95c4-a3920815d3a1","Rideaux"],["f5d38abf-af14-49fd-9c6c-1a72a41b8bd7","Chambre de Noël (accueil)"],["03577a09-d242-4423-8481-494ea775c866","Chambre style hôtel"]]
+};
+for(const [k,list] of Object.entries(D)){
+  document.getElementById(k).innerHTML=list.map(([id,t],i)=>`<figure><img src="${H}${id}.webp" alt="${t}" loading="lazy"><figcaption><b>${t}</b><a class="dl" href="${H}${id}.webp" download="darlin-${k}-${i+1}.webp" target="_blank" rel="noopener">Télécharger</a></figcaption></figure>`).join("");
+}
+</script>
+</body>
+</html>
