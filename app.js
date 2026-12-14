@@ -672,8 +672,10 @@ const syStats = () => `<section class="sy-sec sy-stats"><div class="wrap">
         <div><b>14 ${T3("jours","days","يوم")}</b><p>${T3("pour changer d'avis : échange ou remboursement.","to change your mind: exchange or refund.","لتغيّر رأيك: تبديل أو استرجاع المصاري.")}</p></div>
       </div></div></section>`;
 const AMB = {hero:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/f5d38abf-af14-49fd-9c6c-1a72a41b8bd7.webp",couple:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/479c3e55-ee50-4165-abe6-52d6d121f188.webp",bain:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/411b5edd-f8c5-4ba8-887b-f20021758112.webp",table:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/f40259a1-44c8-46ac-a9eb-4b205df45dd0.webp",rideaux:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/605cbd84-e365-4956-8006-098218138072.webp",banner:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/03577a09-d242-4423-8481-494ea775c866.webp",plaid:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/97b0f99e-3e9c-4cde-ab5c-7b4a9a63172c.webp",hug:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/c5de602a-922b-4843-a741-dae3e7b4c675.webp",sofa:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/4d54e3af-e3f5-43d6-8656-a3925b69d0dd.webp"};
-const CATAMB = {chambre:AMB.couple, bain:AMB.bain, table:AMB.table, rideaux:AMB.rideaux};
-const ambFor = p => /couverture|plaid|polaire|fourrure|sherpa/i.test(p.fr.name) ? AMB.plaid : (CATAMB[p.cat] || AMB.banner);
+const CATBAN = {chambre:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/7f10475c-2a8b-447b-93db-e30e90fa1c4b.webp", bain:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/61983bb7-4d1a-4e21-b2d1-1a0d1dce094b.webp", table:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/b1d9f494-1563-46bb-9bf7-2710bddc8f4d.webp", rideaux:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/868a78b8-5d80-41ad-95c4-a3920815d3a1.webp"};
+const CATAMB = {chambre:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/4133adcb-1045-4ec9-9993-44e04e73c920.webp", bain:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/0d1163ce-cf4a-49a5-ac2d-6ed796b33fd7.webp", table:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/286d4a59-c124-42ea-a6d3-45546e7214eb.webp", rideaux:"https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/5a8da3f1-cad5-455c-b73e-4510040cbf9a.webp"};
+const TABLE_XMAS = "https://d2ol7oe51mr4n9.cloudfront.net/user_3NTfKn8dIfi9kvhG2m4A32j6LDu/470b97de-87f7-43b3-9d46-964e2c7708ed.webp";
+const ambFor = p => p.cat==="table" && SEASON && SEASON.xmas ? TABLE_XMAS : /couverture|plaid|polaire|fourrure|sherpa/i.test(p.fr.name) ? AMB.plaid : (CATAMB[p.cat] || AMB.banner);
 function homeFeats(){
   const c = CATS.find(x=>x.id==="chambre") || CATS[0]; const l = uniq(P.filter(p=>p.cat===c.id && p.active!==false));
   const br = [...new Set(P.filter(p=>p.active!==false).map(p=>p.brand).filter(Boolean))].slice(0,4);
@@ -910,7 +912,7 @@ function listing(id){
   if(sort==="za") list.sort((a,b)=>L(b).name.localeCompare(L(a).name,"fr"));
   const inStock = store.get("dl_instock", false); if(inStock) list = list.filter(p=>p.stock!==0);
   return `<div class="wrap">
-    <div class="page-head"><div class="eyebrow">Dar Lin Maison</div><h1>${esc(title)}</h1>${desc?`<p class="lede">${desc}</p>`:""}</div>
+    ${typeof CATBAN!=="undefined" && CATBAN[id] ? `<div class="sy-colban" style="--b:url('${CATBAN[id]}')"><div><div class="eyebrow">Dar Lin Maison</div><h1>${esc(title)}</h1>${desc?`<p>${desc}</p>`:""}</div></div>` : `<div class="page-head"><div class="eyebrow">Dar Lin Maison</div><h1>${esc(title)}</h1>${desc?`<p class="lede">${desc}</p>`:""}</div>`}
     <div class="toolbar">
       <div class="chips"><a class="chip" href="#tout" ${id==="tout"?'aria-current="page"':""}>${t("all")}</a>${CATS.map(c=>`<a class="chip" href="#${c.id}" ${id===c.id?'aria-current="page"':""}>${L(c)}</a>`).join("")}<a class="chip" href="#affaires" ${id==="affaires"?'aria-current="page"':""}>${t("nav_affaires")}</a></div>
       <label><span class="sr">${t("sort")}</span><select id="sortSel">
@@ -1424,7 +1426,7 @@ const PAGES = {
     <h2>Partout en France : point relais Mondial Relay</h2><p>Choisissez « Point relais » à la commande, puis votre point relais directement sur la carte. Expédition sous 48 heures ouvrées, livraison en 3 à 5 jours. ${feeFr(C.relayFee, C.relayFreeFrom)} Vous recevez le numéro de suivi dès l'envoi.</p>`),
   "retours": () => textPage(t("retours"), `
     <p>Vous avez <b>14 jours</b> à compter de la réception pour changer d'avis, sans avoir à vous justifier (droit de rétractation, article L221-18 du Code de la consommation).</p>
-    <h2>Comment faire</h2><ol><li>Écrivez-nous par e-mail en indiquant votre numéro de commande.</li><li>Rapportez l'article au stand du marché, ou renvoyez-le par la poste (frais de retour à votre charge).</li><li>Nous vous remboursons sous 14 jours, avec le même moyen de paiement, ou nous échangeons l'article si vous préférez.</li></ol>
+    <h2>Comment faire</h2><ol><li>Écrivez-nous par e-mail en indiquant votre numéro de commande.</li><li>Renvoyez-le par la poste à l'adresse que nous vous indiquons (frais de retour à votre charge).</li><li>Nous vous remboursons sous 14 jours, avec le même moyen de paiement, ou nous échangeons l'article si vous préférez.</li></ol>
     <h2>Conditions</h2><p>Pour des raisons d'hygiène, le linge doit être retourné neuf, non lavé, dans son emballage d'origine. Les articles abîmés ou utilisés ne peuvent pas être repris, sauf défaut de fabrication.</p>
     <h2>Article défectueux</h2><p>Un défaut ? Envoyez-nous une photo : nous remplaçons ou remboursons l'article au titre de la garantie légale de conformité.</p>`),
   "faq": () => `<div class="wrap prose"><div class="page-head" style="padding-inline:0"><h1>${t("faq")}</h1></div>
