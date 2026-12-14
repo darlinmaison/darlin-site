@@ -1095,18 +1095,29 @@ if(co.mode!=="relay" && co.mode!=="colissimo") co.mode = "relay";
 if(co.pay==="cash") co.pay = "card";
 function checkout(){
   if(!cart.length) return `<div class="wrap"><div class="page-head"><h1>${t("co_h")}</h1></div><div class="empty"><p>${t("cart_empty")}</p><a class="btn" href="#tout">${t("continue")}</a></div></div>`;
+  if(co.first==null){ const nm = String(co.name||"").trim().split(/\s+/); co.first = nm.shift() || ""; co.last = nm.join(" "); }
+  ["street","apt","zip","city"].forEach(k => { if(co[k]==null) co[k] = k==="street" ? (co.addr||"") : ""; });
+  const FL = (id, name, label, val, extra) => `<div class="fl"><input id="${id}" name="${name}" placeholder=" " value="${esc(val||"")}" ${extra||""}><label for="${id}">${label}</label></div>`;
   const r0 = calc(co.mode), shipFee = m => { const v = calc(m).delivery; return v ? eur(v) : T3("GRATUIT","FREE","مجاني"); };
   return `<div class="ck">
+  <div class="ck-top"><div class="ck-top-in"><a class="logo" href="#accueil" aria-label="Dar Lin Maison">${LOGO}<span><b>Dar Lin Maison</b><small>LINGE DE MAISON</small></span></a>
+    <div class="ck-badges"><span>${SYI.box}${T3("Livraison offerte","Free delivery","توصيل مجاني")}</span><span>${SYI.ret}${T3("Retours 14 jours","14-day returns","إرجاع ١٤ يوم")}</span><span>${SYI.lock}${T3("Paiements sécurisés","Secure payments","دفع آمن")}</span></div></div>
+    <a class="ck-bag" href="#accueil" onclick="event.preventDefault();openDrawer()" aria-label="${t("cart")}">${I.bag}</a></div>
   <button type="button" class="ck-sumtoggle" id="ckToggle" aria-expanded="false"><span>${I.bag.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} <u>${T3("Afficher le récapitulatif de la commande","Show order summary","اعرض ملخّص الطلب")}</u> <i class="chev">▾</i></span><b id="ckTopTotal">${eur(r0.total)}</b></button>
   <form class="ck-grid" id="coForm" novalidate>
     <div class="ck-main">
       <section class="ck-sec"><h2>${T3("Contact","Contact","التواصل")}</h2>
-        <div class="field"><label for="f-email">${T3("E-mail","Email","الإيميل")}</label><input id="f-email" name="email" type="email" required autocomplete="email" placeholder=" " value="${esc(co.email||"")}" dir="ltr"></div>
-        <div class="field"><label for="f-phone">${T3("Téléphone (pour le suivi du colis)","Phone (for parcel tracking)","التلفون (لتتبّع الطرد)")}</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +().-]{9,}" placeholder=" " value="${esc(co.phone)}" dir="ltr"></div>
+        ${FL("f-email","email",T3("E-mail","Email","الإيميل"),co.email,'type="email" required autocomplete="email" dir="ltr"')}
       </section>
       <section class="ck-sec"><h2>${T3("Livraison","Delivery","التوصيل")}</h2>
-        <div class="field"><label for="f-name">${T3("Prénom et nom","First and last name","الاسم والكنية")}</label><input id="f-name" name="name" required autocomplete="name" placeholder=" " value="${esc(co.name)}"></div>
-        <div class="field" id="addrField" ${co.mode==="relay"?"hidden":""}><label for="f-addr" id="addrLabel">${T3("Adresse complète (rue, code postal, ville)","Full address (street, postcode, town)","العنوان الكامل (الشارع، الرمز البريدي، المدينة)")}</label><textarea id="f-addr" name="addr" rows="2" autocomplete="street-address" placeholder=" ">${esc(co.addr)}</textarea></div>
+        <div class="fl fl-sel"><select id="f-country" disabled><option>France</option></select><label for="f-country">${T3("Pays/région","Country/region","البلد")}</label></div>
+        <div class="fl2">${FL("f-first","first",T3("Prénom","First name","الاسم"),co.first,'required autocomplete="given-name"')}${FL("f-last","last",T3("Nom","Last name","الكنية"),co.last,'required autocomplete="family-name"')}</div>
+        <div id="addrField" ${co.mode==="relay"?"hidden":""}>
+          ${FL("f-street","street",T3("Adresse","Address","العنوان"),co.street,'autocomplete="address-line1"')}
+          ${FL("f-apt","apt",T3("Appartement, suite, etc. (facultatif)","Apartment, suite, etc. (optional)","شقة، طابق... (اختياري)"),co.apt,'autocomplete="address-line2"')}
+          <div class="fl2">${FL("f-zip","zip",T3("Code postal","Postcode","الرمز البريدي"),co.zip,'autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" dir="ltr"')}${FL("f-city","city",T3("Ville","Town","المدينة"),co.city,'autocomplete="address-level2"')}</div>
+        </div>
+        ${FL("f-phone","phone",T3("Téléphone (pour le suivi du colis)","Phone (for parcel tracking)","التلفون (لتتبّع الطرد)"),co.phone,'type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +().-]{9,}" dir="ltr"')}
       </section>
       <section class="ck-sec"><h2>${T3("Mode d'expédition","Shipping method","طريقة الشحن")}</h2>
         <div class="ck-ship">
@@ -1114,10 +1125,14 @@ function checkout(){
           <div class="relaybox" id="relayBox" ${co.mode==="relay"?"":"hidden"}>${relayBoxHTML()}</div>
           <label class="ck-opt"><input type="radio" name="mode" value="colissimo" ${co.mode==="colissimo"?"checked":""}><span class="ck-o"><b>${T3("Colissimo à domicile","Colissimo home delivery","Colissimo للبيت")}</b><small>${T3("Dans votre boîte aux lettres, 2 jours ouvrés après expédition","In your letterbox, 2 working days after dispatch","بصندوق البريد، خلال يومين عمل بعد الإرسال")} · ${T3("offert dès ","free from ","مجاني من ")}${eur(C.colissimoFreeFrom)}</small></span><em>${shipFee("colissimo")}</em></label>
         </div>
+        <div class="ck-green"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><div><b>${T3("Une livraison suivie et sans stress","Tracked, stress-free delivery","توصيل مضمون ومع تتبّع")}</b><p>${T3("Expédition sous 48 h. Vous recevez votre numéro de suivi par e-mail dès l'envoi du colis, en point relais ou à domicile.","Shipped within 48 h. You receive your tracking number by email as soon as the parcel leaves, to a pickup point or your home.","منبعت خلال ٤٨ ساعة، وبيوصلك رقم التتبّع عالإيميل أول ما ينبعت الطرد.")}</p></div></div>
       </section>
       <section class="ck-sec"><h2>${T3("Paiement","Payment","الدفع")}</h2><p class="ck-sub">${T3("Toutes les transactions sont sécurisées et chiffrées.","All transactions are secure and encrypted.","كل عمليات الدفع آمنة ومشفّرة.")}</p>
-        ${C.cardPayment ? `<div class="ck-pay"><label class="ck-opt on"><input type="radio" name="pay" value="card" checked><span class="ck-o"><b>${T3("Carte bancaire","Credit card","بطاقة بنكية")}</b><small>${T3("CB, Visa, Mastercard, Apple Pay, Google Pay","CB, Visa, Mastercard, Apple Pay, Google Pay","CB، Visa، Mastercard، Apple Pay، Google Pay")}</small></span><span class="drawer-pay ck-icons">${PAYICONS}</span></label>
-          <div class="ck-paynote">${I.card.replace('<svg','<svg style="width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.2"')}<p>${T3("Après avoir cliqué sur « Payer maintenant », vous serez redirigé vers la page de paiement sécurisée SumUp pour payer par carte, Apple Pay ou Google Pay, puis ramené automatiquement sur notre site.","After clicking “Pay now”, you'll be taken to SumUp's secure payment page to pay by card, Apple Pay or Google Pay, then brought back to our site automatically.","بعد ما تكبس «ادفع هلق»، بتنتقل لصفحة الدفع الآمنة تبع SumUp لتدفع بالبطاقة أو Apple Pay أو Google Pay، وبعدين بترجع لحالك عموقعنا.")}</p></div></div>` : `<p class="ck-sub">${t("co_pay_txt")}</p>`}
+        ${C.cardPayment ? `<input type="hidden" name="pay" value="card"><div class="ck-tiles" role="radiogroup">
+          <button type="button" class="ck-tile on" data-tile="card" role="radio" aria-checked="true"><svg viewBox="0 0 48 30" aria-hidden="true"><rect width="48" height="30" rx="4" fill="#B9BEC7"/><rect y="7" width="48" height="5" fill="#5B6270"/><rect x="5" y="17" width="14" height="4" rx="1" fill="#fff"/></svg><b>${T3("Carte bancaire","Credit card","بطاقة بنكية")}</b></button>
+          <button type="button" class="ck-tile" data-tile="wallet" role="radio" aria-checked="false"><span class="ck-wal">${PAYICONS.split('<svg').filter((x,k)=>k>=4).map(x=>'<svg'+x).join("").replace("</span>","")}</span><b>Apple Pay · Google Pay</b></button></div>
+          <div class="ck-cardrow"><span>${T3("Paiement par carte sur la page sécurisée SumUp","Card payment on SumUp's secure page","الدفع بالبطاقة بصفحة SumUp الآمنة")}</span><span class="ck-ic">${PAYICONS}</span></div>
+          <div class="ck-paynote"><p id="payNoteTxt">${T3("Après avoir cliqué sur « Payer maintenant », vous serez redirigé vers la page de paiement sécurisée SumUp pour saisir votre carte, puis ramené automatiquement sur notre site.","After clicking “Pay now”, you'll be taken to SumUp's secure page to enter your card, then brought back automatically.","بعد ما تكبس «ادفع هلق» بتنتقل لصفحة SumUp الآمنة لتحط بطاقتك، وبعدين بترجع لموقعنا لحالك.")}</p></div>` : `<p class="ck-sub">${t("co_pay_txt")}</p>`}
         <div id="sumupBox" hidden style="margin-top:14px"><div id="sumup-card"></div></div>
       </section>
       <details class="ck-notebox" ${co.note?"open":""}><summary>${T3("Ajouter un message (facultatif)","Add a message (optional)","زيد رسالة (اختياري)")}</summary><div class="field"><label class="sr" for="f-note">${t("co_note")}</label><textarea id="f-note" name="note" rows="2">${esc(co.note)}</textarea></div></details>
@@ -1130,7 +1145,7 @@ function checkout(){
     </div>
     <aside class="ck-side" id="ckSide">
       <div id="coLines"></div>
-      <div class="code-row"><label class="sr" for="f-code">${t("code")}</label><input id="f-code" name="code" placeholder="${T3("Code de réduction","Discount code","كود الخصم")}" value="${esc(promoCode)}" autocomplete="off" autocapitalize="characters"><button class="btn ghost" type="button" id="codeBtn">${t("apply")}</button></div>
+      <div class="code-row"><label class="sr" for="f-code">${t("code")}</label><input id="f-code" name="code" placeholder="${T3("Code de réduction","Discount code","كود الخصم")}" value="${esc(promoCode)}" autocomplete="off" autocapitalize="characters"><button class="btn ghost" type="button" id="codeBtn">${T3("Valider","Apply","طبّق")}</button></div>
       <p class="note" id="codeMsg" hidden></p>
       <div id="coSum" class="ck-sum"></div>
     </aside>
@@ -1292,14 +1307,24 @@ async function openRelayPicker(){
 }
 function ckLines(){
   return cart.map((l,i)=>{ const p = byId(l.id); if(!p) return ""; const v = p.variants[l.v] || p.variants[0];
-    return `<div class="ck-line"><span class="ck-th"><img src="${img(v.img)}" alt=""><i>${l.q}</i></span><div><b>${esc(L(p).name)}</b><small>${esc(L(v))}</small><span class="ck-q"><button type="button" data-dec="${i}" aria-label="-">−</button><button type="button" data-inc="${i}" aria-label="+">+</button><button type="button" class="rm" data-rm="${i}">${t("remove")}</button></span></div><span class="ck-p">${eur(lineTotal(l))}</span></div>`; }).join("");
+    const sl = saleOf(p);
+    return `<div class="ck-line"><span class="ck-th"><img src="${img(v.img)}" alt=""><i>${l.q}</i></span><div><b>${esc(L(p).name)}</b>${p.variants.length>1?`<small>${esc(L(v))}</small>`:""}</div><span class="ck-p">${sl?`<s>${eur(sl.was*l.q)}</s>`:""}${eur(lineTotal(l))}</span></div>`; }).join("");
 }
 function bindCheckout(){
   const f = $("#coForm"); if(!f) return;
   const redraw = () => {
     const r = calc(co.mode);
     $("#coLines").innerHTML = ckLines(); bindLines($("#coLines"), () => { if(!cart.length) route(); else redraw(); });
-    $("#coSum").innerHTML = `<div class="sum"><span>${t("subtotal")}</span><span>${eur(r.sub)}</span></div>${r.discounts.map(d=>`<div class="sum ok"><span>${promoLabel(d)}</span><span>−${eur(d.amount)}</span></div>`).join("")}<div class="sum"><span>${T3("Expédition","Shipping","الشحن")}</span><span>${r.delivery?eur(r.delivery):T3("GRATUIT","FREE","مجاني")}</span></div>${giftOK(r)?`<div class="sum ok"><span>🎁 ${t("gift_line")} : ${esc(giftName())}</span><span>${t("co_free")}</span></div>`:""}<div class="sum ck-total"><span>${t("co_total")}</span><span><small>EUR</small> ${eur(r.total)}</span></div>`;
+    { const n = cart.reduce((a,l)=>a+l.q,0), saved = r.discounts.reduce((a,d)=>a+d.amount,0) + cart.reduce((a,l)=>{ const p = byId(l.id), sl = p && saleOf(p); return a + (sl ? sl.save*l.q : 0); },0);
+      $("#coSum").innerHTML = `${r.discounts.map(d=>`<div class="ck-disc"><svg class="ck-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><span>${promoLabel(d)}</span><span>−${eur(d.amount)}</span></div>`).join("")}
+      <div class="sum"><span>${T3("Sous-total","Subtotal","المجموع الفرعي")} · ${n} ${T3(n>1?"articles":"article",n>1?"items":"item","قطعة")}</span><span>${eur(r.sub)}</span></div>
+      <div class="sum"><span>${T3("Expédition","Shipping","الشحن")}</span><span>${r.delivery?eur(r.delivery):T3("GRATUIT","FREE","مجاني")}</span></div>
+      ${giftOK(r)?`<div class="sum"><span>🎁 ${t("gift_line")} : ${esc(giftName())}</span><span>${t("co_free")}</span></div>`:""}
+      <div class="sum total ck-total"><span>Total</span><span><small>EUR</small> ${eur(r.total)}</span></div>
+      ${saved>0?`<div class="ck-saved"><svg class="ck-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><b>${T3("ÉCONOMIES TOTALES","TOTAL SAVINGS","مجموع التوفير")}</b> <b>${eur(saved)}</b></div>`:""}
+      <ul class="ck-perks"><li>${SYI.box}<span><b>${T3("Livraison offerte","Free delivery","توصيل مجاني")}</b><small>${T3("Expédition sous 48 h ouvrées","Shipped within 48 working hours","منبعته خلال ٤٨ ساعة عمل")}</small></span></li>
+        <li>${SYI.ret}<span><b>${T3("14 jours pour changer d'avis","14 days to change your mind","١٤ يوم لتغيّر رأيك")}</b><small>${T3("Satisfait ou remboursé","Satisfied or refunded","راضي أو منرجّعلك مصاريك")}</small></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span><b>${T3("Une question ?","A question?","عندك سؤال؟")}</b><small>${C.email} · <span dir="ltr">${C.phoneDisplay}</span></small></span></li></ul>`; }
     const tt = $("#ckTopTotal"); if(tt) tt.textContent = eur(r.total);
     document.querySelectorAll(".ck-opt input[name=mode]").forEach(inp => { const em = inp.closest(".ck-opt").querySelector("em"); if(em){ const d = calc(inp.value).delivery; em.textContent = d ? eur(d) : T3("GRATUIT","FREE","مجاني"); } });
     const m = $("#codeMsg");
@@ -1310,12 +1335,14 @@ function bindCheckout(){
     if(el.name==="mode"){ co.mode = el.value; $("#addrField").hidden = co.mode==="relay"; $("#relayBox").hidden = co.mode!=="relay"; if(co.mode==="relay" && !co.relay) openRelayPicker(); redraw(); }
     else if(el.name==="pay"){ co.pay = el.value; const card = co.pay!=="cash"; $("#payBtn").hidden = !card; $("#waSend").hidden = card; $("#coAfter").textContent = card ? t("pay_after") : t("co_after2"); }
     else if(el.name==="code"){ return; }
-    else if(el.name in co){ co[el.name] = el.value; }
+    else if(el.name in co){ co[el.name] = el.value;
+      if(el.name==="first"||el.name==="last") co.name = [co.first, co.last].map(x=>String(x||"").trim()).filter(Boolean).join(" ");
+      if(["street","apt","zip","city"].includes(el.name)) co.addr = [co.street, co.apt, [co.zip, co.city].filter(Boolean).join(" ")].map(x=>String(x||"").trim()).filter(Boolean).join(", "); }
     store.set("dl_co", co);
   });
   f.addEventListener("submit", e => {
     e.preventDefault();
-    const need = [$("#f-email"), $("#f-name"), $("#f-phone")]; if(co.mode==="colissimo") need.push($("#f-addr"));
+    const need = [$("#f-email"), $("#f-first"), $("#f-last"), $("#f-phone")]; if(co.mode==="colissimo") need.push($("#f-street"), $("#f-zip"), $("#f-city"));
     if(co.mode==="relay" && !co.relay){ $("#relayBox").classList.add("err"); toast(T3("Choisissez votre point relais sur la carte","Choose your pickup point on the map","اختار نقطة الاستلام عالخريطة")); openRelayPicker(); return; }
     let ok = true;
     need.forEach(el => { const bad = !el.value.trim() || (el.validity && !el.validity.valid); el.style.borderColor = bad ? "var(--warn)" : ""; if(bad) ok = false; });
@@ -1325,6 +1352,7 @@ function bindCheckout(){
     sendOrder();
   });
   f.addEventListener("click", e => { if(e.target.closest("[data-relay]")){ e.preventDefault(); openRelayPicker(); } });
+  f.querySelectorAll("[data-tile]").forEach(b => b.onclick = () => { f.querySelectorAll("[data-tile]").forEach(x => { x.classList.toggle("on", x===b); x.setAttribute("aria-checked", String(x===b)); }); const pn = $("#payNoteTxt"); if(pn) pn.textContent = b.dataset.tile==="wallet" ? T3("Après avoir cliqué sur « Payer maintenant », vous serez redirigé vers la page sécurisée SumUp : choisissez Apple Pay ou Google Pay si votre appareil le propose.","After clicking “Pay now”, you'll be taken to SumUp's secure page: choose Apple Pay or Google Pay if your device offers it.","بعد «ادفع هلق» بتنتقل لصفحة SumUp الآمنة: اختار Apple Pay أو Google Pay إذا جهازك بيدعمهن.") : T3("Après avoir cliqué sur « Payer maintenant », vous serez redirigé vers la page de paiement sécurisée SumUp pour saisir votre carte, puis ramené automatiquement sur notre site.","After clicking “Pay now”, you'll be taken to SumUp's secure page to enter your card, then brought back automatically.","بعد ما تكبس «ادفع هلق» بتنتقل لصفحة SumUp الآمنة لتحط بطاقتك، وبعدين بترجع لموقعنا لحالك."); });
   const tg = $("#ckToggle"); if(tg) tg.onclick = () => { const o = !$("#ckSide").classList.contains("open"); $("#ckSide").classList.toggle("open", o); tg.setAttribute("aria-expanded", String(o)); tg.querySelector("u").textContent = o ? T3("Masquer le récapitulatif de la commande","Hide order summary","خبّي ملخّص الطلب") : T3("Afficher le récapitulatif de la commande","Show order summary","اعرض ملخّص الطلب"); };
   $("#codeBtn").onclick = () => { promoCode = $("#f-code").value.trim().toUpperCase(); store.set("dl_code", promoCode); redraw(); };
   $("#f-code").addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); $("#codeBtn").click(); } });
