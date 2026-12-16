@@ -97,9 +97,16 @@ async function dashboard() {
       <div class="card"><h2>Ventes par jour</h2>${r.daily.length ? `<div class="bars">${series.map(([k, v, n]) => `<i style="height:${Math.round(v / max * 100)}%" data-t="${d(k)} · ${eur(v)} · ${n} cde"></i>`).join("")}</div><div class="row small muted"><span>${d(series[0][0])}</span><span class="right">${d(series[series.length - 1][0])}</span></div>` : `<p class="empty">Aucune vente payée sur la période.</p>`}</div>
       <div class="card"><h2>Les plus vendus</h2>${r.top.length ? `<table>${r.top.map(t => `<tr><td>${esc(t.name)}</td><td class="num">${t.q}</td></tr>`).join("")}</table>` : `<p class="empty">Pas encore de vente.</p>`}</div>
     </div>
+    <div class="card" style="margin-top:14px"><h2>Visites du site</h2>${hitsHTML(r.hits || {})}</div>
     <div class="card" style="margin-top:14px"><div class="row"><h2>Dernières commandes</h2><a class="right small" href="#/commandes">Tout voir</a></div>${ordersTable(r.recent)}</div>`);
   $("#days").onchange = e => { sessionStorage.setItem("dl_days", e.target.value); render(); };
   bindRows();
+}
+function hitsHTML(h) {
+  if (!h.visite) return `<p class="empty">Pas encore de visite comptée (comptage actif depuis le 16/12/2026).</p>`;
+  const steps = [["visite", "Visites"], ["produit", "Ont ouvert un produit"], ["panier", "Ont ajouté au panier"], ["commande", "Sont allés à la commande"], ["paiement", "Ont lancé le paiement"]];
+  const src = Object.entries(h).filter(([k]) => k.startsWith("src:")).sort((a, b) => b[1] - a[1]);
+  return `<table>${steps.map(([k, l]) => `<tr><td>${l}</td><td class="num">${h[k] || 0}</td></tr>`).join("")}</table><p class="small muted">Provenance : ${src.map(([k, n]) => `${esc(k.slice(4))} ${n}`).join(" · ")}</p>`;
 }
 function ordersTable(list) {
   if (!list.length) return `<p class="empty">Aucune commande pour le moment. Les nouvelles commandes du site apparaîtront ici automatiquement.</p>`;
