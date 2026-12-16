@@ -1515,3 +1515,8 @@ html body .dl-p{color:var(--sy-blue) !important; font-weight:700} .price.sale{co
 .sy-colban h1{color:#fff !important; margin:6px 0 10px; font-size:clamp(2rem,4vw,3.2rem)}
 .sy-colban p{font-size:.95rem; line-height:1.6; margin:0}
 @media (max-width:620px){ .sy-colban{min-height:240px; background:linear-gradient(0deg,rgba(4,33,70,.7) 0%,rgba(4,33,70,.1) 70%),var(--b) center/cover no-repeat; align-items:flex-end} }
+
+/* v47 — accès direct aux avis depuis l'accueil */
+.sy-hero-rv{display:inline-flex; align-items:center; gap:8px; margin-top:16px; color:#fff; font-weight:600; text-decoration:none; font-size:.98rem; background:rgba(0,0,0,.28); padding:8px 16px; border-radius:999px; backdrop-filter:blur(4px)}
+.sy-hero-rv span{color:#F5C518; letter-spacing:1px}
+.sy-hero-rv2{display:block; margin-top:8px; color:#fff; text-decoration:underline; font-size:.95rem; font-weight:500}

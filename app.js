@@ -695,7 +695,7 @@ const bestRail = (title) => { const stars = P.filter(p=>p.star && p.active!==fal
 
 /* ---------- vues ---------- */
 const CPAGES = (Array.isArray(SITE.pages) ? SITE.pages : []).filter(x => x.on !== false && x.slug);
-const HOME_DEFAULT = ["hero","brands","intro","best","stats"];
+const HOME_DEFAULT = ["hero","brands","intro","best","reviews","stats"];
 const HERO = Object.assign({}, S.hero, Object.fromEntries(Object.entries(SITE.hero || {}).filter(([k,v]) => v)));
 const heroTitle = () => { const own = SITE.hero && (SITE.hero["title_"+lang] || SITE.hero.title_fr); return own ? mdInline(own).replace(/\n/g,"<br>") : LBL(S.hero,"title"); };
 const okHref = h => /^#[a-z0-9-]{1,80}$/.test(h) || /^https:\/\/[^\s"'<>]{3,300}$/.test(h);
@@ -725,6 +725,8 @@ function home(){
       <p>${esc(LBL(HERO,"text"))}</p>
       <div class="sy-hero-line">${T3("Parures · Couvertures · Serviettes · Nappes","Bed sets · Blankets · Towels · Tablecloths","أطقم · بطانيات · مناشف · مفارش")}</div>
       <a class="sy-hero-cta" href="#tout">${T3("J'en profite","Shop now","تسوّق هلّق")}</a>
+      <a class="sy-hero-rv" href="#accueil" onclick="const a=document.getElementById('avis'); if(a){event.preventDefault(); a.scrollIntoView({behavior:'smooth'});}"><span aria-hidden="true">★★★★★</span> ${T3("Voir les avis clients","See customer reviews","شوف آراء الزبائن")} (${REV.length + VINTED_REV.length})</a>
+      <a class="sy-hero-rv2" href="#avis">${T3("Laisser un avis","Leave a review","اكتب رأيك")}</a>
     </div></section>`,
     stats: () => syStats(),
     stats_old: () => `<section class="sy-sec sy-stats"><div class="wrap">
