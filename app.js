@@ -184,7 +184,7 @@ const X = {
     tr3_h:"Expédié sous 48 h", tr3_p:"Livré en 3 à 5 jours en point relais",
     tr4_h:"14 jours pour changer d'avis", tr4_p:"Échange ou remboursement",
     care_h:"Conseils d'entretien", size_h:"Guide des tailles", pay_h:"Paiement 100 % sécurisé",
-    pay_list:"Carte bancaire · Apple Pay · Google Pay · espèces à la livraison sur Amiens",
+    pay_list:"Carte bancaire · Apple Pay · Google Pay",
     photo_note:"Photo du produit réel dans son emballage d'origine.",
     chat_open:"Une question ?", chat_title:"Assistant Dar Lin Maison", chat_hi:"Bonjour 👋 Je réponds tout de suite aux questions les plus fréquentes. Choisissez un sujet :",
     chat_more:"Autre question", chat_wa:"Parler à Ahmad sur WhatsApp", chat_back:"Autres questions",
@@ -207,7 +207,7 @@ const X = {
     tr3_h:"Shipped within 48 h", tr3_p:"Delivered in 3–5 days to a pickup point",
     tr4_h:"14 days to change your mind", tr4_p:"Exchange or refund",
     care_h:"Care guide", size_h:"Size guide", pay_h:"100% secure payment",
-    pay_list:"Bank card · Apple Pay · Google Pay · cash on delivery in Amiens",
+    pay_list:"Bank card · Apple Pay · Google Pay",
     photo_note:"Photo of the real product in its original packaging.",
     chat_open:"A question?", chat_title:"Dar Lin Maison assistant", chat_hi:"Hello 👋 I can answer the most common questions right away. Pick a topic:",
     chat_more:"Something else", chat_wa:"Talk to Ahmad on WhatsApp", chat_back:"Other questions",
@@ -230,7 +230,7 @@ const X = {
     tr3_h:"منبعته خلال ٤٨ ساعة", tr3_p:"بيوصل بـ ٣ لـ ٥ أيام لنقطة Mondial Relay",
     tr4_h:"١٤ يوم لتغيّر رأيك", tr4_p:"تبديل أو استرجاع المصاري",
     care_h:"نصائح الغسيل", size_h:"دليل المقاسات", pay_h:"دفع آمن ١٠٠٪",
-    pay_list:"بطاقة بنكية · Apple Pay · Google Pay · كاش وقت التوصيل بأميان",
+    pay_list:"بطاقة بنكية · Apple Pay · Google Pay",
     photo_note:"صورة المنتج الحقيقي بكرتونته الأصلية.",
     chat_open:"عندك سؤال؟", chat_title:"مساعد دار لين ميزون", chat_hi:"أهلاً 👋 بجاوبك فوراً على الأسئلة المتكررة. اختار موضوع:",
     chat_more:"سؤال تاني", chat_wa:"احكي مع أحمد على واتساب", chat_back:"أسئلة تانية",
@@ -341,7 +341,7 @@ const SIZES = {
 /* questions fréquentes : page FAQ + assistant */
 const FAQ = {
   fr:[["Comment se passe la livraison ?","Partout en France : en point relais Mondial Relay (offert, livré en 3 à 5 jours ouvrés, vous choisissez votre point sur la carte) ou à domicile avec Colissimo. Nous expédions sous 48 h ouvrées et vous recevez le numéro de suivi."],
-      ["Comment payer ?","En ligne par carte bancaire, Apple Pay ou Google Pay (paiement sécurisé SumUp), ou à la remise de la commande en espèces ou par carte."],
+      ["Comment payer ?","En ligne par carte bancaire, Apple Pay ou Google Pay (paiement sécurisé SumUp)."],
       ["Les produits sont-ils neufs ?","Oui. Tous nos articles sont neufs, dans leur emballage d'origine de marque (Gérard Pasquier, Amphora, Hygie…)."],
       ["Quelle taille de drap housse choisir ?","Mesurez votre matelas : 140×190 pour un lit 2 places classique, 160×200 pour un King, 180×200 pour un XL King. Nos draps housse ont un bonnet de 25 cm, idéal pour les matelas épais."],
       ["Puis-je retourner un article ?","Oui, vous avez 14 jours pour l'échanger ou être remboursé, s'il est neuf et dans son emballage."],
@@ -349,7 +349,7 @@ const FAQ = {
       ["Avez-vous un code promo ?","Oui : MERCI10 donne -10 % dès 20 € d'achat. Des lots (2 serviettes pour 5 €, 3 torchons pour 5 €…) s'appliquent automatiquement au panier."],
       ["Parlez-vous arabe ?","Oui ! نعم، منحكي عربي. Écrivez-nous dans la langue que vous préférez."]],
   en:[["How does delivery work?","All over France: to a Mondial Relay pickup point (free, 3–5 working days, you choose your point on the map) or to your door with Colissimo. We ship within 48 working hours and send you the tracking number."],
-      ["How can I pay?","Online by bank card, Apple Pay or Google Pay (secure SumUp payment), or on delivery in cash or by card."],
+      ["How can I pay?","Online by bank card, Apple Pay or Google Pay (secure SumUp payment)."],
       ["Are the products new?","Yes. All our items are brand new, in their original branded packaging (Gérard Pasquier, Amphora, Hygie…)."],
       ["Which fitted sheet size should I choose?","Measure your mattress: 140×190 for a standard double, 160×200 for a King, 180×200 for an XL King. Our fitted sheets have a 25 cm pocket, ideal for thick mattresses."],
       ["Can I return an item?","Yes, you have 14 days to exchange it or get a refund, if it is new and in its packaging."],
@@ -361,7 +361,7 @@ const FAQ = {
       ["البضاعة جديدة؟","أكيد. كل منتجاتنا جديدة وبكرتونتها الأصلية من الماركة (Gérard Pasquier، Amphora، Hygie…)."],
       ["أي مقاس شرشف مطاط آخد؟","قيس فرشتك: 140×190 للتخت المزدوج العادي، 160×200 للكينغ، 180×200 للـ XL كينغ. الشراشف عنا جيبها ٢٥ سم، منيحة للفرشات السميكة."],
       ["فيني رجّع شي؟","أكيد، عندك ١٤ يوم لتبدّله أو تسترجع مصاريك، إذا كان جديد وبكرتونته."],
-      ["وين بلاقيكم؟","كل أحد الصبح بسوق أميان الشمالية (Le Colvert). اطلب قبل السبت الساعة ٨ المسا وطلبك بيستناك عالبسطة."],
+      ["وين بلاقيكم؟","كل أحد الصبح بسوق أميان الشمالية (Le Colvert)."],
       ["في كود خصم؟","إيه: MERCI10 بيعطيك خصم ١٠٪ من ٢٠ € وطالع. والعروض (منشفتين بـ ٥ €، ٣ فوط بـ ٥ €…) بتنحسب لحالها بالسلة."],
       ["بتحكوا عربي؟","أكيد! منحكي عربي وفرنساوي وإنكليزي. ابعتلنا باللغة اللي بتريحك."]]
 };
@@ -473,6 +473,7 @@ let cart = store.get("dl_cart", []);
 const byId = id => P.find(p => p.id === id);
 function saveCart(){ store.set("dl_cart", cart); renderBadge(); }
 function addToCart(id, vi, q, silent){
+  hit("panier");
   const p = byId(id);
   if(p && p.stock!=null){
     const inCart = cart.filter(l => l.id===id).reduce((a,l)=>a+l.q,0);
@@ -1230,7 +1231,7 @@ async function startCardPayment(){
       body: JSON.stringify({cart, mode: co.mode, code: promoCode, customer: {name: co.name, phone: co.phone, email: co.email, addr: shipAddr(), note: co.note}, lang})});
     const data = await res.json();
     if(!res.ok || !data.checkoutId) throw new Error(data.error || "checkout");
-    if(data.url){ store.set("dl_pay", {id: data.checkoutId, ref: data.reference, t: Date.now()}); btn.textContent = T3("Redirection vers le paiement sécurisé…","Opening secure payment…","عم نفتح صفحة الدفع الآمنة…"); location.href = data.url; return; }
+    if(data.url){ hit("paiement"); store.set("dl_pay", {id: data.checkoutId, ref: data.reference, t: Date.now()}); btn.textContent = T3("Redirection vers le paiement sécurisé…","Opening secure payment…","عم نفتح صفحة الدفع الآمنة…"); location.href = data.url; return; }
     await loadSumUp();
     $("#sumupBox").hidden = false; btn.hidden = true;
     window.SumUpCard.mount({ id: "sumup-card", checkoutId: data.checkoutId, locale: lang==="fr" ? "fr-FR" : "en-GB", currency: "EUR", amount: (data.total/100).toFixed(2),
@@ -1459,7 +1460,7 @@ const PAGES = {
     <p><b>Avis clients :</b> si vous publiez un avis, votre prénom, la ville éventuelle, votre texte et votre photo éventuelle sont affichés publiquement sur le site. Écrivez-nous pour le faire retirer.</p>
     <h2>Pourquoi ?</h2><p>Préparer, livrer et suivre votre commande, et répondre à vos questions (exécution du contrat). Nous ne vendons ni ne louons vos données.</p>
     <h2>Combien de temps ?</h2><p>3 ans après notre dernier échange, puis suppression. Les pièces comptables sont conservées 10 ans comme l'exige la loi.</p>
-    <h2>Hébergement et mesure d'audience</h2><p>Le site, les inscriptions à la newsletter et les avis sont hébergés par Cloudflare. Nous utilisons Cloudflare Web Analytics, une mesure d'audience sans cookie qui ne suit pas les visiteurs d'un site à l'autre.</p>
+    <h2>Hébergement et mesure d'audience</h2><p>Le site, les inscriptions à la newsletter et les avis sont hébergés par Cloudflare. Nous utilisons Cloudflare Web Analytics, une mesure d'audience sans cookie qui ne suit pas les visiteurs d'un site à l'autre, ainsi qu'un simple compteur anonyme (nombre de visites, de fiches vues et de paniers par jour), sans adresse IP ni identifiant.</p>
     <h2>Cookies</h2><p>Ce site n'utilise ni cookie publicitaire ni outil de suivi publicitaire. Votre panier, votre langue et les champs de commande sont gardés uniquement dans votre navigateur (stockage local) pour que vous ne les perdiez pas ; ils ne nous sont pas envoyés.</p>
     <h2>Vos droits</h2><p>Accès, rectification, effacement, opposition, limitation et portabilité : écrivez à ${C.email}. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>`)
 };
@@ -1479,7 +1480,13 @@ let tt;
 function toast(msg){ const r = $("#toastRoot"); r.innerHTML = `<div class="toast">${esc(msg)}</div>`; clearTimeout(tt); tt = setTimeout(()=>{ r.innerHTML=""; }, 2200); }
 
 /* ---------- routeur ---------- */
-const TITLES = {best:"Nos best-sellers – Dar Lin Maison", accueil:"Dar Lin Maison – Linge de maison à Amiens", cadeaux:"Idées cadeaux de Noël – Dar Lin Maison"};
+const TITLES = {best:"Nos best-sellers – Dar Lin Maison", accueil:"Linge de maison neuf de marque à petit prix – Dar Lin Maison", cadeaux:"Idées cadeaux de Noël – Dar Lin Maison"};
+/* Comptage anonyme (aucun cookie, aucun identifiant) : visites, fiches vues, paniers, paiements lancés */
+function hit(k){
+  try{ if(navigator.webdriver || sessionStorage.getItem("dl_h_"+k)) return; sessionStorage.setItem("dl_h_"+k, "1"); }catch(e){ return; }
+  const u = new URLSearchParams(location.search).get("utm_source") || "";
+  fetch("/api/hit", {method:"POST", keepalive:true, headers:{"Content-Type":"application/json"}, body: JSON.stringify({k, u, r: document.referrer})}).catch(()=>{});
+}
 function route(){
   const pm = !location.hash && location.pathname.match(/^\/p\/([a-z0-9-]+)$/);
   const h = pm ? "p-" + pm[1] : (location.hash || "#accueil").slice(1) || "accueil";
@@ -1499,12 +1506,13 @@ function route(){
   const m = $("#mnav"); if(m) m.hidden = true;
   const sb = $("#searchBar"); if(sb && !sb.hidden && !$("#q").value) sb.hidden = true;
   bindProduct(); bindCheckout();
+  hit("visite"); if(h.startsWith("p-")) hit("produit"); if(h==="commande" && cart.length) hit("commande");
   document.querySelectorAll("[data-rvform]").forEach(b => b.onclick = () => openReviewForm(b.dataset.rvform));
   const sel = $("#sortSel"); if(sel) sel.onchange = () => { store.set("dl_sort", sel.value); route(); };
   const ist = $("#inStock"); if(ist) ist.onchange = () => { store.set("dl_instock", ist.checked); const y = scrollY; route(); scrollTo(0,y); };
   const p = h.startsWith("p-") && byId(h.slice(2));
-  if(!p){ productLD(null); setMeta("Dar Lin Maison, linge de maison à Amiens : parures de draps, draps housse, serviettes, nappes et rideaux de marque à petits prix. Livraison offerte partout en France, paiement sécurisé.", "https://darlinmaison.fr/amb-hero.jpg"); }
-  document.title = p ? `${p.fr.name} – Dar Lin Maison` : (TITLES[h] || "Dar Lin Maison – Linge de maison à Amiens");
+  if(!p){ productLD(null); setMeta("Couvertures, plaids, parures de draps, draps housse, serviettes et nappes neufs, de grandes marques à petits prix. Livraison offerte en point relais partout en France, retour 14 jours, paiement sécurisé.", "https://darlinmaison.fr/amb-hero.jpg"); }
+  document.title = p ? `${p.fr.name} – Dar Lin Maison` : (TITLES[h] || "Linge de maison neuf de marque à petit prix – Dar Lin Maison");
   window.scrollTo(0,0);
   if(rvOpen){ const pid = h.startsWith("avis-") ? h.slice(5) : ""; setTimeout(() => openReviewForm(byId(pid) ? pid : ""), 50); }
 }
