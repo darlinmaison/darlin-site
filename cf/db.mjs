@@ -17,7 +17,8 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS orders_sumup ON orders(sumup_id)`,
   `CREATE TABLE IF NOT EXISTS order_events (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL, at TEXT NOT NULL, actor TEXT NOT NULL, type TEXT NOT NULL, data TEXT)`,
   `CREATE INDEX IF NOT EXISTS events_order ON order_events(order_id)`,
-  `CREATE TABLE IF NOT EXISTS activity (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, admin TEXT NOT NULL, action TEXT NOT NULL, details TEXT)`
+  `CREATE TABLE IF NOT EXISTS activity (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, admin TEXT NOT NULL, action TEXT NOT NULL, details TEXT)`,
+  `CREATE TABLE IF NOT EXISTS hits (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, k))`
 ];
 let ready = false;
 export async function ensureSchema(env) {
