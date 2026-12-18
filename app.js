@@ -382,9 +382,10 @@ function productLD(p){
     "image":pImgs(p).map(absImg),"sku":p.id,"aggregateRating":revFor(p.id).length?{"@type":"AggregateRating","ratingValue":avg(revFor(p.id)).toFixed(1),"reviewCount":revFor(p.id).length}:undefined,"review":revFor(p.id).slice(0,5).map(r=>({"@type":"Review","author":{"@type":"Person","name":r.name},"reviewRating":{"@type":"Rating","ratingValue":r.rating,"bestRating":5},"reviewBody":r.text,"datePublished":r.date})),
     "offers":{"@type":"Offer","price":Number(p.price).toFixed(2),"priceCurrency":"EUR","availability":p.stock===0?"https://schema.org/OutOfStock":"https://schema.org/InStock","url":"https://darlinmaison.fr/p/"+p.id,"seller":{"@type":"Organization","name":"Dar Lin Maison"},"shippingDetails":{"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":0,"currency":"EUR"},"shippingDestination":{"@type":"DefinedRegion","addressCountry":"FR"}},"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"FR","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":14}}}) : "";
 }
-const starsHTML = (n, cls) => `<span class="rstars ${cls||""}" aria-label="${n}/5">${[1,2,3,4,5].map(i=>`<i class="${i<=Math.round(n)?"on":""}">★</i>`).join("")}</span>`;
+const starsHTML = (n, cls) => `<span class="rstars ${cls||""}" aria-label="${n}/5">${[1,2,3,4,5].map(i=>`<i class="${i<=Math.floor(n+0.25)?"on":(i-0.5<=n+0.25?"half":"")}">★</i>`).join("")}</span>`;
 const revFor = id => REV.filter(r => !id || r.product===id);
 const avg = list => list.length ? list.reduce((a,r)=>a+(+r.rating||0),0)/list.length : 0;
+const VSCORE = {r: 4.5, n: 107};
 const VINTED_REV = [
   ["mag","Articles parfaitement conformes à leur description. Merci beaucoup !","2026-12"],
   ["mal","parfait, les serviettes sont de bonnes qualité","2026-12"],
@@ -937,6 +938,7 @@ function product(id){
   const cat = CATS.find(c=>c.id===p.cat) || {id:"tout"};
   const pts = String(L(p).short||"").split("·").map(x=>x.trim()).filter(Boolean);
   const rv = revFor(p.id), shopRv = REV;
+  /* Note globale du profil Vinted tamim650 (affichée par Vinted : 4,5/5 sur 107 avis, relevée le 18/12/2026) */
   const faq = faqList();
   const sl = saleOf(p);
   const packs = (PROMOS||[]).filter(x => x.active !== false && x.type==="pack" && (x.products||[]).includes(p.id) && x.qty > 1 && x.price != null);
@@ -962,7 +964,7 @@ function product(id){
           ${imgs.length>1?`<div class="sy-dots">${imgs.map((n,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div>`:""}</div>
       </div>
       <div class="sy-info">
-        ${rv.length?`<a class="sy-rate" href="#syRv">${starsHTML(avg(rv))} <b>${T3("Noté","Rated","تقييم")} ${avg(rv).toFixed(1).replace(".",",")}/5</b> – ${t("rv_count",{n:rv.length})}</a>`:shopRv.length?`<a class="sy-rate" href="#syRv">${starsHTML(avg(shopRv))} <b>${T3("Boutique notée","Shop rated","تقييم المحل")} ${avg(shopRv).toFixed(1).replace(".",",")}/5</b></a>`:""}
+        ${rv.length?`<a class="sy-rate" href="#syRv">${starsHTML(avg(rv))} <b>${T3("Noté","Rated","تقييم")} ${avg(rv).toFixed(1).replace(".",",")}/5</b> – ${t("rv_count",{n:rv.length})}</a>`:`<a class="sy-rate" href="#syRv">${starsHTML(VSCORE.r)} <b>${T3("Noté","Rated","تقييم")} ${String(VSCORE.r).replace(".",",")}/5 ${T3("sur Vinted","on Vinted","على Vinted")}</b> – ${VSCORE.n} ${T3("avis clients","customer reviews","تقييم زبائن")}</a>`}
         <div class="sy-kick">${esc(p.brand || L(cat))}</div>
         <h1>${nm}</h1>
         ${pts.length?`<ul class="sy-pts">${pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
@@ -1025,7 +1027,7 @@ function product(id){
   <section class="sy-sec sy-feats"><div class="wrap">${homeFeats().slice(1).map((o,i)=>syFeat(o,i+1)).join("")}</div></section>
   ${bestRail(T3("Découvrez nos best-sellers","Discover our best sellers","اكتشف الأكثر مبيعاً"))}
   <section class="sy-sec sy-rv" id="syRv"><div class="wrap">
-    <div class="sy-rv-top"><div class="sy-rv-sum">${starsHTML(avg(rv.length?rv:shopRv.length?shopRv:[{rating:5}]),"big")} <span>${rv.length+shopRv.length+VINTED_REV.length} ${T3("avis","reviews","تقييم")}</span></div><button type="button" class="sy-rv-w" data-rvform="${p.id}">${t("rv_write")}</button></div>
+    <div class="sy-rv-top"><div class="sy-rv-sum">${starsHTML(rv.length?avg(rv):VSCORE.r,"big")} <span>${rv.length?rv.length+" "+T3("avis","reviews","تقييم"):String(VSCORE.r).replace(".",",")+"/5 · "+VSCORE.n+" "+T3("avis Vinted","Vinted reviews","تقييم على Vinted")}</span></div><button type="button" class="sy-rv-w" data-rvform="${p.id}">${t("rv_write")}</button></div>
     <div class="sy-rv-tabs" role="tablist"><button type="button" role="tab" data-tab="p" aria-selected="true">${T3("Avis sur le produit","Product reviews","تقييمات المنتج")} <i>${rv.length}</i></button><button type="button" role="tab" data-tab="s" aria-selected="false">${T3("Avis sur la boutique","Shop reviews","تقييمات المحل")} <i>${shopRv.length+VINTED_REV.length}</i></button></div>
     <div class="sy-rv-list" data-list="p">${rv.length?rv.map(syRev).join(""):`<p class="sy-rv-none">${t("rv_none")}</p>`}</div>
     <div class="sy-rv-list" data-list="s" hidden>${shopRv.map(syRev).join("")}${VINTED_REV.map(([u,x,d])=>syRev({name:u+"•••", text:x, rating:5, date:d+"-15", vinted:true})).join("")}</div>
