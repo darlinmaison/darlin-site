@@ -5,7 +5,7 @@ import { recordOrder } from "../../cf/db.mjs";
 import { stockProblem } from "../../cf/catalog.mjs";
 export async function onRequestPost({ request, env }) {
   try {
-    const { cart, mode, code, customer, lang } = await request.json().catch(() => ({}));
+    const { cart, mode, code, customer, lang, embed } = await request.json().catch(() => ({}));
     if (!Array.isArray(cart) || !cart.length || cart.length > 50) return json(400, { error: "cart" });
     const data = await loadData(env, request);
     const r = E.compute(cart, data, { mode, code });
@@ -22,7 +22,9 @@ export async function onRequestPost({ request, env }) {
     // Page de paiement hébergée par SumUp (carte, Apple Pay, Google Pay), retour automatique sur le site.
     const origin = new URL(request.url).origin;
     let c;
-    try {
+    // Formulaire carte intégré au site (widget SumUp) : pas de redirection vers une page externe.
+    if (embed) c = await sumup(env, "/v0.1/checkouts", { method: "POST", body: JSON.stringify({ ...base, redirect_url: `${origin}/?paiement=${encodeURIComponent(reference)}` }) });
+    else try {
       c = await sumup(env, "/v0.1/checkouts", { method: "POST", body: JSON.stringify({ ...base,
         redirect_url: `${origin}/?paiement=${encodeURIComponent(reference)}`, hosted_checkout: { enabled: true } }) });
     } catch (e) {
