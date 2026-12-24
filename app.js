@@ -1179,8 +1179,8 @@ function checkout(){
         ${C.cardPayment ? `<input type="hidden" name="pay" value="card"><div class="ck-tiles" role="radiogroup">
           <button type="button" class="ck-tile on" data-tile="card" role="radio" aria-checked="true"><svg viewBox="0 0 48 30" aria-hidden="true"><rect width="48" height="30" rx="4" fill="#B9BEC7"/><rect y="7" width="48" height="5" fill="#5B6270"/><rect x="5" y="17" width="14" height="4" rx="1" fill="#fff"/></svg><b>${T3("Carte bancaire","Credit card","بطاقة بنكية")}</b></button>
           <button type="button" class="ck-tile" data-tile="wallet" role="radio" aria-checked="false"><span class="ck-wal">${PAYICONS.split('<svg').filter((x,k)=>k>=4).map(x=>'<svg'+x).join("").replace("</span>","")}</span><b>Apple Pay · Google Pay</b></button></div>
-          <div class="ck-cardrow"><span>${T3("Paiement par carte sur la page sécurisée SumUp","Card payment on SumUp's secure page","الدفع بالبطاقة بصفحة SumUp الآمنة")}</span><span class="ck-ic">${PAYICONS}</span></div>
-          <p class="ck-sumup-note">${T3("Sur la page SumUp, le paiement s'affiche au nom d'Ahmad Tamim, fondateur de Dar Lin Maison. C'est bien nous.","On the SumUp page, the payment shows the name Ahmad Tamim, founder of Dar Lin Maison. That is us.","بصفحة SumUp بيطلع اسم أحمد تميم، مؤسس دار لين ميزون. هاد نحنا.")}</p>
+          <div class="ck-cardrow"><span>${T3("Paiement par carte, directement sur cette page","Card payment, right on this page","الدفع بالبطاقة بنفس الصفحة")}</span><span class="ck-ic">${PAYICONS}</span></div>
+          <p class="ck-sumup-note">${T3("Vous payez ici, sur Dar Lin Maison. Vos données bancaires sont chiffrées et traitées par SumUp, établissement de paiement agréé.","You pay right here on Dar Lin Maison. Your card details are encrypted and processed by SumUp, a licensed payment institution.","بتدفع هون عالموقع. معلومات بطاقتك مشفّرة وبتعالجها SumUp، شركة دفع مرخّصة.")}</p>
           <div class="ck-paynote"><p id="payNoteTxt">${T3("Après avoir cliqué sur « Payer maintenant », vous serez redirigé vers la page de paiement sécurisée SumUp pour saisir votre carte, puis ramené automatiquement sur notre site.","After clicking “Pay now”, you'll be taken to SumUp's secure page to enter your card, then brought back automatically.","بعد ما تكبس «ادفع هلق» بتنتقل لصفحة SumUp الآمنة لتحط بطاقتك، وبعدين بترجع لموقعنا لحالك.")}</p></div>` : `<p class="ck-sub">${t("co_pay_txt")}</p>`}
         <div id="sumupBox" hidden style="margin-top:14px"><div id="sumup-card"></div></div>
       </section>
@@ -1231,12 +1231,12 @@ async function startCardPayment(){
   const btn = $("#payBtn"); btn.disabled = true; btn.textContent = t("pay_loading");
   try{
     const res = await fetch("/api/checkout", {method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({cart, mode: co.mode, code: promoCode, customer: {name: co.name, phone: co.phone, email: co.email, addr: shipAddr(), note: co.note}, lang})});
+      body: JSON.stringify({cart, mode: co.mode, code: promoCode, customer: {name: co.name, phone: co.phone, email: co.email, addr: shipAddr(), note: co.note}, lang, embed: true})});
     const data = await res.json();
     if(!res.ok || !data.checkoutId) throw new Error(data.error || "checkout");
     if(data.url){ hit("paiement"); store.set("dl_pay", {id: data.checkoutId, ref: data.reference, t: Date.now()}); btn.textContent = T3("Redirection vers le paiement sécurisé…","Opening secure payment…","عم نفتح صفحة الدفع الآمنة…"); location.href = data.url; return; }
-    await loadSumUp();
-    $("#sumupBox").hidden = false; btn.hidden = true;
+    await loadSumUp(); hit("paiement"); store.set("dl_pay", {id: data.checkoutId, ref: data.reference, t: Date.now()});
+    $("#sumupBox").hidden = false; btn.hidden = true; $("#sumupBox").scrollIntoView({behavior:"smooth", block:"center"});
     window.SumUpCard.mount({ id: "sumup-card", checkoutId: data.checkoutId, locale: lang==="fr" ? "fr-FR" : "en-GB", currency: "EUR", amount: (data.total/100).toFixed(2),
       onResponse: async (type) => {
         if(type !== "success") return;
