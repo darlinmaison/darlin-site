@@ -1554,3 +1554,6 @@ html body .dl-p{color:var(--sy-blue) !important; font-weight:700} .price.sale{co
   .sy-gal .sy-dots{display:none}
 }
 .sy-vclose svg{stroke:#0b2545; fill:none; stroke-width:2.2}
+/* mobile : la rangée de produits suit exactement la marge du site (évite 4 px de débordement) */
+@media (max-width:620px){ .rail{margin-inline:calc(-1 * var(--gut-l)) calc(-1 * var(--gut-r, var(--gut-l))); padding-inline:var(--gut-l) var(--gut-r, var(--gut-l)); scroll-padding-inline:var(--gut-l)} }
+html, body{overflow-x:clip}
