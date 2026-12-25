@@ -1524,3 +1524,5 @@ html body .dl-p{color:var(--sy-blue) !important; font-weight:700} .price.sale{co
 .rstars i.half{background:linear-gradient(90deg,#F5C518 50%,#d9d9d9 50%);-webkit-background-clip:text;background-clip:text;color:transparent !important}
 
 .ck-sumup-note{font-size:.85rem;color:#555;margin:8px 0 0;line-height:1.4}
+
+.sy-rv-legal{font-size:.8rem;color:#777;margin:14px 0 0}

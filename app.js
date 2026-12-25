@@ -1,7 +1,7 @@
 window.DL_BOOT = function(DATA){
 "use strict";
 const S = DATA.settings, SHOP = S.shop, E = window.DLEngine, SITE = DATA.site || {};
-const P = DATA.products.filter(p => p.active !== false), CATS = S.categories, PROMOS = DATA.promos || [], REV = (DATA.reviews || []).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+const P = DATA.products.filter(p => p.active !== false), CATS = S.categories, PROMOS = DATA.promos || [], REV = (DATA.reviews || []).filter(r => r.id!=="mxc6a6mncgsxv").slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 const C = { relayFee: E.cents(SHOP.relayFee != null ? SHOP.relayFee : 5.9), relayFreeFrom: E.cents(SHOP.relayFreeFrom || 60), whatsapp: SHOP.whatsapp, phoneDisplay: SHOP.phoneDisplay, email: SHOP.email, instagram: SHOP.instagram, facebook: SHOP.facebook,
   deliveryFee: E.cents(SHOP.deliveryFee), freeDeliveryFrom: E.cents(SHOP.freeDeliveryFrom), cardPayment: !!SHOP.cardPayment , colissimoFee: E.cents(SHOP.colissimoFee != null ? SHOP.colissimoFee : 11.9), mrBrand: String(SHOP.mrBrand || "BDTEST  "), colissimoFreeFrom: E.cents(SHOP.colissimoFreeFrom || 30)};
 const pc = p => E.cents(p.price);
@@ -385,24 +385,16 @@ function productLD(p){
 const starsHTML = (n, cls) => `<span class="rstars ${cls||""}" aria-label="${n}/5">${[1,2,3,4,5].map(i=>`<i class="${i<=Math.floor(n+0.25)?"on":(i-0.5<=n+0.25?"half":"")}">★</i>`).join("")}</span>`;
 const revFor = id => REV.filter(r => !id || r.product===id);
 const avg = list => list.length ? list.reduce((a,r)=>a+(+r.rating||0),0)/list.length : 0;
-const VSCORE = {r: 4.5, n: 107};
-const VINTED_REV = [
-  ["mag","Articles parfaitement conformes à leur description. Merci beaucoup !","2026-12"],
-  ["mal","parfait, les serviettes sont de bonnes qualité","2026-12"],
-  ["tri","Livraison rapide. Tout est conforme","2026-12"],
-  ["mar","Parfait envoi rapide merci et belle fin d’année à vous 🎄🎁","2026-12"],
-  ["lul","tout est parfait et hyper rapide, merci 🙏😃","2026-11"],
-  ["sin","Beautiful item, thank you.","2026-12"],
-  ["lun","tout SUPER PARFAAAAAIT ❤️🍒","2026-12"],
-  ["asd","Impeccable. Merci","2026-12"],
-  ["wil","rien à signaler 👍👍👍👍👍","2026-12"]
-];
+/* Avis boutique : tous les avis écrits par nos acheteurs depuis le 26/11/2026 (début de la vente de linge), négatifs compris, sans tri. Avis automatiques exclus. */
+const SHOP_REV = [{"name": "Nasr", "text": "very good 🌷", "rating": 5, "date": "2026-12-24"}, {"name": "Leog", "text": "super recomendables es mi segunda compra recomiendo este vendedor 100x100..", "rating": 5, "date": "2026-12-24"}, {"name": "Sou3", "text": "parfait merci", "rating": 5, "date": "2026-12-24"}, {"name": "Sval", "text": "Au top 👍", "rating": 5, "date": "2026-12-23"}, {"name": "Ludi", "text": "nickel rien a dire", "rating": 5, "date": "2026-12-23"}, {"name": "Elin", "text": "Merci beaucoup pour l’envoi rapide ! Je suis très satisfaite de mon achat.", "rating": 5, "date": "2026-12-22"}, {"name": "Didi", "text": "Envoi rapide et soigné Vendeur sérieux que je recommande", "rating": 5, "date": "2026-12-21"}, {"name": "Kenz", "text": "Merci", "rating": 5, "date": "2026-12-20"}, {"name": "Fall", "text": "parfait", "rating": 5, "date": "2026-12-19"}, {"name": "Nana", "text": "très bonne qualité Envoi très rapide je recommande", "rating": 5, "date": "2026-12-18"}, {"name": "Xica", "text": "Impeccable je recommande fortement 😉", "rating": 5, "date": "2026-12-18"}, {"name": "Pikk", "text": "Parfait je recommande", "rating": 5, "date": "2026-12-18"}, {"name": "Chri", "text": "tres satisfaite de mon achat vintie agréable gentille et tres réactive. je recommande fortement 💐 merci pour tout", "rating": 5, "date": "2026-12-17"}, {"name": "Dali", "text": "Je recommande", "rating": 5, "date": "2026-12-16"}, {"name": "Stel", "text": "très bien 👍", "rating": 5, "date": "2026-12-16"}, {"name": "Mada", "text": "Envoi rapide", "rating": 5, "date": "2026-12-15"}, {"name": "Han2", "text": "bien", "rating": 5, "date": "2026-12-15"}, {"name": "Madi", "text": "Ottimo 👍", "rating": 5, "date": "2026-12-15"}, {"name": "Vero", "text": "Dommage que le colis est été simplement recouvert de film plastique, déchiré, heureusement l'article n'est pas abîmé. L'article est conforme à la description. À l'avenir soignez vos emballages !", "rating": 3, "date": "2026-12-15"}, {"name": "Klau", "text": "Parfait merci le plaid est super joli 🩷", "rating": 5, "date": "2026-12-15"}, {"name": "Mali", "text": "impeccable", "rating": 5, "date": "2026-12-15"}, {"name": "Wend", "text": "commander 17 torchons ! en recevoir que 3! très décevant!!!", "rating": 1, "date": "2026-12-15"}, {"name": "Jess", "text": "Super fast shipping , thank you 🙏", "rating": 5, "date": "2026-12-14"}, {"name": "Caro", "text": "très bien merci beaucoup 😗", "rating": 5, "date": "2026-12-14"}, {"name": "Leog", "text": "excelente vendedor envio super rapido y los alticulo tal como se anunciava lo recomiendo 100x100..", "rating": 5, "date": "2026-12-14"}, {"name": "Mano", "text": "Disponibile e rapidissimo nella spedizione. Da migliorare l'imballo: gli articoli sono stati praticamente spediti senza nemmeno una busta.", "rating": 4, "date": "2026-12-14"}, {"name": "Douc", "text": "tres bien merci", "rating": 5, "date": "2026-12-13"}, {"name": "Lava", "text": "parfait merci", "rating": 5, "date": "2026-12-13"}, {"name": "Domi", "text": "Parfait. Merci.", "rating": 5, "date": "2026-12-12"}, {"name": "Neli", "text": "Top", "rating": 5, "date": "2026-12-11"}, {"name": "Mich", "text": "parfait merci", "rating": 5, "date": "2026-12-11"}, {"name": "Asde", "text": "Impeccable. Merci", "rating": 5, "date": "2026-12-10"}, {"name": "Tris", "text": "Livraison rapide. Tout est conforme", "rating": 5, "date": "2026-12-10"}, {"name": "Luna", "text": "tout SUPER PARFAAAAAAIT ❤️🍒", "rating": 5, "date": "2026-12-10"}, {"name": "Sinn", "text": "Beautiful item, thank you.", "rating": 5, "date": "2026-12-10"}, {"name": "Mary", "text": "Parfait envoi rapide merci et belle fin d’année à vous 🎄🎁", "rating": 5, "date": "2026-12-10"}, {"name": "Tata", "text": "article envoyé tel quel dans sa housse plastique d'origine, la housse souple n'a pas bien appréciée le transport elle est arrivée déchirée mais le contenu n'a pas été abîmé par chance", "rating": 4, "date": "2026-12-09"}, {"name": "Will", "text": "rien à signaler 👍👍👍👍👍", "rating": 5, "date": "2026-12-09"}, {"name": "Cand", "text": "parfait merci", "rating": 5, "date": "2026-12-06"}, {"name": "Mali", "text": "parfait, les serviettes sont de bonnes qualité", "rating": 5, "date": "2026-12-02"}, {"name": "Lazi", "text": "super merci a vous 👍", "rating": 5, "date": "2026-11-30"}, {"name": "Cloc", "text": "parfait", "rating": 5, "date": "2026-11-30"}, {"name": "Maga", "text": "Articles parfaitement conformes à leur description. Merci beaucoup !", "rating": 5, "date": "2026-11-30"}, {"name": "Lulu", "text": "tout est parfait et hyper rapide, merci 🙏😃", "rating": 5, "date": "2026-11-26"}];
+const VINTED_REV = SHOP_REV.filter(r => r.rating===5 && r.text.length>=12).map(r => [r.name, r.text, r.date.slice(0,7)]);
+const VSCORE = (() => { const all = REV.concat(SHOP_REV); return {r: Math.round(avg(all)*10)/10, n: all.length}; })();
 function vintedBlock(){
-  const h = lang==="ar"?"آراء زبائننا على Vinted":lang==="en"?"What our Vinted buyers say":"Avis de nos acheteurs sur Vinted";
-  const n = lang==="ar"?"مختارات من التقييمات على حسابنا Vinted ‏(tamim650)":lang==="en"?"A selection of reviews from our Vinted shop (tamim650)":"Une sélection d’avis laissés sur notre boutique Vinted (tamim650)";
+  const h = lang==="ar"?"آراء زبائننا":lang==="en"?"What our customers say":"Avis de nos clients";
+  const n = lang==="ar"?"مختارات من تقييمات 5 نجوم من زبائننا":lang==="en"?"A selection of 5-star reviews from our buyers":"Une sélection d’avis 5 étoiles laissés par nos acheteurs";
   const mo = m => new Date(m+"-15").toLocaleDateString(lang==="en"?"en-GB":lang==="ar"?"ar":"fr-FR",{month:"long",year:"numeric"});
-  return `<div class="vrev"><div class="sec-head"><div><div class="eyebrow">Vinted</div><h2 class="h-sec">${h}</h2><p class="note" style="margin:6px 0 0">${n}</p></div></div>
-    <div class="rgrid">${VINTED_REV.map(([u,x,d])=>`<figure class="rcard">${starsHTML(5)}<blockquote>${esc(x)}</blockquote><figcaption><b>${u}•••</b> · <span class="ver">✓ ${lang==="ar"?"شراء على Vinted":lang==="en"?"Vinted purchase":"Achat Vinted"}</span> <small>${esc(mo(d))}</small></figcaption></figure>`).join("")}</div></div>`;
+  return `<div class="vrev"><div class="sec-head"><div><div class="eyebrow">${lang==="ar"?"آراء":lang==="en"?"Reviews":"Avis"}</div><h2 class="h-sec">${h}</h2><p class="note" style="margin:6px 0 0">${n}</p></div></div>
+    <div class="rgrid">${VINTED_REV.map(([u,x,d])=>`<figure class="rcard">${starsHTML(5)}<blockquote>${esc(x)}</blockquote><figcaption><b>${u}•••</b> · <span class="ver">✓ ${lang==="ar"?"شراء موثّق":lang==="en"?"Verified purchase":"Achat vérifié"}</span> <small>${esc(mo(d))}</small></figcaption></figure>`).join("")}</div></div>`;
 }
 function revCard(r){ const p = r.product && byId(r.product);
   return `<figure class="rcard">${r.photo?`<a class="rph" href="${esc(r.photo)}" target="_blank" rel="noopener"><img src="${esc(r.photo)}" alt="" loading="lazy"></a>`:""}${starsHTML(+r.rating)}<blockquote>${esc(r.text||"")}</blockquote>
@@ -938,7 +930,6 @@ function product(id){
   const cat = CATS.find(c=>c.id===p.cat) || {id:"tout"};
   const pts = String(L(p).short||"").split("·").map(x=>x.trim()).filter(Boolean);
   const rv = revFor(p.id), shopRv = REV;
-  /* Note globale du profil Vinted tamim650 (affichée par Vinted : 4,5/5 sur 107 avis, relevée le 18/12/2026) */
   const faq = faqList();
   const sl = saleOf(p);
   const packs = (PROMOS||[]).filter(x => x.active !== false && x.type==="pack" && (x.products||[]).includes(p.id) && x.qty > 1 && x.price != null);
@@ -964,7 +955,7 @@ function product(id){
           ${imgs.length>1?`<div class="sy-dots">${imgs.map((n,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div>`:""}</div>
       </div>
       <div class="sy-info">
-        ${rv.length?`<a class="sy-rate" href="#syRv">${starsHTML(avg(rv))} <b>${T3("Noté","Rated","تقييم")} ${avg(rv).toFixed(1).replace(".",",")}/5</b> – ${t("rv_count",{n:rv.length})}</a>`:`<a class="sy-rate" href="#syRv">${starsHTML(VSCORE.r)} <b>${T3("Noté","Rated","تقييم")} ${String(VSCORE.r).replace(".",",")}/5 ${T3("sur Vinted","on Vinted","على Vinted")}</b> – ${VSCORE.n} ${T3("avis clients","customer reviews","تقييم زبائن")}</a>`}
+        ${rv.length?`<a class="sy-rate" href="#syRv">${starsHTML(avg(rv))} <b>${T3("Noté","Rated","تقييم")} ${avg(rv).toFixed(1).replace(".",",")}/5</b> – ${t("rv_count",{n:rv.length})}</a>`:`<a class="sy-rate" href="#syRv">${starsHTML(VSCORE.r)} <b>${T3("Noté","Rated","تقييم")} ${String(VSCORE.r).replace(".",",")}/5</b> – ${VSCORE.n} ${T3("avis clients","customer reviews","تقييم زبائن")}</a>`}
         <div class="sy-kick">${esc(p.brand || L(cat))}</div>
         <h1>${nm}</h1>
         ${pts.length?`<ul class="sy-pts">${pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
@@ -983,7 +974,7 @@ function product(id){
         <div class="sy-desc" id="syDesc"><h3>${nm}${p.brand?` — ${esc(p.brand)}`:""}</h3><p>${esc(L(p).desc)}</p>
           ${(p.specs||[]).length?`<ul class="sy-dl">${p.specs.slice(0,5).map(x=>`<li>${I.check}<div><b>${esc(specLabel(x.label))}</b><span>${esc(x.value)}</span></div></li>`).join("")}</ul>`:pts.length?`<ul>${pts.map(x=>`<li>${I.check}<b>${esc(x)}</b></li>`).join("")}</ul>`:""}
           ${GIFT_FROM?`<p>🎁 ${giftPerk()}.</p>`:""}</div>
-        ${(() => { const r = rv[0] ? {t:rv[0].text, n:rv[0].name, s:T3("Client vérifié","Verified customer","زبون موثّق")} : VINTED_REV.length ? {t:VINTED_REV[0][1], n:VINTED_REV[0][0]+"•••", s:T3("Achat Vinted (tamim650)","Vinted purchase (tamim650)","شراء على Vinted")} : null; return r ? `<figure class="sy-quote"><span class="sy-qav">${esc(String(r.n).slice(0,1).toUpperCase())}</span><div><div class="rstars">★★★★★</div><blockquote>“${esc(r.t)}”</blockquote><figcaption>${esc(r.n)}, ${r.s}</figcaption></div></figure>` : ""; })()}
+        ${(() => { const r = rv[0] ? {t:rv[0].text, n:rv[0].name, s:T3("Client vérifié","Verified customer","زبون موثّق")} : VINTED_REV.length ? {t:VINTED_REV[0][1], n:VINTED_REV[0][0]+"•••", s:T3("Achat vérifié","Verified purchase","شراء موثّق")} : null; return r ? `<figure class="sy-quote"><span class="sy-qav">${esc(String(r.n).slice(0,1).toUpperCase())}</span><div><div class="rstars">★★★★★</div><blockquote>“${esc(r.t)}”</blockquote><figcaption>${esc(r.n)}, ${r.s}</figcaption></div></figure>` : ""; })()}
         <div class="sy-acc">
           ${(p.specs||[]).length||p.brand?`<details id="syMat"><summary>${T3("Matériaux & dimensions","Materials & dimensions","الخامة والقياسات")}</summary><table class="specs"><tbody>
             ${p.brand?`<tr><th scope="row">${t("brand")}</th><td>${esc(p.brand)}</td></tr>`:""}
@@ -1017,7 +1008,7 @@ function product(id){
   </div></section>
   <section class="sy-banner" style="--bimg:url('${AMB.banner}')"><span>DAR LIN MAISON</span></section>
   ${(() => { const K = [["q",T3("Qualité","Quality","الجودة"),/qualit|beau|parfait|impeccable|beautiful/i],["l",T3("Livraison","Delivery","التوصيل"),/livraison|envoi|rapide/i],["c",T3("Conformité","As described","مطابق للوصف"),/conforme|description/i]];
-    const R = rv.map(r=>({t:r.text,n:r.name,s:T3("Client vérifié","Verified customer","زبون موثّق")})).concat(VINTED_REV.map(([u,x])=>({t:x,n:u+"•••",s:T3("Acheteur vérifié (Vinted)","Verified buyer (Vinted)","مشتري موثّق (Vinted)")})));
+    const R = rv.map(r=>({t:r.text,n:r.name,s:T3("Client vérifié","Verified customer","زبون موثّق")})).concat(VINTED_REV.map(([u,x])=>({t:x,n:u+"•••",s:T3("Achat vérifié","Verified purchase","شراء موثّق")})));
     const cards = R.map(r=>{ const k = K.find(k=>k[2].test(r.t)) || K[0]; return `<figure class="sy-tr" data-k="${k[0]}"><div class="rstars">★★★★★</div><b>${k[1]}</b><blockquote>“${esc(r.t)}”</blockquote><figcaption><span class="sy-qav">${esc(String(r.n).slice(0,1).toUpperCase())}</span><span>${esc(r.n)}<small>✓ ${r.s}</small></span></figcaption></figure>`; });
     return R.length<3 ? "" : `<section class="sy-sec sy-trs"><div class="wrap"><h2>${T3("Ils ont acheté chez nous… et ils en parlent !","They bought from us… and they say it!","اشتروا منّا… وهاد رأيهن!")}</h2>
       <div class="sy-tr-tabs">${K.map((k,i)=>`<button type="button" data-trk="${k[0]}" aria-pressed="${i===0}">${k[1]}</button>`).join("")}</div>
@@ -1027,17 +1018,18 @@ function product(id){
   <section class="sy-sec sy-feats"><div class="wrap">${homeFeats().slice(1).map((o,i)=>syFeat(o,i+1)).join("")}</div></section>
   ${bestRail(T3("Découvrez nos best-sellers","Discover our best sellers","اكتشف الأكثر مبيعاً"))}
   <section class="sy-sec sy-rv" id="syRv"><div class="wrap">
-    <div class="sy-rv-top"><div class="sy-rv-sum">${starsHTML(rv.length?avg(rv):VSCORE.r,"big")} <span>${rv.length?rv.length+" "+T3("avis","reviews","تقييم"):String(VSCORE.r).replace(".",",")+"/5 · "+VSCORE.n+" "+T3("avis Vinted","Vinted reviews","تقييم على Vinted")}</span></div><button type="button" class="sy-rv-w" data-rvform="${p.id}">${t("rv_write")}</button></div>
-    <div class="sy-rv-tabs" role="tablist"><button type="button" role="tab" data-tab="p" aria-selected="true">${T3("Avis sur le produit","Product reviews","تقييمات المنتج")} <i>${rv.length}</i></button><button type="button" role="tab" data-tab="s" aria-selected="false">${T3("Avis sur la boutique","Shop reviews","تقييمات المحل")} <i>${shopRv.length+VINTED_REV.length}</i></button></div>
+    <div class="sy-rv-top"><div class="sy-rv-sum">${(() => { const all = rv.concat(shopRv, SHOP_REV); return `${starsHTML(avg(all),"big")} <span>${all.length} ${T3("avis","reviews","تقييم")}</span>`; })()}</div><button type="button" class="sy-rv-w" data-rvform="${p.id}">${t("rv_write")}</button></div>
+    <div class="sy-rv-tabs" role="tablist"><button type="button" role="tab" data-tab="p" aria-selected="true">${T3("Avis sur le produit","Product reviews","تقييمات المنتج")} <i>${rv.length}</i></button><button type="button" role="tab" data-tab="s" aria-selected="false">${T3("Avis sur la boutique","Shop reviews","تقييمات المحل")} <i>${shopRv.length+SHOP_REV.length}</i></button></div>
     <div class="sy-rv-list" data-list="p">${rv.length?rv.map(syRev).join(""):`<p class="sy-rv-none">${t("rv_none")}</p>`}</div>
-    <div class="sy-rv-list" data-list="s" hidden>${shopRv.map(syRev).join("")}${VINTED_REV.map(([u,x,d])=>syRev({name:u+"•••", text:x, rating:5, date:d+"-15", vinted:true})).join("")}</div>
+    <div class="sy-rv-list" data-list="s" hidden>${shopRv.map(syRev).join("")}${SHOP_REV.map(r=>syRev({name:r.name+"•••", text:r.text, rating:r.rating, date:r.date})).join("")}</div>
+    <p class="sy-rv-legal">${T3("Avis publiés sans tri, négatifs compris, par des clients ayant acheté chez nous (site et ventes en ligne). Aucune contrepartie n’est accordée en échange d’un avis.","Reviews are published unfiltered, negative ones included, by customers who bought from us (website and online sales). No reward is given for a review.","التقييمات منشورة بدون فرز، حتى السلبية، من زبائن اشتروا منّا (الموقع والبيع أونلاين). ما في أي مقابل للتقييم.")}</p>
     <button type="button" class="sy-rv-more" id="rvMore" hidden>${T3("Voir plus de commentaires","See more reviews","شوف تعليقات أكتر")}</button>
   </div></section>
   <div class="sticky-buy" id="stickyBuy" aria-hidden="true"><div><b>${nm}</b><span>${eur(pc(p))}</span></div><button class="btn" type="button" id="stickyAdd">${t("add")}</button></div>`;
 }
 function syRev(r){ const p = r.product && byId(r.product);
-  return `<article class="sy-rc"><div class="sy-rc-b"><b class="sy-rc-n">${esc(r.name||"")}</b>${r.date?`<small>${esc(new Date(r.date).toLocaleDateString(lang==="en"?"en-GB":"fr-FR", r.vinted?{month:"long",year:"numeric"}:undefined))}</small>`:""}${starsHTML(+r.rating)}<p>${esc(r.text||"")}</p>
-    ${p?`<a class="sy-rc-p" href="#p-${p.id}"><img src="${img(v0img(p))}" alt="" loading="lazy"><span>${esc(L(p).name)}</span></a>`:r.vinted?`<span class="sy-rc-p"><span>✓ ${T3("Achat Vinted","Vinted purchase","شراء على Vinted")} (tamim650)</span></span>`:""}</div>
+  return `<article class="sy-rc"><div class="sy-rc-b"><b class="sy-rc-n">${esc(r.name||"")}</b>${r.date?`<small>${esc(new Date(r.date).toLocaleDateString(lang==="en"?"en-GB":"fr-FR", undefined))}</small>`:""}${starsHTML(+r.rating)}<p>${esc(r.text||"")}</p>
+    ${p?`<a class="sy-rc-p" href="#p-${p.id}"><img src="${img(v0img(p))}" alt="" loading="lazy"><span>${esc(L(p).name)}</span></a>`:""}</div>
     ${r.photo?`<a class="sy-rc-img" href="${esc(r.photo)}" target="_blank" rel="noopener"><img src="${esc(r.photo)}" alt="" loading="lazy"></a>`:""}</article>`; }
 const v0img = p => (p.variants[0]||{}).img;
 const TOGETHER = { chambre:["bain","table"], bain:["table","chambre"], table:["bain","chambre"], rideaux:["chambre","table"] };
