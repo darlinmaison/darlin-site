@@ -104,7 +104,7 @@ async function dashboard() {
 }
 function hitsHTML(h) {
   if (!h.visite) return `<p class="empty">Pas encore de visite comptée (comptage actif depuis le 16/12/2026).</p>`;
-  const steps = [["visite", "Visites"], ["produit", "Ont ouvert un produit"], ["panier", "Ont ajouté au panier"], ["commande", "Sont allés à la commande"], ["paiement", "Ont lancé le paiement"]];
+  const steps = [["visite", "Visites"], ["produit", "Ont ouvert un produit"], ["panier", "Ont ajouté au panier"], ["commande", "Sont allés à la commande"], ["ck_infos", "Ont commencé à remplir"], ["ck_erreur", "Formulaire incomplet"], ["ck_valide", "Formulaire validé"], ["paiement", "Ont lancé le paiement"], ["carte_refus", "Carte refusée"], ["paye", "Ont payé"]];
   const src = Object.entries(h).filter(([k]) => k.startsWith("src:")).sort((a, b) => b[1] - a[1]);
   return `<table>${steps.map(([k, l]) => `<tr><td>${l}</td><td class="num">${h[k] || 0}</td></tr>`).join("")}</table><p class="small muted">Provenance : ${src.map(([k, n]) => `${esc(k.slice(4))} ${n}`).join(" · ")}</p>`;
 }
