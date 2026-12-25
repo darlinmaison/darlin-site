@@ -813,6 +813,9 @@ const SEASONS = [
   {id:"noel", from:"12-02", to:"12-25", emoji:"🎄", xmas:true,
     eyebrow:{fr:"Noël", en:"Christmas", ar:"عيد الميلاد"}, h:{fr:"Idées cadeaux de Noël", en:"Christmas gift ideas", ar:"أفكار هدايا للعيد"},
     p:{fr:"Des cadeaux utiles et douillets, à petits prix, livrés partout en France.", en:"Useful, cosy gifts at small prices, delivered all over France.", ar:"هدايا مفيدة ودافية بأسعار صغيرة، منوصلها لكل فرنسا."}, pick: p => true},
+  {id:"hiver", from:"12-26", to:"12-31", emoji:"❄️",
+    eyebrow:{fr:"Hiver", en:"Winter", ar:"الشتوية"}, h:{fr:"Bien au chaud cet hiver", en:"Stay warm this winter", ar:"خليك دافي هالشتوية"},
+    p:{fr:"Couvertures épaisses, plaids et couettes pour les nuits froides.", en:"Thick blankets, throws and duvets for cold nights.", ar:"بطانيات سميكة، شالات ولحف لليالي البرد."}, pick: p => p.cat==="chambre" && /couv|plaid|couette/i.test(p.id)},
   {id:"blanc", from:"01-02", to:"01-31", emoji:"🤍",
     eyebrow:{fr:"Le mois du blanc", en:"White sale month", ar:"شهر الأبيض"}, h:{fr:"Janvier, le mois du blanc", en:"January, the month of linen", ar:"كانون التاني: شهر المفروشات"},
     p:{fr:"Le moment de renouveler draps, serviettes et linge de table pour toute l'année.", en:"The time to renew sheets, towels and table linen for the whole year.", ar:"أحسن وقت تجدد فيه الشراشف والمناشف ومفارش السفرة لكل السنة."}, pick: p => ["chambre","bain"].includes(p.cat)},
@@ -967,6 +970,7 @@ function product(id){
           ${k===0?selBox:""}</div>`).join("")}</div>
         <button class="sy-add" type="button" id="addBtn">${t("add")}</button>
         <button class="sy-buy" type="button" id="buyNow">${t("buy_now")}</button>
+        <p class="sy-eta">${shipETA()}</p>
         ${p.stock!=null && p.stock<=3 ? `<p class="sy-stock">${p.stock>0?t("low",{n:p.stock}):t("soldout")}</p>`:""}
         <p class="sy-guar"><a href="#retours">${T3("14 jours pour changer d'avis — Satisfait ou remboursé","14 days to change your mind — satisfied or refunded","١٤ يوم لتغيّر رأيك — راضي أو منرجّعلك مصاريك")}</a></p>
         <div class="sy-pay">${PAYICONS}</div>
@@ -1031,6 +1035,14 @@ function syRev(r){ const p = r.product && byId(r.product);
   return `<article class="sy-rc"><div class="sy-rc-b"><b class="sy-rc-n">${esc(r.name||"")}</b>${r.date?`<small>${esc(new Date(r.date).toLocaleDateString(lang==="en"?"en-GB":"fr-FR", undefined))}</small>`:""}${starsHTML(+r.rating)}<p>${esc(r.text||"")}</p>
     ${p?`<a class="sy-rc-p" href="#p-${p.id}"><img src="${img(v0img(p))}" alt="" loading="lazy"><span>${esc(L(p).name)}</span></a>`:""}</div>
     ${r.photo?`<a class="sy-rc-img" href="${esc(r.photo)}" target="_blank" rel="noopener"><img src="${esc(r.photo)}" alt="" loading="lazy"></a>`:""}</article>`; }
+function shipETA(){
+  const HOL = ["01-01","05-01","05-08","07-14","08-15","11-01","11-11","12-25"];
+  const off = (d, sat) => { const w = d.getDay(), md = String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); return w===0 || (sat && w===6) || HOL.includes(md); };
+  const add = (d, n, sat) => { d = new Date(d); while(n>0){ d.setDate(d.getDate()+1); if(!off(d, sat)) n--; } return d; };
+  const shipD = add(new Date(), 2, true); const a = add(shipD, 3, false), b = add(shipD, 5, false);
+  const f = d => d.toLocaleDateString(lang==="en"?"en-GB":"fr-FR", {weekday:"short", day:"2-digit", month:"2-digit"});
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg><span>${T3("Livraison estimée","Estimated delivery","التوصيل المتوقع")} : <b>${f(a)} – ${f(b)}</b><small>${T3("Expédié sous 48 h ouvrées · offerte en point relais","Shipped within 48 working hours · free to a pickup point","منبعته خلال ٤٨ ساعة عمل · مجاني لنقطة الاستلام")}</small></span>`;
+}
 const v0img = p => (p.variants[0]||{}).img;
 const TOGETHER = { chambre:["bain","table"], bain:["table","chambre"], table:["bain","chambre"], rideaux:["chambre","table"] };
 function together(p){
@@ -1231,6 +1243,7 @@ async function startCardPayment(){
     $("#sumupBox").hidden = false; btn.hidden = true; $("#sumupBox").scrollIntoView({behavior:"smooth", block:"center"});
     window.SumUpCard.mount({ id: "sumup-card", checkoutId: data.checkoutId, locale: lang==="fr" ? "fr-FR" : "en-GB", currency: "EUR", amount: (data.total/100).toFixed(2),
       onResponse: async (type) => {
+        if(type === "error" || type === "invalid") hit("carte_refus");
         if(type !== "success") return;
         const st = await fetch("/api/status?id=" + encodeURIComponent(data.checkoutId)).then(r => r.json()).catch(() => ({}));
         if(st.status === "PAID"){ paidRef = data.reference; orderDone(data.reference, true); }
@@ -1256,6 +1269,7 @@ async function payReturn(){
   else { route(); toast(T3("Le paiement n'a pas abouti. Votre panier est conservé : vous pouvez réessayer.","The payment did not go through. Your cart is saved: you can try again.","الدفع ما تمّ. سلتك محفوظة وفيك تجرّب مرة تانية.")); }
 }
 function orderDone(ref, paid){
+  if(paid) hit("paye");
   cart = []; saveCart(); promoCode = ""; store.set("dl_code", "");
   $("#view").innerHTML = `<div class="wrap"><div class="page-head"><div class="eyebrow">Dar Lin Maison</div><h1>${paid ? t("thanks_h") : t("order_ok_h")}</h1><p class="lede">${t(paid ? "paid_ok_p" : "order_ok_p",{ref:esc(ref)})}</p></div>
     <a class="btn" href="#tout">${t("continue")}</a> <p class="askq" style="margin-top:18px"><a href="mailto:${C.email}?subject=${encodeURIComponent("Commande "+ref)}"><span>${lang==="ar"?"سؤال عن طلبك؟ راسلنا بالإيميل":lang==="en"?"A question about your order? Email us":"Une question sur votre commande ? Écrivez-nous par e-mail"}</span></a></p></div>`;
@@ -1372,7 +1386,7 @@ function bindCheckout(){
     if(r.code){ m.hidden = false; m.style.color = r.code.ok ? "var(--ok)" : "var(--warn)"; m.textContent = r.code.ok ? t("code_ok") : (r.code.reason==="min" ? t("code_min",{m:eur(r.code.min)}) : t("code_bad")); } else m.hidden = true;
   };
   f.addEventListener("input", e => {
-    const el = e.target;
+    const el = e.target; hit("ck_infos");
     if(el.name==="mode"){ co.mode = el.value; $("#addrField").hidden = co.mode==="relay"; $("#relayBox").hidden = co.mode!=="relay"; if(co.mode==="relay" && !co.relay) openRelayPicker(); redraw(); }
     else if(el.name==="pay"){ co.pay = el.value; const card = co.pay!=="cash"; $("#payBtn").hidden = !card; $("#waSend").hidden = card; $("#coAfter").textContent = card ? t("pay_after") : t("co_after2"); }
     else if(el.name==="code"){ return; }
@@ -1388,7 +1402,8 @@ function bindCheckout(){
     let ok = true;
     need.forEach(el => { const bad = !el.value.trim() || (el.validity && !el.validity.valid); el.style.borderColor = bad ? "var(--warn)" : ""; if(bad) ok = false; });
 
-    $("#coErr").hidden = ok; if(!ok) return;
+    $("#coErr").hidden = ok; if(!ok){ hit("ck_erreur"); return; }
+    hit("ck_valide");
     { const nl = $("#f-nl"); if(nl && nl.checked) try { fetch("/api/subscribe", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({email: co.email || $("#f-email").value.trim(), consent: true, lang, src: "checkout", hp: ""})}).catch(()=>{}); } catch(_){} }
     if(C.cardPayment && co.pay!=="cash") return startCardPayment();
     sendOrder();
@@ -1475,7 +1490,7 @@ let tt;
 function toast(msg){ const r = $("#toastRoot"); r.innerHTML = `<div class="toast">${esc(msg)}</div>`; clearTimeout(tt); tt = setTimeout(()=>{ r.innerHTML=""; }, 2200); }
 
 /* ---------- routeur ---------- */
-const TITLES = {best:"Nos best-sellers – Dar Lin Maison", accueil:"Linge de maison neuf de marque à petit prix – Dar Lin Maison", cadeaux:"Idées cadeaux de Noël – Dar Lin Maison"};
+const TITLES = {best:"Nos best-sellers – Dar Lin Maison", accueil:"Linge de maison à Amiens, neuf de marque à petit prix | Dar Lin Maison", cadeaux:"Idées cadeaux de Noël – Dar Lin Maison"};
 /* Comptage anonyme (aucun cookie, aucun identifiant) : visites, fiches vues, paniers, paiements lancés */
 function hit(k){
   try{ if(navigator.webdriver || sessionStorage.getItem("dl_h_"+k)) return; sessionStorage.setItem("dl_h_"+k, "1"); }catch(e){ return; }
@@ -1507,7 +1522,7 @@ function route(){
   const ist = $("#inStock"); if(ist) ist.onchange = () => { store.set("dl_instock", ist.checked); const y = scrollY; route(); scrollTo(0,y); };
   const p = h.startsWith("p-") && byId(h.slice(2));
   if(!p){ productLD(null); setMeta("Couvertures, plaids, parures de draps, draps housse, serviettes et nappes neufs, de grandes marques à petits prix. Livraison offerte en point relais partout en France, retour 14 jours, paiement sécurisé.", "https://darlinmaison.fr/amb-hero.jpg"); }
-  document.title = p ? `${p.fr.name} – Dar Lin Maison` : (TITLES[h] || "Linge de maison neuf de marque à petit prix – Dar Lin Maison");
+  document.title = p ? `${p.fr.name} – Livraison offerte | Dar Lin Maison` : (TITLES[h] || "Linge de maison à Amiens, neuf de marque à petit prix | Dar Lin Maison");
   window.scrollTo(0,0);
   if(rvOpen){ const pid = h.startsWith("avis-") ? h.slice(5) : ""; setTimeout(() => openReviewForm(byId(pid) ? pid : ""), 50); }
 }

@@ -1526,3 +1526,8 @@ html body .dl-p{color:var(--sy-blue) !important; font-weight:700} .price.sale{co
 .ck-sumup-note{font-size:.85rem;color:#555;margin:8px 0 0;line-height:1.4}
 
 .sy-rv-legal{font-size:.8rem;color:#777;margin:14px 0 0}
+
+.sy-eta{display:flex; gap:10px; align-items:flex-start; margin:12px 0 4px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:.86rem; line-height:1.35}
+.sy-eta svg{width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; margin-top:1px}
+.sy-eta b{font-weight:600}
+.sy-eta small{display:block; opacity:.75; font-size:.78rem; margin-top:2px}
