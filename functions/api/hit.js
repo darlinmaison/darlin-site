@@ -1,6 +1,6 @@
 // Comptage anonyme de la boutique : un total par jour et par étape. Ni adresse IP, ni identifiant, ni cookie.
 import { ensureSchema } from "../../cf/db.mjs";
-const KINDS = ["visite", "produit", "panier", "commande", "paiement"];
+const KINDS = ["visite", "produit", "panier", "commande", "ck_infos", "ck_erreur", "ck_valide", "paiement", "carte_refus", "paye"];
 const SOURCES = [["google", /google\./], ["facebook", /facebook\.|fb\./], ["instagram", /instagram\./], ["leboncoin", /leboncoin\./], ["tiktok", /tiktok\./], ["vinted", /vinted\./], ["pinterest", /pinterest\./], ["bing", /bing\./]];
 const none = () => new Response(null, { status: 204 });
 export async function onRequestPost({ request, env }) {
