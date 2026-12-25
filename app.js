@@ -962,7 +962,10 @@ function product(id){
         <div class="sy-kick">${esc(p.brand || L(cat))}</div>
         <h1>${nm}</h1>
         ${pts.length?`<ul class="sy-pts">${pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
-        <div class="sy-stories">${[[imgs[0], T3("Le produit","The product","المنتج"), "syDesc"], [(grp?v0img(grp[grp.length-1]):imgs[1])||imgs[0], grp?T3("Quelle taille ?","Which size?","أي قياس؟"):T3("Les couleurs","Colours","الألوان"), (grp||p.variants.length>1)?"syFit":"syDesc"], [AMB.sofa, T3("Avis clients","Reviews","آراء الزبائن"), "syRv"], [ambFor(p), "FAQ", "syFaq"]].map(([im,l,id])=>`<a href="#${id}" data-go="${id}"><span><img src="${img(im)}" alt="" loading="lazy"></span><small>${l}</small></a>`).join("")}</div>
+        <div class="sy-stories">${(() => { const V = (p.videos||[]).filter(v=>v&&v.src).slice(0,4);
+          const nav = [[imgs[0], T3("Le produit","The product","المنتج"), "syDesc"], [(grp?v0img(grp[grp.length-1]):imgs[1])||imgs[0], grp?T3("Quelle taille ?","Which size?","أي قياس؟"):T3("Les couleurs","Colours","الألوان"), (grp||p.variants.length>1)?"syFit":"syDesc"], [AMB.sofa, T3("Avis clients","Reviews","آراء الزبائن"), "syRv"], [ambFor(p), "FAQ", "syFaq"]];
+          return V.map((v,i)=>`<a href="#" data-story="${i}" class="sy-sv"><span><video src="${esc(v.src)}#t=0.5" ${v.poster?`poster="${esc(v.poster)}"`:""} muted playsinline preload="metadata"></video><i class="sy-play" aria-hidden="true"></i></span><small>${esc(SL(v.label||{fr:"Vidéo"}))}</small></a>`).join("")
+            + nav.slice(0, Math.max(0, 4-V.length)).map(([im,l,id])=>`<a href="#${id}" data-go="${id}"><span><img src="${img(im)}" alt="" loading="lazy"></span><small>${l}</small></a>`).join(""); })()}</div>
         <div class="sy-offh"><span>${offH}</span></div>
         <div class="sy-opts" role="radiogroup" aria-label="${t("qty")}">${opts.map((o,k)=>`<div class="sy-opt${k===0?" on":""}" data-q="${o.q}" role="radio" aria-checked="${k===0}" tabindex="0">
           ${o.pk?`<u>${esc(LBL(o.pk,"label"))}</u>`:o.q===2&&o.save>0?`<u>${T3("Pack Duo","Duo pack","عرض قطعتين")}</u>`:o.q===3&&o.save>0?`<u>${T3("Pack Famille","Family pack","عرض العيلة")}</u>`:""}
@@ -1077,6 +1080,10 @@ function bindProduct(){
     const close = () => { r.innerHTML = ""; }; $("#lb").onclick = close; document.addEventListener("keydown", function k(e){ if(e.key==="Escape"){ close(); document.removeEventListener("keydown", k); } });
   });
   document.querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.go); if(t) t.scrollIntoView({behavior:"smooth", block:"start"}); });
+  document.querySelectorAll("[data-story]").forEach(a => a.onclick = e => { e.preventDefault(); const v = (p.videos||[])[+a.dataset.story]; if(!v) return;
+    const r = $("#drawerRoot"); r.innerHTML = `<div class="sy-vmodal" id="vmod" role="dialog" aria-modal="true"><div class="sy-vbox"><button type="button" class="sy-vclose" id="vclose" aria-label="${t("close")}">${I.close}</button><video src="${esc(v.src)}" ${v.poster?`poster="${esc(v.poster)}"`:""} playsinline controls autoplay></video></div></div>`;
+    const close = () => { r.innerHTML = ""; }; $("#vclose").onclick = close; $("#vmod").onclick = ev => { if(ev.target.id==="vmod") close(); };
+    document.addEventListener("keydown", function k(ev){ if(ev.key==="Escape"){ close(); document.removeEventListener("keydown", k); } }); hit("video"); });
   document.querySelectorAll("[data-pickv]").forEach(a => a.onclick = e => { e.preventDefault(); const vsel = $("#vSel"); if(vsel){ vsel.value = a.dataset.pickv; vsel.dispatchEvent(new Event("change")); } root.scrollIntoView({behavior:"smooth"}); });
   { const tabs = [...document.querySelectorAll("[data-trk]")], cards = [...document.querySelectorAll(".sy-tr")];
     const show = k => { tabs.forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.trk===k))); let n = 0; cards.forEach(c => { const on = c.dataset.k===k && n<3; if(on) n++; c.hidden = !on; }); if(!n) cards.forEach((c,i)=>c.hidden = i>=3); };
@@ -1158,7 +1165,7 @@ function checkout(){
   <form class="ck-grid" id="coForm" novalidate>
     <div class="ck-main">
       <section class="ck-sec"><h2>${T3("Contact","Contact","التواصل")}</h2>
-        ${FL("f-email","email",T3("E-mail","Email","الإيميل"),co.email,'type="email" required autocomplete="email" dir="ltr"')}
+        ${FL("f-email","email",T3("E-mail","Email","الإيميل"),co.email,'type="email" required autocomplete="email" dir="ltr"')}<p class="ck-mailnote">${T3("Si le paiement n'aboutit pas, nous pouvons vous envoyer un seul e-mail de rappel. Vous pourrez le refuser en un clic.","If payment does not go through, we may send you one reminder email. You can opt out in one click.","إذا ما تمّ الدفع، ممكن نبعتلك إيميل تذكير واحد بس، وفيك ترفضه بكبسة.")}</p>
         <label class="ck-chk"><input type="checkbox" id="f-nl"><span>${T3("Envoyez-moi des nouvelles et des offres par e-mail","Email me with news and offers","ابعتولي أخبار وعروض عالإيميل")}</span></label>
       </section>
       <section class="ck-sec"><h2>${T3("Livraison","Delivery","التوصيل")}</h2>
