@@ -7,7 +7,7 @@ export async function onRequestGet({ request, env, params }) {
   const p = /^[a-z0-9-]{2,60}$/.test(id) && products.find(x => x.id === id && live(x));
   if (!p) return Response.redirect(ORIGIN + "/#tout", 302);
   let html = await env.ASSETS.fetch(new URL("/index.html", request.url)).then(r => r.text());
-  const url = ORIGIN + "/p/" + p.id, title = `${p.fr.name} – Dar Lin Maison`;
+  const url = ORIGIN + "/p/" + p.id, title = `${p.fr.name} – Livraison offerte | Dar Lin Maison`;
   const desc = `${p.fr.short ? p.fr.short + ". " : ""}${p.fr.desc || ""}`.slice(0, 300);
   const imgs = [...new Set([...(p.variants || []).map(v => v.img), ...(p.extraImgs || [])].filter(Boolean))].map(absImg);
   const ld = { "@context": "https://schema.org", "@type": "Product", name: p.fr.name, description: desc, sku: p.id, image: imgs, brand: { "@type": "Brand", name: p.brand || "Dar Lin Maison" },
