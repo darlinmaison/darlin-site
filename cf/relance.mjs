@@ -31,7 +31,7 @@ export async function runRelance(env) {
   let sent = 0;
   const done = new Set();
   for (const o of results || []) {
-    if (/test claude/i.test(o.name || "") || done.has(o.email)) continue;
+    if (/test claude/i.test(o.name || "") || done.has(o.email) || !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(o.email)) continue;
     if (await env.DL.get("nomail:" + o.email)) continue;
     // a-t-il finalement payé ?
     if (o.sumup_id) {
@@ -67,11 +67,11 @@ export async function runRelance(env) {
       try { r = await fetch(gas, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: o.id, t: await sign(env, "gas:" + o.id) }), redirect: "follow" }); }
       catch (e) { r = { ok: false, status: 0, text: async () => e.message }; }
     }
-    const ok = r.ok;
+    const ok = r.ok; const errTxt = ok ? "" : String(await r.text().catch(() => "")).slice(0, 160);
     await env.DB.prepare(`INSERT INTO order_events (order_id, at, actor, type, data) VALUES (?1, ?2, 'site', 'relance', ?3)`)
-      .bind(o.id, now(), JSON.stringify({ ok, status: r.status, via: env.BREVO_KEY ? "brevo" : "gmail" })).run();
+      .bind(o.id, now(), JSON.stringify({ ok, status: r.status, via: env.BREVO_KEY ? "brevo" : "gmail", err: errTxt || undefined })).run();
     if (ok) { sent++; done.add(o.email); await env.DL.put("relanced:" + o.email, "1", { expirationTtl: 7 * 86400 }); }
-    else console.error("relance", r.status, String(await r.text()).slice(0, 200));
+    else console.error("relance", r.status, errTxt);
   }
   return { sent };
 }
@@ -83,4 +83,13 @@ export async function takeMail(env, id, t) {
   if (!m) return null;
   await env.DL.delete("relance-mail:" + id);
   return JSON.parse(m);
+}
+
+// Test depuis l'admin : envoie un exemple de relance à l'adresse de la boutique
+export async function sendRelanceTest(env, to) {
+  if (!env.BREVO_KEY) return { ok: false, error: "no_key" };
+  const html = `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#0b2545;line-height:1.5"><p style="text-align:center;font-size:20px;letter-spacing:2px">DAR LIN MAISON</p><p>Bonjour,</p><p>Ceci est un <b>e-mail de test</b> de la relance « panier abandonné ». Les clients qui ne finalisent pas leur paiement recevront un e-mail de ce type, 1 h après leur commande.</p><p style="text-align:center"><a href="${ORIGIN}/#commande" style="background:#0b2545;color:#fff;padding:13px 26px;border-radius:8px;text-decoration:none;display:inline-block">Finaliser ma commande</a></p></div>`;
+  const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_KEY, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ sender: { name: "Dar Lin Maison", email: env.MAIL_FROM || "contact@darlinmaison.fr" }, replyTo: { email: "darlinmaison.amiens@gmail.com", name: "Dar Lin Maison" }, to: [{ email: to }], subject: "Test – relance panier Dar Lin Maison", htmlContent: html }) });
+  return { ok: r.ok, status: r.status, body: String(await r.text()).slice(0, 200) };
 }
