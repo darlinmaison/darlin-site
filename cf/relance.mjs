@@ -7,14 +7,16 @@ const ORIGIN = "https://darlinmaison.fr";
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const eur = c => (c / 100).toFixed(2).replace(".", ",") + " €";
 
+export const GAS_URL = "";   // URL de l'Apps Script (Gmail de la boutique)
 export async function sign(env, email) {
-  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.BREVO_KEY || "x"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.BREVO_KEY || env.SUMUP_API_KEY || "x"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const s = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("stop:" + email));
   return [...new Uint8Array(s)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
 export async function runRelance(env) {
-  if (!env.BREVO_KEY || !env.DB || !env.DL) return { off: true };
+  const gas = env.GAS_URL || GAS_URL;
+  if ((!env.BREVO_KEY && !gas) || !env.DB || !env.DL) return { off: true };
   const last = +(await env.DL.get("relance:last")) || 0;
   if (Date.now() - last < 10 * 60e3) return { wait: true };
   await env.DL.put("relance:last", String(Date.now()));
@@ -50,16 +52,34 @@ export async function runRelance(env) {
 <p>Un souci pendant le paiement, une question sur un produit ? Répondez simplement à cet e-mail, nous vous aidons.</p>
 <p>Belle journée,<br>Ahmad – Dar Lin Maison, Amiens</p>
 <p style="font-size:11px;color:#888;margin-top:28px">Vous recevez ce message unique car vous avez commencé une commande sur darlinmaison.fr. <a href="${stop}" style="color:#888">Ne plus recevoir ce type d'e-mail</a>.</p></div>`;
-    let r; try { r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST",
+    const mail = { to: o.email, name: o.name || "", subject: "Votre panier vous attend chez Dar Lin Maison", html, stop };
+    let r;
+    if (env.BREVO_KEY) {
+      try { r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST",
       headers: { "api-key": env.BREVO_KEY, "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({ sender: { name: "Dar Lin Maison", email: env.MAIL_FROM || "contact@darlinmaison.fr" }, replyTo: { email: "darlinmaison.amiens@gmail.com", name: "Dar Lin Maison" },
         to: [{ email: o.email, name: o.name || undefined }], subject: "Votre panier vous attend chez Dar Lin Maison", htmlContent: html,
         headers: { "List-Unsubscribe": `<${stop}>` } }) }); } catch (e) { r = { ok: false, status: 0, text: async () => e.message }; }
+    } else {
+      // Envoi par le Gmail de la boutique (Apps Script) : le script vient chercher l'e-mail signé, une seule fois
+      await env.DL.put("relance-mail:" + o.id, JSON.stringify(mail), { expirationTtl: 3600 });
+      try { r = await fetch(gas, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: o.id, t: await sign(env, "gas:" + o.id) }), redirect: "follow" }); }
+      catch (e) { r = { ok: false, status: 0, text: async () => e.message }; }
+    }
     const ok = r.ok;
     await env.DB.prepare(`INSERT INTO order_events (order_id, at, actor, type, data) VALUES (?1, ?2, 'site', 'relance', ?3)`)
-      .bind(o.id, now(), JSON.stringify({ ok, status: r.status })).run();
+      .bind(o.id, now(), JSON.stringify({ ok, status: r.status, via: env.BREVO_KEY ? "brevo" : "gmail" })).run();
     if (ok) { sent++; done.add(o.email); await env.DL.put("relanced:" + o.email, "1", { expirationTtl: 7 * 86400 }); }
-    else console.error("brevo", r.status, (await r.text()).slice(0, 200));
+    else console.error("relance", r.status, String(await r.text()).slice(0, 200));
   }
   return { sent };
+}
+
+// Appelé par l'Apps Script : rend l'e-mail à envoyer (signé, une seule fois, valable 1 h)
+export async function takeMail(env, id, t) {
+  if (!id || !t || t !== await sign(env, "gas:" + id)) return null;
+  const m = await env.DL.get("relance-mail:" + id);
+  if (!m) return null;
+  await env.DL.delete("relance-mail:" + id);
+  return JSON.parse(m);
 }
