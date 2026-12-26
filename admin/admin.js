@@ -135,6 +135,11 @@ async function orders() {
   bindRows();
 }
 const waLink = (phone, text) => "https://wa.me/" + String(phone || "").replace(/[^\d]/g, "").replace(/^0(\d{9})$/, "33$1") + "?text=" + encodeURIComponent(text);
+const gmailLink = (to, su, body) => "https://mail.google.com/mail/?authuser=darlinmaison.amiens@gmail.com&view=cm&fs=1&to=" + encodeURIComponent(to) + "&su=" + encodeURIComponent(su) + "&body=" + encodeURIComponent(body);
+function relanceText(o) {
+  const first = String(o.name || "").split(" ")[0];
+  return `Bonjour ${first},\n\nVotre commande ${o.id} sur Dar Lin Maison n'a pas été finalisée : le paiement ne nous est pas parvenu.\n\n` + (o.items || []).map(i => `- ${i.q} x ${i.name}${i.variant ? " (" + i.variant + ")" : ""}`).join("\n") + `\nTotal : ${eur(o.total)} (livraison comprise)\n\nVos articles vous attendent encore. Pour finaliser : https://darlinmaison.fr/#commande\n\nUn souci pendant le paiement ou une question ? Répondez simplement à cet e-mail, je vous aide.\n\nBelle journée,\nAhmad – Dar Lin Maison, Amiens`;
+}
 function customerMessage(o) {
   const st = { payee: "a bien été payée, merci ! Nous la préparons.", preparation: "est en cours de préparation.", expediee: "a été expédiée.", relais: "est disponible dans votre point relais.",
     livree: "a été livrée. Merci pour votre confiance !", annulee: "a été annulée.", remboursee: "a été remboursée.", nouvelle: "est bien reçue, merci !", attente: "attend le paiement." }[o.status] || "a été mise à jour.";
@@ -165,6 +170,7 @@ async function order(id) {
         <label>Note interne (jamais visible par le client)</label><textarea id="nt" rows="3">${esc(o.internal_note || "")}</textarea>
         <div class="row" style="margin-top:14px"><button class="btn" id="save">Enregistrer</button><span id="saved" class="ok" hidden>Enregistré ✓</span></div>
         <div class="row" style="margin-top:14px">${o.phone ? `<a class="btn wa" id="wa" href="${waLink(o.phone, customerMessage(o))}" target="_blank" rel="noopener">Prévenir le client sur WhatsApp</a>` : ""}
+          ${o.email && o.pay_status === "attente" ? `<a class="btn" id="relance" href="${gmailLink(o.email, "Votre panier vous attend chez Dar Lin Maison", relanceText(o))}" target="_blank" rel="noopener">Relancer par e-mail (paiement non finalisé)</a>` : ""}
           <button class="btn ghost" id="print">Imprimer la facture</button>
           <label class="small" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="test" style="width:auto" ${o.test ? "checked" : ""}> Commande de test (exclue des statistiques)</label></div>
         ${o.status === "remboursee" && o.pay_method === "carte" ? `<p class="small muted">Le remboursement par carte se fait dans l'application SumUp (Transactions → la vente → Rembourser).</p>` : ""}
@@ -175,6 +181,7 @@ async function order(id) {
   $("#save").onclick = async () => { $("#save").disabled = true;
     try { await api("orders/" + encodeURIComponent(o.id), { method: "POST", body: { status: $("#st").value, tracking: $("#tr").value, internal_note: $("#nt").value } }); toast("Commande enregistrée"); render(); }
     catch (e) { toast(errMsg(e)); $("#save").disabled = false; } };
+  if ($("#relance")) $("#relance").onclick = () => { api("orders/" + encodeURIComponent(o.id), { method: "POST", body: { event: "message" } }).catch(() => {}); };
   if ($("#wa")) $("#wa").onclick = () => { api("orders/" + encodeURIComponent(o.id), { method: "POST", body: { event: "message" } }).catch(() => {}); };
   $("#test").onchange = async e => { await api("orders/" + encodeURIComponent(o.id), { method: "POST", body: { test: e.target.checked } }); toast("Enregistré"); };
   $("#print").onclick = () => printInvoice(o);
