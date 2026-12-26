@@ -2,6 +2,7 @@
 import { ensureSchema, STATUSES, now, hashPassword, randomHex, sha256, safeEqual, orderStock } from "../../../cf/db.mjs";
 import { readCatalog, writeCatalog } from "../../../cf/catalog.mjs";
 import { readSite, writeSite, cleanSite } from "../../../cf/site.mjs";
+import { sendRelanceTest } from "../../../cf/relance.mjs";
 import { readPromos, writePromos, cleanPromo, readSettings, writeSettings, cleanShop, cleanCategories } from "../../../cf/config.mjs";
 
 const SESSION_DAYS = 14;
@@ -369,6 +370,10 @@ export async function onRequest(ctx) {
   }
 
   /* ----- réglages : livraison, contact, cadeau, saison ----- */
+  if (path === "relance/test" && method === "POST") {
+    const r = await sendRelanceTest(env, "darlinmaison.amiens@gmail.com");
+    return json(r.ok ? 200 : 502, r);
+  }
   if (path === "settings" && method === "GET") {
     const s = await readSettings(env, request);
     return json(200, { shop: s.shop, season: s.season || { mode: "auto" } });
