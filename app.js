@@ -291,6 +291,9 @@ const Y = {
 };
 for(const k in Y) Object.assign(T[k], Y[k]);
 const FREE_SHIP = C.deliveryFee === 0 && E.cents(SHOP.relayFee || 0) === 0;
+const FREE_FROM = () => FREE_SHIP ? 0 : C.relayFreeFrom;
+const LO = () => FREE_SHIP ? T3("Livraison offerte","Free delivery","توصيل مجاني") : T3(`Livraison offerte dès ${eur(C.relayFreeFrom)}`,`Free delivery from ${eur(C.relayFreeFrom)}`,`توصيل مجاني من ${eur(C.relayFreeFrom)}`);
+const shipFor = net => FREE_SHIP || net >= C.relayFreeFrom ? 0 : C.relayFee;
 if(FREE_SHIP){ C.relayFee = 0;
   Object.assign(T.fr, { tr1_h:"Livraison offerte", tr1_p:"Partout en France, en point relais", perk2:"Livraison offerte en point relais partout en France",
     co_home_s:"Offerte · sous 48 h ouvrées", co_relay_s:"Offert · expédié sous 48 h, livré en 3 à 5 jours",
@@ -645,7 +648,7 @@ const SYI = {
   lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/></svg>'
 };
 const reassure = () => `<section class="sy-reas" aria-label="${T3("Nos engagements","Our promises","التزاماتنا")}"><div class="wrap">
-  <a href="#livraison">${SYI.box}<b>${T3("Livraison offerte","Free delivery","توصيل مجاني")}</b></a>
+  <a href="#livraison">${SYI.box}<b>${LO()}</b></a>
   <a href="#retours">${SYI.ret}<b>${T3("Retours sous 14 jours","14-day returns","إرجاع خلال ١٤ يوم")}</b></a>
   <a href="#livraison">${SYI.clock}<b>${T3("Expédié sous 48 h","Shipped within 48 h","منبعته خلال ٤٨ ساعة")}</b></a>
   <a href="#faq">${SYI.lock}<b>${T3("Paiements 100% sécurisés","100% secure payments","دفع آمن ١٠٠٪")}</b></a>
@@ -661,7 +664,7 @@ const syStats = () => `<section class="sy-sec sy-stats"><div class="wrap">
       <h2>${T3("Nos engagements pour chaque commande","Our promises on every order","وعودنا مع كل طلب")}</h2>
       <p class="sy-sub">${T3("Ce qui est compris dans chaque commande passée sur darlinmaison.fr.","What's included with every order on darlinmaison.fr.","هاد اللي بيجي مع كل طلب من darlinmaison.fr.")}</p>
       <div class="sy-stat-g">
-        <div><b>0 €</b><p>${T3("de frais de livraison en point relais, partout en France, sans minimum d'achat.","delivery fees to a pickup point, anywhere in France, no minimum.","رسوم توصيل لنقطة الاستلام، لكل فرنسا وبدون حد أدنى.")}</p></div>
+        <div><b>${FREE_SHIP ? "0 €" : eur(C.relayFreeFrom)}</b><p>${FREE_SHIP ? T3("de frais de livraison en point relais, partout en France, sans minimum d'achat.","delivery fees to a pickup point, anywhere in France, no minimum.","رسوم توصيل لنقطة الاستلام، لكل فرنسا وبدون حد أدنى.") : T3(`d'achat et la livraison en point relais est offerte, partout en France (sinon ${eur(C.relayFee)}).`,`of purchases and pickup-point delivery is free anywhere in France (otherwise ${eur(C.relayFee)}).`,`مشتريات والتوصيل لنقطة الاستلام مجاني لكل فرنسا (وإلا ${eur(C.relayFee)}).`)}</p></div>
         <div><b>48 h</b><p>${T3("pour préparer et expédier votre colis après la commande.","to prepare and ship your parcel after ordering.","لنجهّز ونبعت طردك بعد الطلب.")}</p></div>
         <div><b>14 ${T3("jours","days","يوم")}</b><p>${T3("pour changer d'avis : échange ou remboursement.","to change your mind: exchange or refund.","لتغيّر رأيك: تبديل أو استرجاع المصاري.")}</p></div>
       </div></div></section>`;
@@ -727,7 +730,7 @@ function home(){
       <h2>${T3("Nos engagements pour chaque commande","Our promises on every order","وعودنا مع كل طلب")}</h2>
       <p class="sy-sub">${T3("Ce qui est compris dans chaque commande passée sur darlinmaison.fr.","What's included with every order on darlinmaison.fr.","هاد اللي بيجي مع كل طلب من darlinmaison.fr.")}</p>
       <div class="sy-stat-g">
-        <div><b>0 €</b><p>${T3("de frais de livraison en point relais, partout en France, sans minimum d'achat.","delivery fees to a pickup point, anywhere in France, no minimum.","رسوم توصيل لنقطة الاستلام، لكل فرنسا وبدون حد أدنى.")}</p></div>
+        <div><b>${FREE_SHIP ? "0 €" : eur(C.relayFreeFrom)}</b><p>${FREE_SHIP ? T3("de frais de livraison en point relais, partout en France, sans minimum d'achat.","delivery fees to a pickup point, anywhere in France, no minimum.","رسوم توصيل لنقطة الاستلام، لكل فرنسا وبدون حد أدنى.") : T3(`d'achat et la livraison en point relais est offerte, partout en France (sinon ${eur(C.relayFee)}).`,`of purchases and pickup-point delivery is free anywhere in France (otherwise ${eur(C.relayFee)}).`,`مشتريات والتوصيل لنقطة الاستلام مجاني لكل فرنسا (وإلا ${eur(C.relayFee)}).`)}</p></div>
         <div><b>48 h</b><p>${T3("pour préparer et expédier votre colis après la commande.","to prepare and ship your parcel after ordering.","لنجهّز ونبعت طردك بعد الطلب.")}</p></div>
         <div><b>14 ${T3("jours","days","يوم")}</b><p>${T3("pour changer d'avis : échange ou remboursement.","to change your mind: exchange or refund.","لتغيّر رأيك: تبديل أو استرجاع المصاري.")}</p></div>
       </div></div></section>`,
@@ -879,7 +882,7 @@ function seoBlock(){
     <p><b>Linge de bain :</b> serviettes de toilette 50×90 et draps de bain en coton, doux et absorbants, dans de nombreuses couleurs.</p>
     <p><b>Linge de table et cuisine :</b> nappes rectangulaires et rondes, nappes enduites faciles à nettoyer, torchons en coton et lavettes microfibre.</p>
     <p><b>Rideaux et voilages :</b> rideaux jacquard occultants et voilages légers pour habiller vos fenêtres à petit prix.</p>
-    <p>Paiement sécurisé par carte bancaire, Apple Pay ou Google Pay, retour ou échange sous 14 jours et service client par e-mail. Livraison offerte partout en France en point relais.</p>
+    <p>Paiement sécurisé par carte bancaire, Apple Pay ou Google Pay, retour ou échange sous 14 jours et service client par e-mail. ${FREE_SHIP ? "Livraison offerte partout en France en point relais." : `Livraison en point relais partout en France, offerte dès ${eur(C.relayFreeFrom)}.`}</p>
   </details></div></section>`;
 }
 function marketBlock(){
@@ -969,7 +972,8 @@ function product(id){
         <div class="sy-offh"><span>${offH}</span></div>
         <div class="sy-opts" role="radiogroup" aria-label="${t("qty")}">${opts.map((o,k)=>`<div class="sy-opt${k===0?" on":""}" data-q="${o.q}" role="radio" aria-checked="${k===0}" tabindex="0">
           ${o.pk?`<u>${esc(LBL(o.pk,"label"))}</u>`:o.q===2&&o.save>0?`<u>${T3("Pack Duo","Duo pack","عرض قطعتين")}</u>`:o.q===3&&o.save>0?`<u>${T3("Pack Famille","Family pack","عرض العيلة")}</u>`:""}
-          <div class="sy-opt-top"><i></i><div><b>${o.q}x ${nm}</b><small>${o.q===1?T3("Livraison rapide offerte","Fast free delivery","توصيل سريع مجاني"):o.save>0?T3(`Économisez ${eur(o.save)} (−${o.pct} %) · livraison offerte`,`Save ${eur(o.save)} (−${o.pct}%) · free delivery`,`وفّر ${eur(o.save)} (−${o.pct}٪) · توصيل مجاني`):T3("Livraison offerte","Free delivery","توصيل مجاني")}</small></div><div class="sy-opt-p"><b>${eur(o.price)}</b>${o.was?`<s>${eur(o.was)}</s>`:""}</div></div>
+          <div class="sy-opt-top"><i></i><div><b>${o.q}x ${nm}</b><small>${(() => { const fs = shipFor(o.price) === 0; const dl = fs ? T3("livraison offerte","free delivery","توصيل مجاني") : T3(`livraison ${eur(C.relayFee)}`,`delivery ${eur(C.relayFee)}`,`توصيل ${eur(C.relayFee)}`);
+            return o.q===1 ? (fs ? T3("Livraison rapide offerte","Fast free delivery","توصيل سريع مجاني") : T3(`Livraison offerte dès ${eur(C.relayFreeFrom)}`,`Free delivery from ${eur(C.relayFreeFrom)}`,`توصيل مجاني من ${eur(C.relayFreeFrom)}`)) : o.save>0 ? T3(`Économisez ${eur(o.save)} (−${o.pct} %) · ${dl}`,`Save ${eur(o.save)} (−${o.pct}%) · ${dl}`,`وفّر ${eur(o.save)} (−${o.pct}٪) · ${dl}`) : dl.charAt(0).toUpperCase()+dl.slice(1); })()}</small></div><div class="sy-opt-p"><b>${eur(o.price)}</b>${o.was?`<s>${eur(o.was)}</s>`:""}</div></div>
           ${k===0?selBox:""}</div>`).join("")}</div>
         <button class="sy-add" type="button" id="addBtn">${t("add")}</button>
         <button class="sy-buy" type="button" id="buyNow">${t("buy_now")}</button>
@@ -1006,7 +1010,7 @@ function product(id){
   <section class="sy-sec sy-cmp-s"><div class="wrap sy-cmp-w">
     <div class="sy-cmp-t"><h2>${T3("Dar Lin Maison : du linge de marque, sans compromis","Dar Lin Maison: brand-name linen, no compromise","دار لين ميزون: بياضات ماركات بدون تنازلات")}</h2>
       <p>${T3("Nous sélectionnons du linge de maison de grandes marques, neuf et dans son emballage d'origine, et nous le proposons à petits prix.","We select brand-name home linen, brand new in its original packaging, at small prices.","منختار بياضات بيت من ماركات معروفة، جديدة وبغلافها الأصلي، وبأسعار صغيرة.")}</p>
-      <p>${T3("Livraison offerte partout en France, une lavette offerte avec chaque commande et 14 jours pour changer d'avis.","Free delivery all over France, a free cloth with every order and 14 days to change your mind.","توصيل مجاني لكل فرنسا، ممسحة هدية مع كل طلب و١٤ يوم لتغيّر رأيك.")}</p>
+      <p>${FREE_SHIP ? T3("Livraison offerte partout en France, une lavette offerte avec chaque commande et 14 jours pour changer d'avis.","Free delivery all over France, a free cloth with every order and 14 days to change your mind.","توصيل مجاني لكل فرنسا، ممسحة هدية مع كل طلب و١٤ يوم لتغيّر رأيك.") : T3(`Livraison offerte dès ${eur(C.relayFreeFrom)}, une lavette offerte avec chaque commande et 14 jours pour changer d'avis.`,`Free delivery from ${eur(C.relayFreeFrom)}, a free cloth with every order and 14 days to change your mind.`,`توصيل مجاني من ${eur(C.relayFreeFrom)}، ممسحة هدية مع كل طلب و١٤ يوم لتغيّر رأيك.`)}</p>
       <p><b>${T3("Un beau linge, sans payer le prix fort.","Beautiful linen, without paying top price.","بياضات حلوة بدون ما تدفع كتير.")}</b></p></div>
     <div class="sy-cmp"><div class="a"><h3>Dar Lin<br>Maison</h3><img src="${img(imgs[0])}" alt="" loading="lazy"><ul>
         <li>${T3("Linge neuf de grandes marques, sous emballage d'origine","Brand-new, brand-name linen in original packaging","بياضات جديدة من ماركات معروفة بغلافها")}</li><li>${T3("Livraison offerte partout en France","Free delivery all over France","توصيل مجاني لكل فرنسا")}</li><li>${T3("14 jours pour changer d'avis","14 days to change your mind","١٤ يوم لتغيّر رأيك")}</li><li>${T3("Remise dès 2 articles identiques","Discount from 2 identical items","خصم من قطعتين")}</li></ul></div>
@@ -1044,7 +1048,7 @@ function shipETA(){
   const add = (d, n, sat) => { d = new Date(d); while(n>0){ d.setDate(d.getDate()+1); if(!off(d, sat)) n--; } return d; };
   const shipD = add(new Date(), 2, true); const a = add(shipD, 3, false), b = add(shipD, 5, false);
   const f = d => d.toLocaleDateString(lang==="en"?"en-GB":"fr-FR", {weekday:"short", day:"2-digit", month:"2-digit"});
-  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg><span>${T3("Livraison estimée","Estimated delivery","التوصيل المتوقع")} : <b>${f(a)} – ${f(b)}</b><small>${T3("Expédié sous 48 h ouvrées · offerte en point relais","Shipped within 48 working hours · free to a pickup point","منبعته خلال ٤٨ ساعة عمل · مجاني لنقطة الاستلام")}</small></span>`;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg><span>${T3("Livraison estimée","Estimated delivery","التوصيل المتوقع")} : <b>${f(a)} – ${f(b)}</b><small>${(FREE_SHIP ? T3("Expédié sous 48 h ouvrées · offerte en point relais","Shipped within 48 working hours · free to a pickup point","منبعته خلال ٤٨ ساعة عمل · مجاني لنقطة الاستلام") : T3(`Expédié sous 48 h ouvrées · offerte dès ${eur(C.relayFreeFrom)}`,`Shipped within 48 working hours · free from ${eur(C.relayFreeFrom)}`,`منبعته خلال ٤٨ ساعة عمل · مجاني من ${eur(C.relayFreeFrom)}`))}</small></span>`;
 }
 const v0img = p => (p.variants[0]||{}).img;
 const TOGETHER = { chambre:["bain","table"], bain:["table","chambre"], table:["bain","chambre"], rideaux:["chambre","table"] };
@@ -1132,7 +1136,7 @@ function drawDrawer(){
   const dc = $("#dcount"); if(dc){ dc.textContent = cartCount() || ""; dc.hidden = !cartCount(); }
   if(!cart.length){ b.innerHTML = `<div class="empty"><p>${t("cart_empty")}</p><a class="btn ghost" href="#tout" id="dgo">${t("continue")}</a></div>`; f.innerHTML = ""; $("#dgo").onclick = closeDrawer; return; }
   const r = calc();
-  const left = C.freeDeliveryFrom - r.net, pct = FREE_SHIP ? 100 : Math.max(0, Math.min(100, Math.round(r.net / C.freeDeliveryFrom * 100)));
+  const left = C.relayFreeFrom - r.net, pct = FREE_SHIP ? 100 : Math.max(0, Math.min(100, Math.round(r.net / C.relayFreeFrom * 100)));
   let ship = `<div class="dship"><p>${FREE_SHIP || left<=0 ? T3("Livraison en point relais en 3 à 5 jours <b>OFFERTE</b>","Pickup-point delivery in 3–5 days <b>FREE</b>","توصيل لنقطة استلام خلال ٣–٥ أيام <b>مجاني</b>") : t("ship_left",{m:eur(left)})}</p><div class="bar"><i style="width:${pct}%"></i></div></div>`;
   if(GIFT_EVERY){ ship += `<p class="dgift">${t("gift_ok",{g:esc(giftName())})}</p>`; } else if(GIFT_FROM){ const gl = GIFT_FROM - r.net; ship += `<p class="dgift">${gl>0 ? t("gift_left",{m:eur(gl)}) : t("gift_ok",{g:esc(giftName())})}</p>`; }
   const inCart = new Set(cart.map(l=>l.id));
@@ -1159,7 +1163,7 @@ function checkout(){
   const r0 = calc(co.mode), shipFee = m => { const v = calc(m).delivery; return v ? eur(v) : T3("GRATUIT","FREE","مجاني"); };
   return `<div class="ck">
   <div class="ck-top"><div class="ck-top-in"><a class="logo" href="#accueil" aria-label="Dar Lin Maison">${LOGO}<span><b>Dar Lin Maison</b><small>LINGE DE MAISON</small></span></a>
-    <div class="ck-badges"><span>${SYI.box}${T3("Livraison offerte","Free delivery","توصيل مجاني")}</span><span>${SYI.ret}${T3("Retours 14 jours","14-day returns","إرجاع ١٤ يوم")}</span><span>${SYI.lock}${T3("Paiements sécurisés","Secure payments","دفع آمن")}</span></div></div>
+    <div class="ck-badges"><span>${SYI.box}${LO()}</span><span>${SYI.ret}${T3("Retours 14 jours","14-day returns","إرجاع ١٤ يوم")}</span><span>${SYI.lock}${T3("Paiements sécurisés","Secure payments","دفع آمن")}</span></div></div>
     <a class="ck-bag" href="#accueil" onclick="event.preventDefault();openDrawer()" aria-label="${t("cart")}">${I.bag}</a></div>
   <button type="button" class="ck-sumtoggle" id="ckToggle" aria-expanded="false"><span>${I.bag.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} <u>${T3("Résumé de la commande","Order summary","ملخّص الطلب")}</u> <i class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i></span><b id="ckTopTotal">${eur(r0.total)}</b></button>
   <form class="ck-grid" id="coForm" novalidate>
@@ -1384,7 +1388,7 @@ function bindCheckout(){
       ${giftOK(r)?`<div class="sum"><span>🎁 ${t("gift_line")} : ${esc(giftName())}</span><span>${t("co_free")}</span></div>`:""}
       <div class="sum total ck-total"><span>Total</span><span><small>EUR</small> ${eur(r.total)}</span></div>
       ${saved>0?`<div class="ck-saved"><svg class="ck-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><b>${T3("ÉCONOMIES TOTALES","TOTAL SAVINGS","مجموع التوفير")}</b> <b>${eur(saved)}</b></div>`:""}
-      <ul class="ck-perks"><li>${SYI.box}<span><b>${T3("Livraison offerte","Free delivery","توصيل مجاني")}</b><small>${T3("Expédition sous 48 h ouvrées","Shipped within 48 working hours","منبعته خلال ٤٨ ساعة عمل")}</small></span></li>
+      <ul class="ck-perks"><li>${SYI.box}<span><b>${LO()}</b><small>${T3("Expédition sous 48 h ouvrées","Shipped within 48 working hours","منبعته خلال ٤٨ ساعة عمل")}</small></span></li>
         <li>${SYI.ret}<span><b>${T3("14 jours pour changer d'avis","14 days to change your mind","١٤ يوم لتغيّر رأيك")}</b><small>${T3("Satisfait ou remboursé","Satisfied or refunded","راضي أو منرجّعلك مصاريك")}</small></span></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span><b>${T3("Une question ?","A question?","عندك سؤال؟")}</b><small>${C.email} · <span dir="ltr">${C.phoneDisplay}</span></small></span></li></ul>`; }
     const tt = $("#ckTopTotal"); if(tt) tt.textContent = eur(r.total);
@@ -1528,8 +1532,8 @@ function route(){
   const sel = $("#sortSel"); if(sel) sel.onchange = () => { store.set("dl_sort", sel.value); route(); };
   const ist = $("#inStock"); if(ist) ist.onchange = () => { store.set("dl_instock", ist.checked); const y = scrollY; route(); scrollTo(0,y); };
   const p = h.startsWith("p-") && byId(h.slice(2));
-  if(!p){ productLD(null); setMeta("Couvertures, plaids, parures de draps, draps housse, serviettes et nappes neufs, de grandes marques à petits prix. Livraison offerte en point relais partout en France, retour 14 jours, paiement sécurisé.", "https://darlinmaison.fr/amb-hero.jpg"); }
-  document.title = p ? `${p.fr.name} – Livraison offerte | Dar Lin Maison` : (TITLES[h] || "Linge de maison à Amiens, neuf de marque à petit prix | Dar Lin Maison");
+  if(!p){ productLD(null); setMeta("Couvertures, plaids, parures de draps, draps housse, serviettes et nappes neufs, de grandes marques à petits prix. Livraison offerte dès 15 € en point relais partout en France, retour 14 jours, paiement sécurisé.", "https://darlinmaison.fr/amb-hero.jpg"); }
+  document.title = p ? `${p.fr.name} – ${shipFor(E.cents(p.price))===0 ? "Livraison offerte" : "Livraison dès "+eur(C.relayFee)} | Dar Lin Maison` : (TITLES[h] || "Linge de maison à Amiens, neuf de marque à petit prix | Dar Lin Maison");
   window.scrollTo(0,0);
   if(rvOpen){ const pid = h.startsWith("avis-") ? h.slice(5) : ""; setTimeout(() => openReviewForm(byId(pid) ? pid : ""), 50); }
 }
