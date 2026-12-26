@@ -1,3 +1,4 @@
+// Envoi via Brevo (clé BREVO_KEY dans Cloudflare, ajoutée le 26/12/2026).
 // Relance « panier abandonné » : UN seul e-mail, 1 h après une commande lancée mais non payée (moins de 24 h).
 // Inactif tant que la clé BREVO_KEY n'est pas ajoutée dans Cloudflare (Variables et secrets).
 // Le client peut refuser en un clic (lien en bas de l'e-mail) ; il n'est alors plus jamais relancé.
