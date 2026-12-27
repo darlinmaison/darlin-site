@@ -483,7 +483,7 @@ function addToCart(id, vi, q, silent){
 function cartCount(){ return cart.reduce((a,l)=>a+l.q,0); }
 function lineTotal(l){ const p = byId(l.id); return p ? pc(p)*l.q : 0; }
 let promoCode = store.get("dl_code", "");
-function calc(mode){ return E.compute(cart, {products:P, promos:PROMOS, settings:S}, {mode: mode || "relay", code: promoCode}); }
+function calc(mode){ return E.compute(cart, {products:PALL, promos:PROMOS, settings:S}, {mode: mode || "relay", code: promoCode}); }
 const promoLabel = d => esc((PROMOS.find(x=>x.id===d.id) && LBL(PROMOS.find(x=>x.id===d.id),"label")) || LBL(d,"label"));
 function sumRows(r, withDelivery){
   return `<div class="sum"><span>${t("subtotal")}</span><span>${eur(r.sub)}</span></div>
