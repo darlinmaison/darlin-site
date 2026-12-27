@@ -3,6 +3,7 @@ import { ensureSchema, STATUSES, now, hashPassword, randomHex, sha256, safeEqual
 import { readCatalog, writeCatalog } from "../../../cf/catalog.mjs";
 import { readSite, writeSite, cleanSite } from "../../../cf/site.mjs";
 import { sendRelanceTest } from "../../../cf/relance.mjs";
+import { sumup } from "../../../cf/lib.mjs";
 import { readPromos, writePromos, cleanPromo, readSettings, writeSettings, cleanShop, cleanCategories } from "../../../cf/config.mjs";
 
 const SESSION_DAYS = 14;
@@ -215,6 +216,18 @@ export async function onRequest(ctx) {
       const o2 = await env.DB.prepare(`SELECT * FROM orders WHERE id = ?1`).bind(id).first();
       return json(200, { ok: true, order: orderOut(o2) });
     }
+  }
+
+  // Diagnostic paiement : ce que SumUp dit d'une commande (statut, raison du refus), sans données de carte complètes.
+  if ((m = path.match(/^sumup\/(DL-[A-Z0-9]{3,20})$/)) && method === "GET") {
+    const o = await env.DB.prepare(`SELECT sumup_id FROM orders WHERE id = ?1`).bind(m[1]).first();
+    if (!o || !o.sumup_id) return bad(404, "order");
+    try {
+      const c = await sumup(env, "/v0.1/checkouts/" + encodeURIComponent(o.sumup_id), { method: "GET" });
+      const tx = (c.transactions || []).map(t => ({ status: t.status, at: t.timestamp, type: t.payment_type, entry: t.entry_mode, card: t.card && t.card.type,
+        reason: t.failure_reason || t.simple_status || t.status_reason || null, auth: t.auth_code ? "oui" : "non" }));
+      return json(200, { status: c.status, date: c.date, amount: c.amount, merchant: c.merchant_code ? "ok" : "absent", transactions: tx });
+    } catch (e) { return json(502, { error: "sumup", code: String(e.message || ""), body: e.body || null }); }
   }
 
   if (path === "customers" && method === "GET") {
