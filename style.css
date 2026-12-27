@@ -1565,3 +1565,8 @@ html, body{overflow-x:clip}
 .dl-trust{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fafaf7;font-size:13px;line-height:1.4;color:#1f2937}
 .dl-trust-av{flex:0 0 32px;height:32px;border-radius:50%;background:#0b2545;color:#fff;display:grid;place-items:center;font-weight:600}
 .dl-trust small{display:block;color:#6b7280;margin-top:2px;font-size:12px}
+
+.sticky-buy span{color:var(--ink) !important; font-weight:700; font-size:1rem}
+.nl-k{font-size:.72rem !important; letter-spacing:.14em; text-transform:uppercase; color:var(--accent2); font-weight:600; margin:0 0 6px !important}
+.nl-sm{font-size:.78rem !important; color:var(--muted); margin-top:-6px !important}
+@media (max-width: 767px){ .nl{max-height:92vh; overflow:auto} .nl-img{display:block !important; min-height:150px; height:150px} .nl-b{padding-top:22px} }

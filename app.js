@@ -1545,7 +1545,7 @@ function nlOpen(src){
   r.innerHTML = `<div class="nl-bg" id="nlbg"></div><div class="nl" role="dialog" aria-modal="true" aria-label="${t("nl_h")}">
     <div class="nl-img" style="background-image:url('${img(S.hero.image2 || S.hero.image1)}')"></div>
     <div class="nl-b"><button class="icon-btn nl-x" type="button" id="nlx" aria-label="${t("close")}">${I.close}</button>
-      <div id="nlForm"><h2>${t("nl_h")}</h2><p>${t("nl_p")}</p>
+      <div id="nlForm"><p class="nl-k">${T3("Offre de bienvenue","Welcome offer","عرض الترحيب")}</p><h2>${t("nl_h")}</h2><p>${t("nl_p")}</p><p class="nl-sm">${T3("Code valable dès 20 € d’achat.","Code valid from €20.","الكود صالح من ٢٠ €.")}</p>
       <form id="nlF" novalidate><label class="sr" for="nl-e">${t("nl_email")}</label><input id="nl-e" type="email" required autocomplete="email" placeholder="${t("nl_email")}" dir="ltr">
         <input type="text" id="nl-hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
         <label class="nl-c"><input type="checkbox" id="nl-c"><span>${t("nl_consent")} <a href="#confidentialite">${t("privacy")}</a></span></label>
@@ -1574,9 +1574,10 @@ function nlInit(){
     setTimeout(() => { if(!busy()) nlOpen("timer"); }, 9000);
     document.addEventListener("mouseout", function ex(e){ if(e.clientY <= 0 && !e.relatedTarget){ document.removeEventListener("mouseout", ex); if(!busy() && !store.get("dl_nl", null)) nlOpen("exit"); } });
   } else {
-    setTimeout(() => { if(busy() || $("#nlbar")) return; const b = document.createElement("div"); b.className = "nlbar"; b.id = "nlbar";
-      b.innerHTML = `<button type="button" id="nlbo">🎁 <b>${t("nl_bar")}</b></button><button type="button" class="icon-btn" id="nlbx" aria-label="${t("close")}">${I.close}</button>`;
-      document.body.appendChild(b); $("#nlbo").onclick = () => { b.remove(); nlOpen("bar"); }; $("#nlbx").onclick = () => { b.remove(); store.set("dl_nl", {t: Date.now(), s: "seen"}); }; }, 12000);
+    let done = false; const go = src => { if(done || busy() || store.get("dl_nl", null)) return; done = true; nlOpen(src); };
+    setTimeout(() => go("timer_m"), 10000);
+    let lastY = scrollY, lastT = Date.now();
+    addEventListener("scroll", function up(){ const y = scrollY, now = Date.now(); if(lastY - y > 600 && now - lastT < 400 && y > 0) { removeEventListener("scroll", up); go("exit_m"); } if(now - lastT > 150){ lastY = y; lastT = now; } }, {passive:true});
   }
 }
 window.addEventListener("hashchange", () => { const q = $("#q"); if(q) q.value = ""; route(); });
