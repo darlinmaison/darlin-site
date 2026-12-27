@@ -1255,7 +1255,8 @@ async function startCardPayment(){
     $("#sumupBox").hidden = false; btn.hidden = true; $("#sumupBox").scrollIntoView({behavior:"smooth", block:"center"});
     window.SumUpCard.mount({ id: "sumup-card", checkoutId: data.checkoutId, locale: lang==="fr" ? "fr-FR" : "en-GB", currency: "EUR", amount: (data.total/100).toFixed(2),
       onResponse: async (type) => {
-        if(type === "error" || type === "invalid") hit("carte_refus");
+        if(type === "error" || type === "invalid" || type === "fail"){ hit("carte_refus");
+          if(type !== "invalid") toast(T3("Paiement refusé par la banque. Vérifiez la carte ou essayez Apple Pay / Google Pay.","Payment declined by the bank. Check the card or try Apple Pay / Google Pay.","البنك رفض الدفع. تأكد من البطاقة أو جرّب Apple Pay / Google Pay.")); }
         if(type !== "success") return;
         const st = await fetch("/api/status?id=" + encodeURIComponent(data.checkoutId)).then(r => r.json()).catch(() => ({}));
         if(st.status === "PAID"){ paidRef = data.reference; orderDone(data.reference, true); }
