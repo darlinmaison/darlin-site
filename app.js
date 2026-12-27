@@ -172,7 +172,7 @@ let lang = store.get("dl_lang", "fr"); if(!T[lang]) lang = "fr";
 const t = (k, vars) => { let s = (T[lang][k] ?? T.fr[k] ?? k); if(vars) for(const v in vars) s = s.replace("{"+v+"}", vars[v]); return s; };
 const L = o => o[lang] || o.fr;
 const eur = c => (c/100).toLocaleString(lang==="ar" ? "fr-FR" : "fr-FR", {style:"currency", currency:"EUR", minimumFractionDigits: c%100 ? 2 : 0});
-const IMGV = "p2"; const img = n => { const u = /[\/.]/.test(String(n)) ? String(n) : "img/" + n + ".jpg"; return /^img\//.test(u) && !u.includes("?") ? u + "?v=" + IMGV : u; };
+const IMGV = "p3"; const img = n => { const u = /[\/.]/.test(String(n)) ? String(n) : "img/" + n + ".jpg"; return /^img\//.test(u) && !u.includes("?") ? u + "?v=" + IMGV : u; };
 const absImg = n => { const s = img(n); return s.startsWith("/") ? "https://darlinmaison.fr" + s : "https://darlinmaison.fr/" + s.replace(/^img\//,""); };
 const waURL = text => "https://wa.me/" + C.whatsapp + "?text=" + encodeURIComponent(text);
 
