@@ -1,7 +1,7 @@
 window.DL_BOOT = function(DATA){
 "use strict";
 const S = DATA.settings, SHOP = S.shop, E = window.DLEngine, SITE = DATA.site || {};
-const P = DATA.products.filter(p => p.active !== false), CATS = S.categories, PROMOS = DATA.promos || [], REV = (DATA.reviews || []).filter(r => r.id!=="mxc6a6mncgsxv").slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+const PALL = DATA.products.filter(p => p.active !== false), P = PALL.filter(p => !String(p.id).startsWith("test-")), CATS = S.categories, PROMOS = DATA.promos || [], REV = (DATA.reviews || []).filter(r => r.id!=="mxc6a6mncgsxv").slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 const C = { relayFee: E.cents(SHOP.relayFee != null ? SHOP.relayFee : 5.9), relayFreeFrom: E.cents(SHOP.relayFreeFrom || 60), whatsapp: SHOP.whatsapp, phoneDisplay: SHOP.phoneDisplay, email: SHOP.email, instagram: SHOP.instagram, facebook: SHOP.facebook,
   deliveryFee: E.cents(SHOP.deliveryFee), freeDeliveryFrom: E.cents(SHOP.freeDeliveryFrom), cardPayment: !!SHOP.cardPayment , colissimoFee: E.cents(SHOP.colissimoFee != null ? SHOP.colissimoFee : 11.9), mrBrand: String(SHOP.mrBrand || "BDTEST  "), colissimoFreeFrom: E.cents(SHOP.colissimoFreeFrom || 30)};
 const pc = p => E.cents(p.price);
@@ -466,7 +466,7 @@ const LOGO = '<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M8 126 V52 
 
 /* ---------- panier ---------- */
 let cart = store.get("dl_cart", []);
-const byId = id => P.find(p => p.id === id);
+const byId = id => PALL.find(p => p.id === id);
 function saveCart(){ store.set("dl_cart", cart); renderBadge(); }
 function addToCart(id, vi, q, silent){
   hit("panier");
