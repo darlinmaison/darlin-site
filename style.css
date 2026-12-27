@@ -1561,3 +1561,7 @@ html, body{overflow-x:clip}
 .spp > *, .sy-main, .gal, .sy-gal .sy-thumbs{min-width:0}
 .sy-gal{min-width:0}
 @media (max-width:900px){ .spp{grid-template-columns:minmax(0,1fr)} .sy-gal .sy-thumbs{max-width:100%; width:100%; box-sizing:border-box} }
+
+.dl-trust{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fafaf7;font-size:13px;line-height:1.4;color:#1f2937}
+.dl-trust-av{flex:0 0 32px;height:32px;border-radius:50%;background:#0b2545;color:#fff;display:grid;place-items:center;font-weight:600}
+.dl-trust small{display:block;color:#6b7280;margin-top:2px;font-size:12px}
