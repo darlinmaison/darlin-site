@@ -147,7 +147,7 @@ export async function onRequest(ctx) {
     const days = Math.min(365, Math.max(1, +url.searchParams.get("days") || 30));
     const since = new Date(Date.now() - days * 864e5).toISOString();
     const PAID = `pay_status = 'payee' AND status NOT IN ('annulee','remboursee') AND test = 0`;
-    const [tot, cnt, fresh, daily, recent, custNew, itemsRows, hitRows] = await env.DB.batch([
+    const [tot, cnt, fresh, daily, recent, custNew, itemsRows, hitRows, hitDayRows] = await env.DB.batch([
       env.DB.prepare(`SELECT COALESCE(SUM(total),0) AS sales, COUNT(*) AS n FROM orders WHERE ${PAID} AND created_at >= ?1`).bind(since),
       env.DB.prepare(`SELECT COUNT(*) AS n FROM orders WHERE status NOT IN ('annulee') AND test = 0 AND created_at >= ?1`).bind(since),
       env.DB.prepare(`SELECT COUNT(*) AS n FROM orders WHERE status IN ('nouvelle','attente','payee') AND test = 0`),
@@ -155,7 +155,8 @@ export async function onRequest(ctx) {
       env.DB.prepare(`SELECT id, created_at, name, total, status, pay_status, pay_method, mode FROM orders WHERE test = 0 ORDER BY created_at DESC LIMIT 8`),
       env.DB.prepare(`SELECT COUNT(*) AS n FROM customers WHERE created_at >= ?1 AND forgotten = 0`).bind(since),
       env.DB.prepare(`SELECT items FROM orders WHERE ${PAID} AND created_at >= ?1`).bind(since),
-      env.DB.prepare(`SELECT k, SUM(n) AS n FROM hits WHERE day >= ?1 GROUP BY k`).bind(since.slice(0, 10))
+      env.DB.prepare(`SELECT k, SUM(n) AS n FROM hits WHERE day >= ?1 GROUP BY k`).bind(since.slice(0, 10)),
+      env.DB.prepare(`SELECT day, k, n FROM hits WHERE day >= ?1 ORDER BY day`).bind(since.slice(0, 10))
     ]);
     const top = {};
     for (const row of itemsRows.results) for (const it of JSON.parse(row.items || "[]")) { const k = it.id; top[k] = top[k] || { id: k, name: it.name, q: 0, total: 0 }; top[k].q += it.q; top[k].total += it.total; }
@@ -165,6 +166,7 @@ export async function onRequest(ctx) {
       aov: t0.n ? Math.round(t0.sales / t0.n) : 0, newCustomers: custNew.results[0].n,
       daily: daily.results, recent: recent.results.map(o => ({ ...o, status_label: STATUSES[o.status] })),
       hits: Object.fromEntries(hitRows.results.map(x => [x.k, x.n])),
+      hitsByDay: hitDayRows.results.reduce((o, x) => ((o[x.day] = o[x.day] || {})[x.k] = x.n, o), {}),
       top: Object.values(top).sort((a, b) => b.q - a.q).slice(0, 8)
     });
   }
