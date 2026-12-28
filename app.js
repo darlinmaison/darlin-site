@@ -693,7 +693,7 @@ const bestRail = (title) => { const stars = P.filter(p=>p.star && p.active!==fal
 
 /* ---------- vues ---------- */
 const CPAGES = (Array.isArray(SITE.pages) ? SITE.pages : []).filter(x => x.on !== false && x.slug);
-const HOME_DEFAULT = ["hero","brands","intro","best","reviews","stats"];
+const HOME_DEFAULT = ["hero","best","brands","intro","reviews","stats"]; // test 28/12 : produits visibles juste sous la photo d'accueil
 const HERO = Object.assign({}, S.hero, Object.fromEntries(Object.entries(SITE.hero || {}).filter(([k,v]) => v)));
 const heroTitle = () => { const own = SITE.hero && (SITE.hero["title_"+lang] || SITE.hero.title_fr); return own ? mdInline(own).replace(/\n/g,"<br>") : LBL(S.hero,"title"); };
 const okHref = h => /^#[a-z0-9-]{1,80}$/.test(h) || /^https:\/\/[^\s"'<>]{3,300}$/.test(h);
