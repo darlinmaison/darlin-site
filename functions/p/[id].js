@@ -1,6 +1,6 @@
 // Page produit lisible par Google : /p/<produit>. Même boutique, avec titre, description, photo et données produit dans le HTML.
 import { readCatalog } from "../../cf/catalog.mjs";
-import { ORIGIN, absImg, xesc, live } from "../../cf/seo.mjs";
+import { ORIGIN, absImg, xesc, live, offerExtras } from "../../cf/seo.mjs";
 export async function onRequestGet({ request, env, params }) {
   const id = String(params.id || "");
   const { products } = await readCatalog(env, request);
@@ -12,7 +12,7 @@ export async function onRequestGet({ request, env, params }) {
   const imgs = [...new Set([...(p.variants || []).map(v => v.img), ...(p.extraImgs || [])].filter(Boolean))].map(absImg);
   const ld = { "@context": "https://schema.org", "@type": "Product", name: p.fr.name, description: desc, sku: p.id, image: imgs, brand: { "@type": "Brand", name: p.brand || "Dar Lin Maison" },
     offers: { "@type": "Offer", url, priceCurrency: "EUR", price: Number(p.price).toFixed(2), itemCondition: "https://schema.org/NewCondition",
-      availability: p.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", seller: { "@type": "Organization", name: "Dar Lin Maison" } } };
+      availability: p.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", seller: { "@type": "Organization", name: "Dar Lin Maison" }, ...offerExtras(p.price) } };
   const head = `<base href="/"><link rel="canonical" href="${xesc(url)}"><meta name="description" content="${xesc(desc)}">
 <meta property="og:url" content="${xesc(url)}"><meta property="og:title" content="${xesc(title)}"><meta property="og:description" content="${xesc(desc)}">${imgs[0] ? `<meta property="og:image" content="${xesc(imgs[0])}">` : ""}<meta property="og:type" content="product">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
