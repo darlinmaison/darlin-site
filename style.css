@@ -1570,3 +1570,8 @@ html, body{overflow-x:clip}
 .nl-k{font-size:.72rem !important; letter-spacing:.14em; text-transform:uppercase; color:var(--accent2); font-weight:600; margin:0 0 6px !important}
 .nl-sm{font-size:.78rem !important; color:var(--muted); margin-top:-6px !important}
 @media (max-width: 767px){ .nl{max-height:92vh; overflow:auto} .nl-img{display:block !important; min-height:150px; height:150px} .nl-b{padding-top:22px} }
+/* v71: prix visible sous le titre (fiche produit) */
+.sy-hp{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin:-6px 0 12px}
+.sy-hp .price{font-size:1.35rem; font-weight:700; color:var(--ink)}
+.sy-hp .was{font-size:.95rem; color:var(--muted)}
+.sy-hp small{flex-basis:100%; font-size:.82rem; color:var(--muted)}
