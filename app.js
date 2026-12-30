@@ -1168,6 +1168,7 @@ function checkout(){
     <div class="ck-badges"><span>${SYI.box}${LO()}</span><span>${SYI.ret}${T3("Retours 14 jours","14-day returns","إرجاع ١٤ يوم")}</span><span>${SYI.lock}${T3("Paiements sécurisés","Secure payments","دفع آمن")}</span></div></div>
     <a class="ck-bag" href="#accueil" onclick="event.preventDefault();openDrawer()" aria-label="${t("cart")}">${I.bag}</a></div>
   <button type="button" class="ck-sumtoggle" id="ckToggle" aria-expanded="false"><span>${I.bag.replace('<svg','<svg style="fill:none;stroke:currentColor;stroke-width:1.6"')} <u>${T3("Résumé de la commande","Order summary","ملخّص الطلب")}</u> <i class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i></span><b id="ckTopTotal">${eur(r0.total)}</b></button>
+  <div class="ck-peek" id="ckPeek"></div>
   <form class="ck-grid" id="coForm" novalidate>
     <div class="ck-main">
       <section class="ck-sec"><h2>${T3("Contact","Contact","التواصل")}</h2>
@@ -1395,6 +1396,9 @@ function bindCheckout(){
         <li>${SYI.ret}<span><b>${T3("14 jours pour changer d'avis","14 days to change your mind","١٤ يوم لتغيّر رأيك")}</b><small>${T3("Satisfait ou remboursé","Satisfied or refunded","راضي أو منرجّعلك مصاريك")}</small></span></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span><b>${T3("Une question ?","A question?","عندك سؤال؟")}</b><small>${C.email} · <span dir="ltr">${C.phoneDisplay}</span></small></span></li></ul>`; }
     const tt = $("#ckTopTotal"); if(tt) tt.textContent = eur(r.total);
+    { const pk = $("#ckPeek"); if(pk){ const th = cart.slice(0,3).map(l=>{ const p = byId(l.id); if(!p) return ""; const v = p.variants[l.v] || p.variants[0]; return `<span class="ck-pth"><img src="${img(v.img)}" alt="">${l.q>1?`<i>${l.q}</i>`:""}</span>`; }).join("") + (cart.length>3?`<span class="ck-pmore">+${cart.length-3}</span>`:"");
+      const p0 = byId((cart[0]||{}).id), nm = cart.length===1 && p0 ? esc(L(p0).name) : `${cart.reduce((a,l)=>a+l.q,0)} ${T3("articles","items","قطع")}`;
+      pk.innerHTML = `<div class="ck-pimgs">${th}</div><div class="ck-ptx"><b>${nm}</b><small>${T3("Livraison","Delivery","التوصيل")} : ${r.delivery?eur(r.delivery):`<em>${T3("GRATUITE","FREE","مجاني")}</em>`}${giftOK(r)?` · 🎁 ${esc(giftName())} ${T3("offerte","free","مجاناً")}`:""}</small></div>`; } }
     document.querySelectorAll(".ck-opt input[name=mode]").forEach(inp => { const em = inp.closest(".ck-opt").querySelector("em"); if(em){ const d = calc(inp.value).delivery; em.textContent = d ? eur(d) : T3("GRATUIT","FREE","مجاني"); } });
     const m = $("#codeMsg");
     if(r.code){ m.hidden = false; m.style.color = r.code.ok ? "var(--ok)" : "var(--warn)"; m.textContent = r.code.ok ? t("code_ok") : (r.code.reason==="min" ? t("code_min",{m:eur(r.code.min)}) : t("code_bad")); } else m.hidden = true;
